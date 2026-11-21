@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 import 'model_assets.dart';
+import 'pdf_text_extractor.dart';
 
 /// Abstract interface for extracting textual content from captured document files and images.
 abstract interface class OcrEngine {
@@ -36,9 +38,12 @@ abstract interface class OcrEngine {
 /// Default implementation of [OcrEngine] using bundled PP-OCRv6 ONNX models with
 /// graceful headless fallback.
 final class DefaultOcrEngine implements OcrEngine {
-  DefaultOcrEngine({OnnxRuntime? onnxRuntime}) : _onnxRuntime = onnxRuntime ?? OnnxRuntime();
+  DefaultOcrEngine({OnnxRuntime? onnxRuntime, MethodChannel? platformChannel})
+    : _onnxRuntime = onnxRuntime ?? OnnxRuntime(),
+      _platformChannel = platformChannel ?? const MethodChannel('arca/ocr');
 
   final OnnxRuntime _onnxRuntime;
+  final MethodChannel _platformChannel;
   OrtSession? _detSession;
   OrtSession? _recSession;
   bool _initialized = false;
@@ -68,8 +73,9 @@ final class DefaultOcrEngine implements OcrEngine {
       return '';
     }
 
-    // Direct text extraction for textual documents and test fixtures
     final lowerPath = filePath.toLowerCase();
+
+    // 1. Direct text extraction for textual documents and test fixtures
     if (lowerPath.endsWith('.txt') ||
         lowerPath.endsWith('.json') ||
         lowerPath.endsWith('.md') ||
@@ -81,7 +87,32 @@ final class DefaultOcrEngine implements OcrEngine {
       }
     }
 
-    // Direct text fallback if file contains valid decoded text (e.g. test fixtures or text documents)
+    // 2. Native platform OCR & PDF extraction (Apple Vision & PDFKit on iOS)
+    try {
+      final platformText = await _platformChannel.invokeMethod<String>(
+        'recognizeText',
+        {'path': filePath},
+      );
+      if (platformText != null && platformText.trim().isNotEmpty) {
+        return platformText.trim();
+      }
+    } catch (_) {
+      // Platform channel unavailable (e.g. headless tests or non-iOS), proceed with fallbacks
+    }
+
+    // 3. Built-in pure Dart PDF text stream extraction
+    if (lowerPath.endsWith('.pdf')) {
+      try {
+        final pdfText = await PdfTextExtractor.extractText(file);
+        if (pdfText.trim().isNotEmpty) {
+          return pdfText.trim();
+        }
+      } catch (_) {
+        // Fall through to remaining pathways
+      }
+    }
+
+    // 4. Direct text fallback if file contains valid decoded text (e.g. test fixtures or text documents)
     try {
       final content = await file.readAsString();
       if (content.isNotEmpty && !content.contains('\x00') && _isPrintableText(content)) {
@@ -93,7 +124,7 @@ final class DefaultOcrEngine implements OcrEngine {
 
     await _ensureInitialized();
 
-    // If native ONNX sessions are active, run on-device inference
+    // 5. If native ONNX sessions are active, run on-device inference
     if (_detSession != null && _recSession != null) {
       try {
         // Native OCR tensor execution pathway

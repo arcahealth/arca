@@ -1,9 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arca/core/ai/ocr_engine.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('DefaultOcrEngine Tests', () {
     late DefaultOcrEngine engine;
     late Directory tempDir;
@@ -78,6 +82,50 @@ void main() {
     test('recognizeAll returns empty string when list is empty', () async {
       final result = await engine.recognizeAll([]);
       expect(result, isEmpty);
+    });
+
+    test('extracts text from PDF file via PdfTextExtractor integration', () async {
+      const content = '''
+BT
+(Patient Name: Alex Morgan) Tj
+T*
+(Rx: Amoxicillin 500mg) Tj
+ET
+''';
+      final compressed = zlib.encode(utf8.encode(content));
+      final pdfBytes = <int>[
+        ...utf8.encode('%PDF-1.4\n1 0 obj\n<< /Filter /FlateDecode /Length ${compressed.length} >>\nstream\n'),
+        ...compressed,
+        ...utf8.encode('\nendstream\nendobj\n%%EOF'),
+      ];
+
+      final pdfFile = File('${tempDir.path}/report.pdf');
+      await pdfFile.writeAsBytes(pdfBytes);
+
+      final text = await engine.recognizeText(pdfFile.path);
+      expect(text, contains('Patient Name: Alex Morgan'));
+      expect(text, contains('Rx: Amoxicillin 500mg'));
+    });
+
+    test('invokes platform channel for native OCR when available', () async {
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('arca/ocr'),
+        (call) async {
+          if (call.method == 'recognizeText') {
+            return 'Platform OCR: Patient Alex Morgan\nRx: Lisinopril 10mg';
+          }
+          return null;
+        },
+      );
+
+      final imageFile = File('${tempDir.path}/photo.jpg');
+      await imageFile.writeAsBytes([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]);
+
+      final text = await engine.recognizeText(imageFile.path);
+      expect(text, contains('Platform OCR: Patient Alex Morgan'));
+
+      messenger.setMockMethodCallHandler(const MethodChannel('arca/ocr'), null);
     });
   });
 }
