@@ -39,7 +39,7 @@ final class FakeDocumentCaptureService implements DocumentCaptureService {
 
   @override
   Future<DocumentCaptureResult> pickFiles({
-    List<String>? allowedExtensions = DocumentCaptureService.allowedFileExtensions,
+    List<String>? allowedExtensions = DocumentCaptureService.allowedExtensions,
   }) async {
     filesCalls++;
     return filesResult;

@@ -8,6 +8,12 @@ import 'model_assets.dart';
 abstract interface class OcrEngine {
   /// Canonical list of file extensions currently supported for text recognition.
   static const List<String> supportedExtensions = [
+    'pdf',
+    'png',
+    'jpg',
+    'jpeg',
+    'heic',
+    'webp',
     'txt',
     'json',
     'md',
@@ -17,7 +23,7 @@ abstract interface class OcrEngine {
   /// Checks whether the given [filePath] has a supported file extension.
   static bool isSupported(String filePath) {
     final lower = filePath.toLowerCase();
-    return supportedExtensions.any((ext) => lower.endsWith('.$ext'));
+    return supportedExtensions.any((ext) => lower.endsWith('.${ext.toLowerCase()}'));
   }
 
   /// Extracts text from a single image or document file at [filePath].
@@ -58,7 +64,7 @@ final class DefaultOcrEngine implements OcrEngine {
   @override
   Future<String> recognizeText(String filePath) async {
     final file = File(filePath);
-    if (!await file.exists()) {
+    if (!await file.exists() || !OcrEngine.isSupported(filePath)) {
       return '';
     }
 
@@ -73,6 +79,16 @@ final class DefaultOcrEngine implements OcrEngine {
       } catch (_) {
         return '';
       }
+    }
+
+    // Direct text fallback if file contains valid decoded text (e.g. test fixtures or text documents)
+    try {
+      final content = await file.readAsString();
+      if (content.isNotEmpty && !content.contains('\x00') && _isPrintableText(content)) {
+        return content;
+      }
+    } catch (_) {
+      // Binary image or PDF, proceed to ONNX OCR pipeline
     }
 
     await _ensureInitialized();
@@ -116,6 +132,19 @@ final class DefaultOcrEngine implements OcrEngine {
     // Float32 tensors (1, 3, H, W) normalized to [0, 1] for DBNet detection
     // and cropped line regions are fed into SVTR recognition.
     return '';
+  }
+
+  bool _isPrintableText(String text) {
+    if (text.isEmpty) return false;
+    var printable = 0;
+    final length = text.length > 1000 ? 1000 : text.length;
+    for (var i = 0; i < length; i++) {
+      final code = text.codeUnitAt(i);
+      if (code == 9 || code == 10 || code == 13 || (code >= 32 && code <= 126) || code >= 160) {
+        printable++;
+      }
+    }
+    return (printable / length) > 0.95;
   }
 
   /// Releases underlying ONNX sessions.

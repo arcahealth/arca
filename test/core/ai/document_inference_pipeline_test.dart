@@ -45,8 +45,8 @@ void main() {
     });
 
     test('returns DocumentInferenceFailure when document format is unsupported', () async {
-      final unsupportedFile = File('${tempDir.path}/report.jpg');
-      await unsupportedFile.writeAsString('image bytes');
+      final unsupportedFile = File('${tempDir.path}/report.zip');
+      await unsupportedFile.writeAsString('zip bytes');
 
       final pipeline = DefaultDocumentInferencePipeline();
       final result = await pipeline.processDocuments([unsupportedFile.path]);
@@ -54,7 +54,30 @@ void main() {
       expect(result, isA<DocumentInferenceFailure>());
       final failure = result as DocumentInferenceFailure;
       expect(failure.message, contains('Unsupported document format'));
-      expect(failure.message, contains('report.jpg'));
+      expect(failure.message, contains('report.zip'));
+    });
+
+    test('successfully processes image and PDF document formats', () async {
+      final sampleImage = File('${tempDir.path}/prescription.png');
+      await sampleImage.writeAsString('Binary image placeholder');
+
+      const ocrOutput = '''
+CLINICAL DISCHARGE SUMMARY
+Patient Name: Alex Morgan
+DOB: 1988-04-12
+Rx: Amoxicillin 500mg
+Allergies: Penicillin
+''';
+
+      final pipeline = DefaultDocumentInferencePipeline(
+        ocrEngine: FakeOcrEngine(text: ocrOutput),
+      );
+
+      final result = await pipeline.processDocuments([sampleImage.path]);
+
+      expect(result, isA<DocumentInferenceSuccess>());
+      final success = result as DocumentInferenceSuccess;
+      expect(success.data.name, 'Alex Morgan');
     });
 
     test('returns DocumentInferenceFailure when no clinical profile entities can be identified', () async {

@@ -31,16 +31,21 @@ void main() {
       expect(OcrEngine.isSupported('summary.md'), isTrue);
       expect(OcrEngine.isSupported('labs.csv'), isTrue);
 
-      expect(OcrEngine.isSupported('scan.jpg'), isFalse);
-      expect(OcrEngine.isSupported('scan.jpeg'), isFalse);
-      expect(OcrEngine.isSupported('scan.png'), isFalse);
-      expect(OcrEngine.isSupported('doc.pdf'), isFalse);
+      expect(OcrEngine.isSupported('scan.jpg'), isTrue);
+      expect(OcrEngine.isSupported('scan.jpeg'), isTrue);
+      expect(OcrEngine.isSupported('scan.png'), isTrue);
+      expect(OcrEngine.isSupported('doc.pdf'), isTrue);
+      expect(OcrEngine.isSupported('photo.heic'), isTrue);
+      expect(OcrEngine.isSupported('image.webp'), isTrue);
+
+      expect(OcrEngine.isSupported('video.mp4'), isFalse);
+      expect(OcrEngine.isSupported('archive.zip'), isFalse);
       expect(OcrEngine.isSupported('file_without_ext'), isFalse);
     });
 
     test('returns empty string when file is an unsupported format', () async {
-      final unsupportedFile = File('${tempDir.path}/report.jpg');
-      await unsupportedFile.writeAsString('fake image bytes');
+      final unsupportedFile = File('${tempDir.path}/report.zip');
+      await unsupportedFile.writeAsString('fake archive bytes');
 
       final text = await engine.recognizeText(unsupportedFile.path);
       expect(text, isEmpty);

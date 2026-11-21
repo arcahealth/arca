@@ -84,20 +84,26 @@ abstract interface class DocumentCaptureService {
   /// Chooses an image from the photo library or gallery.
   Future<DocumentCaptureResult> pickImage();
 
-  /// Allowed file extensions when importing document files via [pickFiles].
-  ///
-  /// Image-based capture (.jpg, .png) is handled via [capturePhoto], [pickImage],
-  /// and [scanDocument].
-  static const List<String> allowedFileExtensions = [
+  /// Allowed file extensions when importing document files or images via [pickFiles].
+  static const List<String> allowedExtensions = [
+    'pdf',
+    'png',
+    'jpg',
+    'jpeg',
+    'heic',
+    'webp',
     'txt',
     'json',
     'md',
     'csv',
   ];
 
+  /// Backward-compatible alias for [allowedExtensions].
+  static const List<String> allowedFileExtensions = allowedExtensions;
+
   /// Chooses document files from storage matching [allowedExtensions].
   Future<DocumentCaptureResult> pickFiles({
-    List<String>? allowedExtensions = allowedFileExtensions,
+    List<String>? allowedExtensions = allowedExtensions,
   });
 
   /// Captures documents or images from the requested [source].
@@ -231,7 +237,7 @@ final class DefaultDocumentCaptureService([
 
   @override
   Future<DocumentCaptureResult> pickFiles({
-    List<String>? allowedExtensions = DocumentCaptureService.allowedFileExtensions,
+    List<String>? allowedExtensions = DocumentCaptureService.allowedExtensions,
   }) async {
     try {
       final files = await _filePickerLauncher(
@@ -248,9 +254,10 @@ final class DefaultDocumentCaptureService([
 
       // Enforce extension validation in case the platform picker returned non-matching files
       if (allowedExtensions != null && allowedExtensions.isNotEmpty) {
+        final lowerAllowed = allowedExtensions.map((e) => e.toLowerCase()).toSet();
         final validPaths = paths.where((p) {
           final ext = p.split('.').last.toLowerCase();
-          return allowedExtensions.contains(ext);
+          return lowerAllowed.contains(ext);
         }).toList();
 
         if (validPaths.isEmpty) {

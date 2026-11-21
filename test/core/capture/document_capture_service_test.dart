@@ -198,6 +198,9 @@ void main() {
           passedExtensions = allowedExtensions;
           return [
             _TestPlatformFile('prescription.txt', '/tmp/prescription.txt'),
+            _TestPlatformFile('lab_report.jpg', '/tmp/lab_report.jpg'),
+            _TestPlatformFile('scan.png', '/tmp/scan.png'),
+            _TestPlatformFile('record.pdf', '/tmp/record.pdf'),
           ];
         },
       );
@@ -205,10 +208,16 @@ void main() {
       final result = await service.pickFiles();
       expect(result, isA<DocumentCaptureSuccess>());
       final success = result as DocumentCaptureSuccess;
-      expect(success.filePaths, ['/tmp/prescription.txt']);
+      expect(success.filePaths, [
+        '/tmp/prescription.txt',
+        '/tmp/lab_report.jpg',
+        '/tmp/scan.png',
+        '/tmp/record.pdf',
+      ]);
       expect(success.firstFilePath, '/tmp/prescription.txt');
       expect(passedType, FileType.custom);
-      expect(passedExtensions, DocumentCaptureService.allowedFileExtensions);
+      expect(passedExtensions, DocumentCaptureService.allowedExtensions);
+      expect(DocumentCaptureService.allowedFileExtensions, DocumentCaptureService.allowedExtensions);
     });
 
     test('pickFiles returns DocumentCaptureUnsupported when selected file has unsupported extension', () async {
@@ -217,7 +226,7 @@ void main() {
         null,
         ({type = FileType.any, allowedExtensions}) async {
           return [
-            _TestPlatformFile('lab_report.jpg', '/tmp/lab_report.jpg'),
+            _TestPlatformFile('archive.zip', '/tmp/archive.zip'),
           ];
         },
       );
@@ -228,7 +237,8 @@ void main() {
       expect(error.failure, isA<DocumentCaptureUnsupported>());
       final failure = error.failure as DocumentCaptureUnsupported;
       expect(failure.message, contains('Unsupported file type'));
-      expect(failure.message, contains('.txt'));
+      expect(failure.message, contains('.jpg'));
+      expect(failure.message, contains('.pdf'));
     });
 
     test('pickFiles permits custom allowedExtensions when explicitly specified', () async {
