@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
@@ -38,17 +41,16 @@ abstract interface class OcrEngine {
 /// Default implementation of [OcrEngine] using bundled PP-OCRv6 ONNX models with
 /// graceful headless fallback.
 final class DefaultOcrEngine implements OcrEngine {
-  DefaultOcrEngine({OnnxRuntime? onnxRuntime, MethodChannel? platformChannel})
-    : _onnxRuntime = onnxRuntime ?? OnnxRuntime(),
-      _platformChannel = platformChannel ?? const MethodChannel('arca/ocr');
+  DefaultOcrEngine({OnnxRuntime? onnxRuntime}) : _onnxRuntime = onnxRuntime ?? OnnxRuntime();
 
   final OnnxRuntime _onnxRuntime;
-  final MethodChannel _platformChannel;
   OrtSession? _detSession;
   OrtSession? _recSession;
+  List<String> _dictionary = const [];
   bool _initialized = false;
 
-  /// Initializes ONNX sessions for PP-OCRv6 detection and recognition models.
+  /// Initializes ONNX sessions for PP-OCRv6 detection and recognition models
+  /// and loads companion character dictionary.
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
     try {
@@ -58,6 +60,8 @@ final class DefaultOcrEngine implements OcrEngine {
       _recSession = await _onnxRuntime.createSessionFromAsset(
         ArcaModelAssets.ocrRecMediumInt8,
       );
+      final dictString = await rootBundle.loadString(ArcaModelAssets.ocrDict);
+      _dictionary = dictString.split(RegExp(r'\r?\n')).where((s) => s.isNotEmpty).toList();
       _initialized = true;
     } catch (_) {
       // In headless test environments or platforms where native ONNX runtime
@@ -87,20 +91,7 @@ final class DefaultOcrEngine implements OcrEngine {
       }
     }
 
-    // 2. Native platform OCR & PDF extraction (Apple Vision & PDFKit on iOS)
-    try {
-      final platformText = await _platformChannel.invokeMethod<String>(
-        'recognizeText',
-        {'path': filePath},
-      );
-      if (platformText != null && platformText.trim().isNotEmpty) {
-        return platformText.trim();
-      }
-    } catch (_) {
-      // Platform channel unavailable (e.g. headless tests or non-iOS), proceed with fallbacks
-    }
-
-    // 3. Built-in pure Dart PDF text stream extraction
+    // 2. Built-in pure Dart PDF text stream extraction
     if (lowerPath.endsWith('.pdf')) {
       try {
         final pdfText = await PdfTextExtractor.extractText(file);
@@ -112,7 +103,7 @@ final class DefaultOcrEngine implements OcrEngine {
       }
     }
 
-    // 4. Direct text fallback if file contains valid decoded text (e.g. test fixtures or text documents)
+    // 3. Direct text fallback if file contains valid decoded text (e.g. test fixtures or text documents)
     try {
       final content = await file.readAsString();
       if (content.isNotEmpty && !content.contains('\x00') && _isPrintableText(content)) {
@@ -124,13 +115,11 @@ final class DefaultOcrEngine implements OcrEngine {
 
     await _ensureInitialized();
 
-    // 5. If native ONNX sessions are active, run on-device inference
+    // 4. On-device ONNX inference with bundled PP-OCRv6 models
     if (_detSession != null && _recSession != null) {
       try {
-        // Native OCR tensor execution pathway
         return await _runOnnxOcr(file);
       } catch (_) {
-        // On inference exceptions, fall back to safe empty output
         return '';
       }
     }
@@ -157,12 +146,200 @@ final class DefaultOcrEngine implements OcrEngine {
     return buffer.toString();
   }
 
-  /// Placeholder for native image tensor preprocessing and inference pass.
+  /// On-device PP-OCRv6 execution: DBNet detection -> line cropping -> SVTR recognition -> CTC decode.
   Future<String> _runOnnxOcr(File imageFile) async {
-    // In mobile runtime with native libonnxruntime, image bytes are decoded into
-    // Float32 tensors (1, 3, H, W) normalized to [0, 1] for DBNet detection
-    // and cropped line regions are fed into SVTR recognition.
-    return '';
+    if (_detSession == null || _recSession == null || _dictionary.isEmpty) {
+      return '';
+    }
+
+    try {
+      final bytes = await imageFile.readAsBytes();
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      final originalImage = frame.image;
+
+      // 1. Preprocess image for DBNet text detection
+      // Max dimension clamped to 960 to maintain on-device performance; both dimensions multiples of 32
+      var scale = 1.0;
+      final maxDim = math.max(originalImage.width, originalImage.height);
+      if (maxDim > 960) {
+        scale = 960.0 / maxDim;
+      }
+      var detWidth = ((originalImage.width * scale) ~/ 32) * 32;
+      var detHeight = ((originalImage.height * scale) ~/ 32) * 32;
+      if (detWidth < 32) detWidth = 32;
+      if (detHeight < 32) detHeight = 32;
+
+      final detRgba = await _renderImageRgba(originalImage, detWidth, detHeight);
+      final planeSize = detHeight * detWidth;
+      final detFloats = Float32List(3 * planeSize);
+
+      for (var i = 0; i < planeSize; i++) {
+        final r = detRgba[i * 4];
+        final g = detRgba[i * 4 + 1];
+        final b = detRgba[i * 4 + 2];
+        detFloats[i] = (r / 255.0 - 0.485) / 0.229;
+        detFloats[planeSize + i] = (g / 255.0 - 0.456) / 0.224;
+        detFloats[2 * planeSize + i] = (b / 255.0 - 0.406) / 0.225;
+      }
+
+      final detTensor = await OrtValue.fromList(detFloats, [1, 3, detHeight, detWidth]);
+      final detOutputs = await _detSession!.run({'x': detTensor});
+      final detVal = detOutputs['fetch_name_0'];
+      if (detVal == null) return '';
+
+      final detProbList = await detVal.asFlattenedList();
+
+      // 2. Identify horizontal line bands with positive probability (> 0.20)
+      final rowSums = Int32List(detHeight);
+      for (var y = 0; y < detHeight; y++) {
+        var count = 0;
+        final rowOffset = y * detWidth;
+        for (var x = 0; x < detWidth; x++) {
+          if ((detProbList[rowOffset + x] as num) > 0.2) {
+            count++;
+          }
+        }
+        rowSums[y] = count;
+      }
+
+      final lineBands = <(int, int)>[];
+      var inBand = false;
+      var startY = 0;
+      for (var y = 0; y < detHeight; y++) {
+        if (rowSums[y] > 5 && !inBand) {
+          inBand = true;
+          startY = math.max(0, y - 2);
+        } else if (rowSums[y] <= 5 && inBand) {
+          inBand = false;
+          final endY = math.min(detHeight, y + 2);
+          if (endY - startY >= 6) {
+            lineBands.add((startY, endY));
+          }
+        }
+      }
+      if (inBand) {
+        final endY = detHeight;
+        if (endY - startY >= 6) {
+          lineBands.add((startY, endY));
+        }
+      }
+
+      if (lineBands.isEmpty) return '';
+
+      final lines = <String>[];
+      final scaleX = originalImage.width / detWidth;
+      final scaleY = originalImage.height / detHeight;
+
+      for (final (bandMinY, bandMaxY) in lineBands) {
+        var minX = detWidth;
+        var maxX = 0;
+        for (var y = bandMinY; y < bandMaxY; y++) {
+          final rowOffset = y * detWidth;
+          for (var x = 0; x < detWidth; x++) {
+            if ((detProbList[rowOffset + x] as num) > 0.2) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+            }
+          }
+        }
+        if (maxX - minX < 8) continue;
+        minX = math.max(0, minX - 4);
+        maxX = math.min(detWidth, maxX + 4);
+
+        final srcRect = ui.Rect.fromLTRB(
+          minX * scaleX,
+          bandMinY * scaleY,
+          maxX * scaleX,
+          bandMaxY * scaleY,
+        );
+
+        // PP-OCR recognition expects fixed height of 48 pixels
+        final targetH = 48;
+        var targetW = (targetH * (srcRect.width / srcRect.height)).round();
+        if (targetW < 16) targetW = 16;
+        if (targetW > 960) targetW = 960;
+
+        final cropRgba = await _renderImageRgba(originalImage, targetW, targetH, srcRect);
+        final cropPlaneSize = targetH * targetW;
+        final recFloats = Float32List(3 * cropPlaneSize);
+
+        for (var i = 0; i < cropPlaneSize; i++) {
+          final r = cropRgba[i * 4];
+          final g = cropRgba[i * 4 + 1];
+          final b = cropRgba[i * 4 + 2];
+          recFloats[i] = (r / 255.0 - 0.5) / 0.5;
+          recFloats[cropPlaneSize + i] = (g / 255.0 - 0.5) / 0.5;
+          recFloats[2 * cropPlaneSize + i] = (b / 255.0 - 0.5) / 0.5;
+        }
+
+        final recTensor = await OrtValue.fromList(recFloats, [1, 3, targetH, targetW]);
+        final recOutputs = await _recSession!.run({'x': recTensor});
+        final recVal = recOutputs['fetch_name_0'];
+        if (recVal == null) continue;
+
+        final recShape = recVal.shape;
+        final seqLen = recShape[1];
+        final vocabSize = recShape[2];
+
+        final flatList = await recVal.asFlattenedList();
+        final decoded = <String>[];
+        var lastIdx = 0;
+
+        for (var t = 0; t < seqLen; t++) {
+          final offset = t * vocabSize;
+          var maxVal = -1e9;
+          var maxIdx = 0;
+          for (var c = 0; c < vocabSize; c++) {
+            final val = (flatList[offset + c] as num).toDouble();
+            if (val > maxVal) {
+              maxVal = val;
+              maxIdx = c;
+            }
+          }
+
+          if (maxIdx != 0 && maxIdx != lastIdx) {
+            if (maxIdx <= _dictionary.length) {
+              decoded.add(_dictionary[maxIdx - 1]);
+            } else if (maxIdx == _dictionary.length + 1) {
+              decoded.add(' ');
+            }
+          }
+          lastIdx = maxIdx;
+        }
+
+        final lineStr = decoded.join('').trim();
+        if (lineStr.isNotEmpty) {
+          lines.add(lineStr);
+        }
+      }
+
+      return lines.join('\n');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<Uint8List> _renderImageRgba(
+    ui.Image source,
+    int targetWidth,
+    int targetHeight, [
+    ui.Rect? srcRect,
+  ]) async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    final src = srcRect ?? ui.Rect.fromLTWH(0, 0, source.width.toDouble(), source.height.toDouble());
+    final dst = ui.Rect.fromLTWH(0, 0, targetWidth.toDouble(), targetHeight.toDouble());
+    canvas.drawImageRect(
+      source,
+      src,
+      dst,
+      ui.Paint()..filterQuality = ui.FilterQuality.medium,
+    );
+    final picture = recorder.endRecording();
+    final resized = await picture.toImage(targetWidth, targetHeight);
+    final byteData = await resized.toByteData(format: ui.ImageByteFormat.rawRgba);
+    return byteData!.buffer.asUint8List();
   }
 
   bool _isPrintableText(String text) {

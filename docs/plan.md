@@ -10,23 +10,10 @@
 - Streamline onboarding to 3-step scan/manual paths leveraging bundled onnxruntime and RapidOCR.
 - Bundle recommended PP-OCRv6 OCR and MiniLM-L6 PII ONNX models and companion assets.
 - Enable offline on-device document scanning, camera photo capture, and gallery selection (`DocumentCaptureService`).
+- Implement on-device PP-OCRv6 OCR pipeline (`DefaultOcrEngine`) using bundled ONNX runtime models and pure-Dart PDF text stream extractor (`PdfTextExtractor`).
+- Implement on-device OCR and PII document inference pipeline for onboarding (`BertTokenizer`, `PiiExtractor`, `DocumentInferencePipeline`, `ExtractedReviewScreen`).
 
 ## Next
-
-### On-device OCR and PII document inference pipeline for onboarding
-
-- **Release:** 0.2.0
-- **Goal:** Transform captured, picked, or scanned prescriptions and medical lab documents into structured profile and clinical records on-device via OCR and PII extraction.
-- **Requirements:**
-  - Build `BertTokenizer` supporting WordPiece tokenization and token offset mapping.
-  - Implement `OcrEngine` interface and `DefaultOcrEngine` for extracting text lines from captured documents.
-  - Implement `PiiExtractor` interface and `DefaultPiiExtractor` combining MiniLM-L6 token classification and clinical entity parsing (patient name, DOB, medications, allergies).
-  - Implement `DocumentInferencePipeline` interface, `DefaultDocumentInferencePipeline`, and Circuitry DI wire (`DocumentInferencePipeline.wire`).
-  - Wire `DocumentScanScreen` to trigger the AI inference pipeline upon document capture and display on-device extraction progress with accessible UI feedback.
-  - Update `OnboardingModule` router to navigate from document capture to `ExtractedReviewScreen` populated with real AI-extracted profile and clinical data.
-  - Provide test fakes (`FakeDocumentInferencePipeline`, `FakeOcrEngine`) and comprehensive unit and widget tests.
-- **Approach:** Decoupled AI domain services in `lib/core/ai/`, interface-driven DI, and responsive state handling in onboarding presentation.
-- **Acceptance:** Full unit and widget test suite passes cleanly with zero analyzer warnings, and onboarding successfully extracts clinical data from scanned documents.
 
 ### Multi-member health vault and setup wizard
 

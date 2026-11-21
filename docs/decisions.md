@@ -107,8 +107,8 @@ Superseded by 2026-11-15: Flutter Bridge (CircuitProvider and CircuitState) for 
 - **Reason:** Keeps all medical extraction 100% on-device without cloud network latency or data leakage, provides graceful fallback in headless/test environments, and maintains strict layer seams and test isolation via fakes.
 - **Alternative rejected:** Cloud-based OCR/NER APIs, monolithic screen-level model loading, and rigid regex-only parsing without subword tokenization support.
 
-## 2026-11-21: Multi-Tier On-Device Text Extraction (Apple Vision, PDFKit, and Pure-Dart PDF Stream Extraction)
+## 2026-11-21: On-Device PP-OCRv6 Pipeline via Bundled ONNX Runtime & Pure-Dart PDF Stream Extraction
 - **Status:** agreed
-- **Choice:** Implement a multi-tier on-device text extraction pipeline in `DefaultOcrEngine`: native Apple Vision OCR (`VNRecognizeTextRequest`) and PDFKit on iOS via `arca/ocr` platform method channel, built-in pure-Dart PDF text stream extraction (`PdfTextExtractor`) for digital PDFs across all platforms, printable text fallback for decoded fixtures, and ONNX runtime execution fallback.
-- **Reason:** Guarantees 100% on-device text extraction for both camera/gallery photos and imported digital/scanned PDFs with zero latency, hardware acceleration on Apple Neural Engine, and seamless fallback in headless tests and non-iOS platforms.
-- **Alternative rejected:** Cloud OCR APIs, ignoring PDF documents, leaving image OCR as an empty stub, and requiring heavy external binary dependencies for simple digital PDF parsing.
+- **Choice:** Implement on-device PP-OCRv6 text recognition in `DefaultOcrEngine` using bundled ONNX runtime sessions (`det_v6_medium.slim.int8.onnx` DBNet detection and `rec_v6_medium.slim.int8.onnx` SVTR recognition with CTC greedy decoding against `ppocrv6_dict.txt`), complemented by a built-in pure-Dart PDF text stream extractor (`PdfTextExtractor`) for digital PDFs.
+- **Reason:** Keeps the OCR and clinical extraction pipeline 100% cross-platform, deterministic, and fully on-device utilizing the bundled PP-OCRv6 INT8 models without relying on platform-specific Vision frameworks or cloud APIs.
+- **Alternative rejected:** Platform-specific OCR APIs (Apple VisionKit / Google MLKit) for document text recognition, cloud OCR APIs, leaving image OCR as an empty stub, and external binary dependencies for digital PDF parsing.
