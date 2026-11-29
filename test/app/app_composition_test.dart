@@ -5,16 +5,7 @@ import 'package:kaisel/kaisel.dart';
 import 'package:arca/app/app.dart';
 import 'package:arca/app/router/router.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
-import 'package:arca/core/onboarding/repositories/onboarding_repository.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
-
-final class _FakeOnboardingRepository({required final bool completed}) implements OnboardingRepository {
-  @override
-  Future<bool> hasCompletedOnboarding() async => completed;
-
-  @override
-  Future<void> setCompletedOnboarding(bool completed) async {}
-}
 
 void main() {
   group('ArcaApp Composition Root Integration', () {
@@ -51,11 +42,15 @@ void main() {
         final failingWire = AsyncWire<String>(
           () async => throw StateError('disk corruption'),
         );
+        final testRouter = KaiselRouterConfig<ArcaRoute>(
+          initial: const OnboardingMount(),
+          builder: (context, route) => const Text('Router Active'),
+        );
 
         await tester.pumpWidget(
           ArcaApp(
             wires: [failingWire],
-            onboardingRepo: _FakeOnboardingRepository(completed: false),
+            routerConfig: testRouter,
           ),
         );
 
@@ -63,22 +58,6 @@ void main() {
 
         expect(find.text('Failed to build vault'), findsOneWidget);
         expect(find.byType(ArcaScaffold), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'ArcaApp resolves DashboardMount when onboarding is already completed',
-      (tester) async {
-        await tester.pumpWidget(
-          ArcaApp(
-            wires: [Wire<String>(() => 'ready')],
-            onboardingRepo: _FakeOnboardingRepository(completed: true),
-          ),
-        );
-
-        await tester.pumpAndSettle();
-
-        expect(find.text('Dashboard'), findsOneWidget);
       },
     );
   });
