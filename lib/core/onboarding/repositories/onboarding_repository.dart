@@ -1,11 +1,8 @@
-import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Core repository contract managing user onboarding state.
 abstract interface class OnboardingRepository {
-  static Wire<OnboardingRepository> get wire => .new(SharedPrefsOnboardingRepository.new);
-
   /// Returns whether the initial onboarding flow has been completed.
   Future<bool> hasCompletedOnboarding();
 

@@ -1,22 +1,29 @@
+import 'package:arca/app/di/di.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
 import 'package:arca/app/router/router.dart';
-import 'package:arca/core/database/database_service.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
+import 'package:arca/core/onboarding/repositories/onboarding_repository.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
-import 'package:arca/core/onboarding/onboarding.dart';
 
 /// Composition root for Arca.
 ///
-/// Injects core dependencies at the application edge via [CircuitProvider].
-final class const ArcaApp({super.key, final List<CircuitWire> wires = const []}) extends StatelessWidget {
-  static final _defaultWires = [
-    DatabaseConfig.wire,
-    DatabaseService.wire,
-    OnboardingRepository.wire,
-    ArcaRouter.wire,
-  ];
+/// Injects core dependencies at the application edge via [CircuitProvider]
+/// and owns top-level router configuration.
+final class const ArcaApp({
+  super.key,
+  final List<CircuitWire> wires = const [],
+  final KaiselRouterConfig<ArcaRoute>? routerConfig,
+  final OnboardingRepository? onboardingRepo,
+}) extends StatefulWidget {
+  @override
+  State<ArcaApp> createState() => _ArcaAppState();
+}
+
+final class _ArcaAppState extends State<ArcaApp> {
+  late final KaiselRouterConfig<ArcaRoute> _routerConfig =
+      widget.routerConfig ?? ArcaRouter.create(widget.onboardingRepo ?? SharedPrefsOnboardingRepository());
 
   static Widget _fallbackApp(Widget home) => WidgetsApp(
     color: ArcaColors.primary,
@@ -30,7 +37,7 @@ final class const ArcaApp({super.key, final List<CircuitWire> wires = const []})
 
   @override
   Widget build(BuildContext context) {
-    final effectiveWires = wires.isNotEmpty ? wires : _defaultWires;
+    final effectiveWires = widget.wires.isNotEmpty ? widget.wires : appWires;
 
     return CircuitProvider(
       wires: effectiveWires,
@@ -40,10 +47,10 @@ final class const ArcaApp({super.key, final List<CircuitWire> wires = const []})
             body: Center(child: Text("Arca", style: ArcaTypography.display)),
           ),
         ),
-        CircuitReady(:final circuit) => WidgetsApp.router(
+        CircuitReady() => WidgetsApp.router(
           color: ArcaColors.primary,
           textStyle: ArcaTypography.bodyMedium,
-          routerConfig: circuit.get<KaiselRouterConfig<ArcaRoute>>(),
+          routerConfig: _routerConfig,
           title: 'Arca',
         ),
         CircuitFailure(:final error) => _fallbackApp(

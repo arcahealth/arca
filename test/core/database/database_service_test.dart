@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:arca/app/di/di.dart';
 import 'package:arca/core/database/database_service.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,12 +49,12 @@ void main() {
     });
 
     test(
-      'Circuit resolves DatabaseService.wire via DatabaseConfig wire in DAG',
+      'Circuit resolves dbWire via DatabaseConfig wire in DAG',
       () async {
         final dbPath = p.join(tempDir.path, 'circuit_vault.db');
         final circuit = await Circuit.build([
           Wire<DatabaseConfig>(() => DatabaseConfig(path: dbPath)),
-          DatabaseService.wire,
+          dbWire,
         ]);
 
         final service = circuit.get<DatabaseService>();

@@ -1,6 +1,5 @@
 import 'package:arca/app/router/onboarding_routes.dart';
 import 'package:arca/core/onboarding/repositories/onboarding_repository.dart';
-import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:kaisel/kaisel.dart';
 
 /// Sealed application route hierarchy for Arca.
@@ -28,9 +27,6 @@ abstract final class ArcaRouteGuards {
 
 /// Static namespace configuring the root application router, codecs, and Wire recipe.
 abstract final class ArcaRouter {
-  /// Declarative Circuitry Wire for the application router.
-  static final wire = Wire.takes<OnboardingRepository>().to(create);
-
   /// Constructs the top-level Kaisel router configuration with route guards and sealed-route pattern matching.
   static KaiselRouterConfig<ArcaRoute> create(
     OnboardingRepository onboardingRepo, {

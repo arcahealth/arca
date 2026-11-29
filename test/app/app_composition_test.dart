@@ -12,14 +12,17 @@ void main() {
     testWidgets(
       'ArcaApp displays splash scaffold on initial frame and transitions to router',
       (tester) async {
-        final testRouterWire = Wire<KaiselRouterConfig<ArcaRoute>>(
-          () => KaiselRouterConfig<ArcaRoute>(
-            initial: const OnboardingMount(),
-            builder: (context, route) => const Text('Router Active'),
-          ),
+        final testRouter = KaiselRouterConfig<ArcaRoute>(
+          initial: const OnboardingMount(),
+          builder: (context, route) => const Text('Router Active'),
         );
 
-        await tester.pumpWidget(ArcaApp(wires: [testRouterWire]));
+        await tester.pumpWidget(
+          ArcaApp(
+            wires: [Wire<String>(() => 'ready')],
+            routerConfig: testRouter,
+          ),
+        );
 
         // Initial frame is building: splash screen
         expect(find.text('Arca'), findsOneWidget);

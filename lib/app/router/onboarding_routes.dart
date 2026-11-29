@@ -1,4 +1,3 @@
-import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
@@ -28,8 +27,8 @@ final class const _OnboardingExtractedReview({
 final class const _OnboardingUserName({final String? initialName}) extends OnboardingRoute;
 
 /// Self-contained routing module managing the onboarding flow.
-final class const OnboardingModule([
-  final OnboardingRepository? onboardingRepo,
+final class const OnboardingModule(
+  final OnboardingRepository onboardingRepo, [
   final VoidCallback? onCompleted,
 ]) extends RouteModule<OnboardingRoute> {
   @override
@@ -37,13 +36,11 @@ final class const OnboardingModule([
 
   @override
   Widget buildPage(BuildContext context, OnboardingRoute route) {
-    final repo = onboardingRepo ?? CircuitProvider.of(context).get<OnboardingRepository>();
-
     return switch (route) {
       _OnboardingWelcome() => WelcomeScreen(
         onStart: () => context.push(const OnboardingRoute.userName()),
         onSkip: () async {
-          await repo.setCompletedOnboarding(true);
+          await onboardingRepo.setCompletedOnboarding(true);
           onCompleted?.call();
         },
       ),
@@ -64,7 +61,7 @@ final class const OnboardingModule([
           extractedMedication: extractedMedication,
           extractedAllergy: extractedAllergy,
           onConfirm: () async {
-            await repo.setCompletedOnboarding(true);
+            await onboardingRepo.setCompletedOnboarding(true);
             onCompleted?.call();
           },
           onEditManually: () => context.push(
