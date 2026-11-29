@@ -1,5 +1,16 @@
 include: package:flutter_lints/flutter.yaml
 
+plugins:
+  analyzer_kit:
+    version: ^1.0.0+2
+    diagnostics:
+      data_class_annotation: true
+      copy_with_annotation: true
+      override_equality_annotation: true
+      override_to_string_annotation: true
+      serialize_annotation: true
+      deserialize_annotation: true
+
 analyzer:
   exclude:
     - build/**
