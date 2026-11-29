@@ -1,80 +1,47 @@
 import 'dart:async';
 
 import 'package:arca/app/router/router.dart';
+import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _FakeKeyValueStore implements KeyValueStore {
-  final Map<StorageKey, Object> _store = {};
-  final StreamController<StorageKey> _changes = StreamController<StorageKey>.broadcast();
+  final Map<StorageKey<Object>, Object> _store = {};
+  final StreamController<StorageChange> _changes = StreamController<StorageChange>.broadcast();
 
   _FakeKeyValueStore({bool onboarded = false}) {
     if (onboarded) {
-      _store[StorageKey.hasOnboarded] = true;
+      _store[AppStorageKeys.initialOnboardingCompleted] = true;
     }
   }
 
   @override
-  Stream<StorageKey> get changes => _changes.stream;
+  Stream<StorageChange> get changes => _changes.stream;
 
   @override
-  Future<bool?> getBool(StorageKey key) async => _store[key] as bool?;
+  Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes.where((e) => e.key == key).map((e) => e.value as T?);
 
   @override
-  Future<void> setBool(StorageKey key, bool value) async {
+  Future<T?> get<T extends Object>(StorageKey<T> key) async => _store[key] as T?;
+
+  @override
+  Future<void> set<T extends Object>(StorageKey<T> key, T value) async {
     _store[key] = value;
-    _changes.add(key);
+    _changes.add((key: key, value: value));
   }
 
   @override
-  Future<int?> getInt(StorageKey key) async => _store[key] as int?;
-
-  @override
-  Future<void> setInt(StorageKey key, int value) async {
-    _store[key] = value;
-    _changes.add(key);
-  }
-
-  @override
-  Future<double?> getDouble(StorageKey key) async => _store[key] as double?;
-
-  @override
-  Future<void> setDouble(StorageKey key, double value) async {
-    _store[key] = value;
-    _changes.add(key);
-  }
-
-  @override
-  Future<String?> getString(StorageKey key) async => _store[key] as String?;
-
-  @override
-  Future<void> setString(StorageKey key, String value) async {
-    _store[key] = value;
-    _changes.add(key);
-  }
-
-  @override
-  Future<List<String>?> getStringList(StorageKey key) async => _store[key] as List<String>?;
-
-  @override
-  Future<void> setStringList(StorageKey key, List<String> value) async {
-    _store[key] = value;
-    _changes.add(key);
-  }
-
-  @override
-  Future<Map<String, Object?>?> getJson(StorageKey key) async => _store[key] as Map<String, Object?>?;
-
-  @override
-  Future<void> setJson(StorageKey key, Map<String, Object?> value) async {
-    _store[key] = value;
-    _changes.add(key);
-  }
-
-  @override
-  Future<void> remove(StorageKey key) async {
+  Future<void> remove(StorageKey<Object> key) async {
     _store.remove(key);
-    _changes.add(key);
+    _changes.add((key: key, value: null));
+  }
+
+  @override
+  Future<void> clear(Iterable<StorageKey<Object>> keys) async {
+    for (final key in keys) {
+      _store.remove(key);
+      _changes.add((key: key, value: null));
+    }
   }
 
   @override

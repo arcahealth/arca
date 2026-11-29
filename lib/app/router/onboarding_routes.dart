@@ -1,4 +1,5 @@
 import 'package:arca/app/router/router.dart';
+import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
@@ -30,6 +31,14 @@ final class const _OnboardingUserName({final String? initialName}) extends Onboa
 
 /// Self-contained routing module managing the onboarding flow.
 final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
+  Future<void> _markOnboarded(BuildContext context, KeyValueStore store) async {
+    await store.set(AppStorageKeys.initialOnboardingCompleted, true);
+
+    if (context.mounted) {
+      context.router<ArcaRoute>().set([.dashboard()]);
+    }
+  }
+
   @override
   List<OnboardingRoute> get initialStack => const [.welcome()];
 
@@ -40,13 +49,7 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
     return switch (route) {
       _OnboardingWelcome() => WelcomeScreen(
         onStart: () => context.push(const OnboardingRoute.userName()),
-        onSkip: () async {
-          await kvStore.setBool(.hasOnboarded, true);
-
-          if (context.mounted) {
-            context.router<ArcaRoute>().set([.dashboard()]);
-          }
-        },
+        onSkip: () => _markOnboarded(context, kvStore),
       ),
       _OnboardingUserName(:final initialName) => UserNameScreen(
         initialName: initialName,
@@ -66,13 +69,7 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
           extractedDob: extractedDob,
           extractedMedication: extractedMedication,
           extractedAllergy: extractedAllergy,
-          onConfirm: () async {
-            await kvStore.setBool(.hasOnboarded, true);
-
-            if (context.mounted) {
-              context.router<ArcaRoute>().set([.dashboard()]);
-            }
-          },
+          onConfirm: () => _markOnboarded(context, kvStore),
           onEditManually: () => context.push(
             OnboardingRoute.userName(initialName: extractedName),
           ),
@@ -80,22 +77,4 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
         ),
     };
   }
-}
-
-/// Codec serializing and deserializing the onboarding flow routes and deep link stacks.
-final class const OnboardingModuleCodec() extends ModuleStackCodec<OnboardingRoute> {
-  @override
-  List<String> encode(List<OnboardingRoute> stack) => switch (stack.last) {
-    _OnboardingWelcome() => const [],
-    _OnboardingUserName() => const ['manual'],
-    _OnboardingExtractedReview() => const ['overview'],
-  };
-
-  @override
-  List<OnboardingRoute>? decode(List<String> segments) => switch (segments) {
-    [] || [''] || ['/'] => const [.welcome()],
-    ['manual'] => const [.welcome(), .userName()],
-    ['overview'] => const [.welcome(), .userName(), .extractedReview()],
-    _ => null,
-  };
 }

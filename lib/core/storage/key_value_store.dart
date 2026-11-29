@@ -52,7 +52,7 @@ abstract interface class KeyValueStore {
 
 /// [SharedPreferencesAsync]-backed implementation of [KeyValueStore].
 final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValueStore {
-  this : _prefs = prefs ?? SharedPreferencesAsync();
+  this : _prefs = prefs ?? .new();
 
   final SharedPreferencesAsync _prefs;
   final StreamController<StorageChange> _changes = .broadcast();
@@ -61,11 +61,7 @@ final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValu
   Stream<StorageChange> get changes => _changes.stream;
 
   @override
-  Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes
-      .where((e) => e.key == key)
-      .map(
-        (e) => e.value as T?,
-      );
+  Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes.where((e) => e.key == key).map((e) => e.value as T?);
 
   @override
   Future<T?> get<T extends Object>(StorageKey<T> key) async {

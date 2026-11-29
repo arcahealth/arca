@@ -8,49 +8,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _FakeKeyValueStore implements KeyValueStore {
-  final StreamController<StorageKey> _changes = StreamController<StorageKey>.broadcast();
+  final StreamController<StorageChange> _changes = StreamController<StorageChange>.broadcast();
 
   @override
-  Stream<StorageKey> get changes => _changes.stream;
+  Stream<StorageChange> get changes => _changes.stream;
 
   @override
-  Future<bool?> getBool(StorageKey key) async => false;
+  Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes.where((e) => e.key == key).map((e) => e.value as T?);
 
   @override
-  Future<void> setBool(StorageKey key, bool value) async {}
+  Future<T?> get<T extends Object>(StorageKey<T> key) async => null;
 
   @override
-  Future<int?> getInt(StorageKey key) async => null;
+  Future<void> set<T extends Object>(StorageKey<T> key, T value) async {}
 
   @override
-  Future<void> setInt(StorageKey key, int value) async {}
+  Future<void> remove(StorageKey<Object> key) async {}
 
   @override
-  Future<double?> getDouble(StorageKey key) async => null;
-
-  @override
-  Future<void> setDouble(StorageKey key, double value) async {}
-
-  @override
-  Future<String?> getString(StorageKey key) async => null;
-
-  @override
-  Future<void> setString(StorageKey key, String value) async {}
-
-  @override
-  Future<List<String>?> getStringList(StorageKey key) async => null;
-
-  @override
-  Future<void> setStringList(StorageKey key, List<String> value) async {}
-
-  @override
-  Future<Map<String, Object?>?> getJson(StorageKey key) async => null;
-
-  @override
-  Future<void> setJson(StorageKey key, Map<String, Object?> value) async {}
-
-  @override
-  Future<void> remove(StorageKey key) async {}
+  Future<void> clear(Iterable<StorageKey<Object>> keys) async {}
 
   @override
   Future<void> close() => _changes.close();
@@ -89,9 +65,7 @@ void main() {
         findsOneWidget,
       );
 
-      final startBtn = find.text('Get Started');
-      expect(startBtn, findsOneWidget);
-      await tester.tap(startBtn);
+      await tester.tap(find.text('Get Started'));
       await tester.pumpAndSettle();
 
       expect(find.text('Personal Identity'), findsOneWidget);
