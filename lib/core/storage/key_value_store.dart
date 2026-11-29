@@ -1,16 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
+import 'dart:convert' as convert;
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Inventory of persisted key-value storage keys.
-enum StorageKey {
-  hasOnboarded('has_onboarded');
-
-  const StorageKey(this.key);
-
+enum const StorageKey(
   /// Backing key in platform key-value storage.
-  final String key;
+  final String key,
+) {
+  hasOnboarded('has_onboarded'),
 }
 
 /// Reactive key-value store for lightweight application flags, settings, and UI state.
@@ -47,16 +45,10 @@ final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValu
   this : _prefs = prefs ?? SharedPreferencesAsync();
 
   final SharedPreferencesAsync _prefs;
-  final StreamController<StorageKey> _changes = StreamController<StorageKey>.broadcast();
+  final StreamController<StorageKey> _changes = .broadcast();
 
   @override
   Stream<StorageKey> get changes => _changes.stream;
-
-  void _notify(StorageKey key) {
-    if (!_changes.isClosed) {
-      _changes.add(key);
-    }
-  }
 
   @override
   Future<bool?> getBool(StorageKey key) => _prefs.getBool(key.key);
@@ -107,16 +99,17 @@ final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValu
   Future<Map<String, Object?>?> getJson(StorageKey key) async {
     final raw = await _prefs.getString(key.key);
     if (raw == null) return null;
-    final decoded = jsonDecode(raw);
+
+    final decoded = convert.json.decode(raw);
     if (decoded is Map) {
-      return Map<String, Object?>.from(decoded);
+      return .from(decoded);
     }
     return null;
   }
 
   @override
   Future<void> setJson(StorageKey key, Map<String, Object?> value) async {
-    await _prefs.setString(key.key, jsonEncode(value));
+    await _prefs.setString(key.key, convert.json.encode(value));
     _notify(key);
   }
 
@@ -128,4 +121,10 @@ final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValu
 
   @override
   Future<void> close() => _changes.close();
+
+  void _notify(StorageKey key) {
+    if (!_changes.isClosed) {
+      _changes.add(key);
+    }
+  }
 }
