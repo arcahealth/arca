@@ -1,40 +1,50 @@
+/// Reactive, type-safe key-value storage abstraction and [SharedPreferencesAsync] implementation.
+library;
+
 import 'dart:async';
 import 'dart:convert' as convert;
 
+import 'package:analyzer_kit_annotation/analyzer_kit_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Inventory of persisted key-value storage keys.
-enum const StorageKey(
+/// Change event emitted when a [KeyValueStore] entry is updated or removed.
+typedef StorageChange = ({StorageKey<Object> key, Object? value});
+
+/// Typed key for persisted key-value storage entries.
+@overrideEquality
+final class const StorageKey<T extends Object>(
   /// Backing key in platform key-value storage.
   final String key,
 ) {
-  hasOnboarded('has_onboarded'),
+  @override
+  int get hashCode => key.hashCode;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is StorageKey<T> && other.key == key;
+  }
 }
 
 /// Reactive key-value store for lightweight application flags, settings, and UI state.
 abstract interface class KeyValueStore {
-  /// Broadcast stream emitting a [StorageKey] whenever its stored value changes or is removed.
-  Stream<StorageKey> get changes;
+  /// Broadcast stream emitting the changed [StorageKey] and its new value (`null` on removal).
+  Stream<StorageChange> get changes;
 
-  Future<bool?> getBool(StorageKey key);
-  Future<void> setBool(StorageKey key, bool value);
+  /// Typed reactive stream of values for [key] whenever it changes or is removed.
+  Stream<T?> watch<T extends Object>(StorageKey<T> key);
 
-  Future<int?> getInt(StorageKey key);
-  Future<void> setInt(StorageKey key, int value);
+  /// Reads the persisted value for [key], or `null` if not set.
+  Future<T?> get<T extends Object>(StorageKey<T> key);
 
-  Future<double?> getDouble(StorageKey key);
-  Future<void> setDouble(StorageKey key, double value);
+  /// Persists [value] under [key] and emits a [StorageChange] event.
+  Future<void> set<T extends Object>(StorageKey<T> key, T value);
 
-  Future<String?> getString(StorageKey key);
-  Future<void> setString(StorageKey key, String value);
+  /// Deletes the entry for [key] from storage and emits `null` on [changes].
+  Future<void> remove(StorageKey<Object> key);
 
-  Future<List<String>?> getStringList(StorageKey key);
-  Future<void> setStringList(StorageKey key, List<String> value);
-
-  Future<Map<String, Object?>?> getJson(StorageKey key);
-  Future<void> setJson(StorageKey key, Map<String, Object?> value);
-
-  Future<void> remove(StorageKey key);
+  /// Clears only the specified [keys] from storage and notifies listeners.
+  Future<void> clear(Iterable<StorageKey<Object>> keys);
 
   /// Releases resources held by the reactive stream controller.
   Future<void> close();
@@ -45,59 +55,77 @@ final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValu
   this : _prefs = prefs ?? SharedPreferencesAsync();
 
   final SharedPreferencesAsync _prefs;
-  final StreamController<StorageKey> _changes = .broadcast();
+  final StreamController<StorageChange> _changes = .broadcast();
 
   @override
-  Stream<StorageKey> get changes => _changes.stream;
+  Stream<StorageChange> get changes => _changes.stream;
 
   @override
-  Future<bool?> getBool(StorageKey key) => _prefs.getBool(key.key);
+  Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes
+      .where((e) => e.key == key)
+      .map(
+        (e) => e.value as T?,
+      );
 
   @override
-  Future<void> setBool(StorageKey key, bool value) async {
-    await _prefs.setBool(key.key, value);
-    _notify(key);
+  Future<T?> get<T extends Object>(StorageKey<T> key) async {
+    final Object? value = switch (T) {
+      const (bool) => await _prefs.getBool(key.key),
+      const (int) => await _prefs.getInt(key.key),
+      const (double) => await _prefs.getDouble(key.key),
+      const (String) => await _prefs.getString(key.key),
+      const (List<String>) => await _prefs.getStringList(key.key),
+      const (Map<String, Object?>) => await _getJson(key.key),
+      _ => throw UnsupportedError('Unsupported StorageKey type: $T'),
+    };
+    return value as T?;
   }
 
   @override
-  Future<int?> getInt(StorageKey key) => _prefs.getInt(key.key);
-
-  @override
-  Future<void> setInt(StorageKey key, int value) async {
-    await _prefs.setInt(key.key, value);
-    _notify(key);
+  Future<void> set<T extends Object>(StorageKey<T> key, T value) async {
+    switch (value) {
+      case final bool v:
+        await _prefs.setBool(key.key, v);
+      case final int v:
+        await _prefs.setInt(key.key, v);
+      case final double v:
+        await _prefs.setDouble(key.key, v);
+      case final String v:
+        await _prefs.setString(key.key, v);
+      case final List<String> v:
+        await _prefs.setStringList(key.key, v);
+        _notify(key, List<String>.unmodifiable(v));
+        return;
+      case final Map<String, Object?> v:
+        await _prefs.setString(key.key, convert.json.encode(v));
+        _notify(key, Map<String, Object?>.unmodifiable(v));
+        return;
+      default:
+        throw UnsupportedError('Unsupported StorageKey type: $T');
+    }
+    _notify(key, value);
   }
 
   @override
-  Future<double?> getDouble(StorageKey key) => _prefs.getDouble(key.key);
-
-  @override
-  Future<void> setDouble(StorageKey key, double value) async {
-    await _prefs.setDouble(key.key, value);
-    _notify(key);
+  Future<void> remove(StorageKey<Object> key) async {
+    await _prefs.remove(key.key);
+    _notify(key, null);
   }
 
   @override
-  Future<String?> getString(StorageKey key) => _prefs.getString(key.key);
-
-  @override
-  Future<void> setString(StorageKey key, String value) async {
-    await _prefs.setString(key.key, value);
-    _notify(key);
+  Future<void> clear(Iterable<StorageKey<Object>> keys) async {
+    final allowList = keys.map((k) => k.key).toSet();
+    await _prefs.clear(allowList: allowList);
+    for (final key in keys) {
+      _notify(key, null);
+    }
   }
 
   @override
-  Future<List<String>?> getStringList(StorageKey key) => _prefs.getStringList(key.key);
+  Future<void> close() => _changes.close();
 
-  @override
-  Future<void> setStringList(StorageKey key, List<String> value) async {
-    await _prefs.setStringList(key.key, value);
-    _notify(key);
-  }
-
-  @override
-  Future<Map<String, Object?>?> getJson(StorageKey key) async {
-    final raw = await _prefs.getString(key.key);
+  Future<Map<String, Object?>?> _getJson(String rawKey) async {
+    final raw = await _prefs.getString(rawKey);
     if (raw == null) return null;
 
     final decoded = convert.json.decode(raw);
@@ -107,24 +135,9 @@ final class SharedPrefsStore([SharedPreferencesAsync? prefs]) implements KeyValu
     return null;
   }
 
-  @override
-  Future<void> setJson(StorageKey key, Map<String, Object?> value) async {
-    await _prefs.setString(key.key, convert.json.encode(value));
-    _notify(key);
-  }
-
-  @override
-  Future<void> remove(StorageKey key) async {
-    await _prefs.remove(key.key);
-    _notify(key);
-  }
-
-  @override
-  Future<void> close() => _changes.close();
-
-  void _notify(StorageKey key) {
+  void _notify(StorageKey<Object> key, Object? value) {
     if (!_changes.isClosed) {
-      _changes.add(key);
+      _changes.add((key: key, value: value));
     }
   }
 }
