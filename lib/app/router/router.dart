@@ -1,6 +1,6 @@
 import 'package:arca/app/router/onboarding_routes.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
-import 'package:arca/core/onboarding/repositories/onboarding_repository.dart';
+import 'package:arca/core/storage/storage.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
@@ -16,19 +16,17 @@ final class const DashboardMount() extends ArcaRoute;
 /// Static namespace configuring the root application router and codecs.
 abstract final class ArcaRouter {
   /// Resolves the starting [ArcaRoute] during app startup before router creation.
-  static Future<ArcaRoute> resolveInitialRoute(
-    OnboardingRepository onboardingRepo,
-  ) async {
-    final hasOnboarded = await onboardingRepo.hasCompletedOnboarding();
+  static Future<ArcaRoute> resolveInitialRoute(KeyValueStore store) async {
+    final hasOnboarded = await store.getBool(.hasOnboarded) ?? false;
     return hasOnboarded ? const DashboardMount() : const OnboardingMount();
   }
 
   /// Constructs the top-level Kaisel router configuration with sealed-route pattern matching.
   static KaiselRouterConfig<ArcaRoute> create(
-    OnboardingRepository onboardingRepo, {
+    KeyValueStore store, {
     ArcaRoute initial = const OnboardingMount(),
   }) {
-    final onboardingModule = OnboardingModule(onboardingRepo);
+    final onboardingModule = OnboardingModule(store);
     return KaiselRouterConfig<ArcaRoute>(
       initial: initial,
       codec: codec(),

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
-import 'package:arca/core/onboarding/repositories/onboarding_repository.dart';
+import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/onboarding/presentation/screens/screens.dart';
 
 /// Sealed application route hierarchy for the onboarding module.
@@ -28,7 +28,7 @@ final class const _OnboardingUserName({final String? initialName}) extends Onboa
 
 /// Self-contained routing module managing the onboarding flow.
 final class const OnboardingModule(
-  final OnboardingRepository onboardingRepo, [
+  final KeyValueStore store, [
   final VoidCallback? onCompleted,
 ]) extends RouteModule<OnboardingRoute> {
   @override
@@ -40,7 +40,7 @@ final class const OnboardingModule(
       _OnboardingWelcome() => WelcomeScreen(
         onStart: () => context.push(const OnboardingRoute.userName()),
         onSkip: () async {
-          await onboardingRepo.setCompletedOnboarding(true);
+          await store.setBool(.hasOnboarded, true);
           onCompleted?.call();
         },
       ),
@@ -61,7 +61,7 @@ final class const OnboardingModule(
           extractedMedication: extractedMedication,
           extractedAllergy: extractedAllergy,
           onConfirm: () async {
-            await onboardingRepo.setCompletedOnboarding(true);
+            await store.setBool(.hasOnboarded, true);
             onCompleted?.call();
           },
           onEditManually: () => context.push(
