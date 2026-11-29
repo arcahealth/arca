@@ -33,14 +33,8 @@ void main() {
     });
 
     test('encodes and decodes all onboarding flow sub-routes dynamically', () {
-      expect(codec.encode([const .documentScan()]), ['scan']);
       expect(codec.encode([const .userName()]), ['manual']);
       expect(codec.encode([const .extractedReview()]), ['overview']);
-
-      final scanStack = codec.decode(['scan']);
-      expect(scanStack, isNotNull);
-      expect(scanStack!.length, 2);
-      expect(scanStack.last, const OnboardingRoute.documentScan());
 
       final nameStack = codec.decode(['manual']);
       expect(nameStack, isNotNull);

@@ -2,14 +2,12 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
-import 'package:arca/core/ai/ai.dart';
 import 'package:arca/core/onboarding/repositories/onboarding_repository.dart';
 import 'package:arca/features/onboarding/presentation/screens/screens.dart';
 
 /// Sealed application route hierarchy for the onboarding module.
 sealed class const OnboardingRoute() extends KaiselRoute {
   const factory welcome() = _OnboardingWelcome;
-  const factory documentScan() = _OnboardingDocumentScan;
   const factory extractedReview({
     String extractedName,
     String extractedDob,
@@ -20,7 +18,6 @@ sealed class const OnboardingRoute() extends KaiselRoute {
 }
 
 final class const _OnboardingWelcome() extends OnboardingRoute;
-final class const _OnboardingDocumentScan() extends OnboardingRoute;
 final class const _OnboardingExtractedReview({
   final String extractedName = '',
   final String extractedDob = '',
@@ -30,11 +27,10 @@ final class const _OnboardingExtractedReview({
 
 final class const _OnboardingUserName({final String? initialName}) extends OnboardingRoute;
 
-/// Self-contained routing module managing the streamlined scan and manual onboarding flows.
+/// Self-contained routing module managing the onboarding flow.
 final class const OnboardingModule([
   final OnboardingRepository? onboardingRepo,
   final VoidCallback? onCompleted,
-  final DocumentInferencePipeline? inferencePipeline,
 ]) extends RouteModule<OnboardingRoute> {
   @override
   List<OnboardingRoute> get initialStack => const [.welcome()];
@@ -42,37 +38,14 @@ final class const OnboardingModule([
   @override
   Widget buildPage(BuildContext context, OnboardingRoute route) {
     final repo = onboardingRepo ?? CircuitProvider.of(context).get<OnboardingRepository>();
-    final pipeline = inferencePipeline ?? CircuitProvider.maybeOf(context)?.get<DocumentInferencePipeline>();
 
     return switch (route) {
       _OnboardingWelcome() => WelcomeScreen(
-        onScan: () => context.push(const OnboardingRoute.documentScan()),
-        onManualEntry: () => context.push(const OnboardingRoute.userName()),
+        onStart: () => context.push(const OnboardingRoute.userName()),
         onSkip: () async {
           await repo.setCompletedOnboarding(true);
           onCompleted?.call();
         },
-      ),
-      _OnboardingDocumentScan() => DocumentScanScreen(
-        inferencePipeline: pipeline,
-        onExtractionComplete: (data) => context.push(
-          OnboardingRoute.extractedReview(
-            extractedName: data.name,
-            extractedDob: data.dateOfBirth,
-            extractedMedication: data.medications.join(', '),
-            extractedAllergy: data.allergies.join(', '),
-          ),
-        ),
-        onCapture: () => context.push(
-          const OnboardingRoute.extractedReview(
-            extractedName: 'Alex Morgan',
-            extractedDob: '1988-04-12',
-            extractedMedication: 'Amoxicillin 500mg',
-            extractedAllergy: 'Penicillin',
-          ),
-        ),
-        onSwitchToManual: () => context.push(const OnboardingRoute.userName()),
-        onBack: () => context.pop(),
       ),
       _OnboardingUserName(:final initialName) => UserNameScreen(
         initialName: initialName,
@@ -108,7 +81,6 @@ final class const OnboardingModuleCodec() extends ModuleStackCodec<OnboardingRou
   @override
   List<String> encode(List<OnboardingRoute> stack) => switch (stack.last) {
     _OnboardingWelcome() => const [],
-    _OnboardingDocumentScan() => const ['scan'],
     _OnboardingUserName() => const ['manual'],
     _OnboardingExtractedReview() => const ['overview'],
   };
@@ -116,9 +88,8 @@ final class const OnboardingModuleCodec() extends ModuleStackCodec<OnboardingRou
   @override
   List<OnboardingRoute>? decode(List<String> segments) => switch (segments) {
     [] || [''] || ['/'] => const [.welcome()],
-    ['scan'] => const [.welcome(), .documentScan()],
     ['manual'] => const [.welcome(), .userName()],
-    ['overview'] => const [.welcome(), .documentScan(), .extractedReview()],
+    ['overview'] => const [.welcome(), .userName(), .extractedReview()],
     _ => null,
   };
 }

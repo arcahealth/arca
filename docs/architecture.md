@@ -15,13 +15,11 @@ lib/
 │       ├── router.dart            # ArcaRouter, ArcaRouteGuards, AppStackCodec & ArcaRouter.wire
 │       └── onboarding_routes.dart # OnboardingRoute, OnboardingModule & OnboardingModuleCodec
 ├── core/                          # Shared domain entities, repository contracts & infrastructure
-│   ├── ai/                        # On-device AI assets, BertTokenizer, OcrEngine, PiiExtractor & DocumentInferencePipeline
-│   ├── capture/                   # On-device document scanning, camera, photo & file picking (DocumentCaptureService)
 │   ├── database/                  # On-device SQLite infrastructure (DatabaseConfig, DatabaseService, DatabaseManager, migrations)
 │   ├── design_system/             # Foundation UI (ArcaScaffold, ArcaHeader, ArcaButton, ArcaCard, ArcaBadge, ArcaTextField, ArcaProgressBar)
 │   └── onboarding/                # OnboardingRepository, onboardingRepoWire (onboarding.dart barrel)
 └── features/                      # Isolated, self-contained feature modules
-    └── onboarding/                # Inverted and manual onboarding flow (Welcome, DocumentScan, ExtractedReview, UserName)
+    └── onboarding/                # Onboarding flow (Welcome, UserName, ExtractedReview)
 ```
 
 ---
@@ -43,7 +41,7 @@ lib/
 
 ### 4. Interface-Driven Dependency Injection
 - Screens, BLoCs, router parameters, and service consumers accept abstract interfaces (`abstract interface class`), never concrete implementations.
-- Storage configuration (`DatabaseConfig`), repositories (`OnboardingRepository`), services (`DatabaseService`), AI inference (`DocumentInferencePipeline`), and routing (`ArcaRouter`) are declared via declarative `CircuitWire` recipes (`DatabaseConfig.wire`, `DatabaseService.wire`, `OnboardingRepository.wire`, `DocumentInferencePipeline.wire`, `ArcaRouter.wire`) and resolved through `Circuit.build(wires)`.
+- Storage configuration (`DatabaseConfig`), repositories (`OnboardingRepository`), services (`DatabaseService`), and routing (`ArcaRouter`) are declared via declarative `CircuitWire` recipes (`DatabaseConfig.wire`, `DatabaseService.wire`, `OnboardingRepository.wire`, `ArcaRouter.wire`) and resolved through `Circuit.build(wires)`.
 - The composition root exposes `Circuit` to the widget tree via `CircuitProvider`, forwarding to interface-typed accessors.
 - Test suites interact with interfaces, allowing in-memory fakes or mocks without coupling tests to implementation details.
 
@@ -111,12 +109,8 @@ Instead of string/URL-based routing or code-generation, Arca uses `kaisel`:
 
 | Dependency | Architectural Purpose |
 | --- | --- |
-| `cunning_document_scanner` | Native on-device document scanning (VisionKit on iOS, ML Kit on Android) with edge detection and deskewing. |
-| `image_picker` | Platform photo library selection and fallback camera photo capture. |
-| `file_picker` | Platform document and file selection (PDFs, images) from storage. |
 | `circuitry_flutter` | Zero-codegen DAG-based dependency injection engine and Flutter bridge (`CircuitProvider`). |
 | `circuitry_devtools_extension` | DevTools extension for inspecting Circuitry dependency graphs. |
-| `flutter_onnxruntime` | On-device cross-platform ONNX Runtime execution engine for PP-OCRv6 and MiniLM-L6 PII models. |
 | `flutter_bloc` | Predictable, event-driven unidirectional state management for clinical records. |
 | `kaisel` | Dart 3 native navigation using sealed classes and stack-as-state model. |
 | `collection` | Official Dart collection utilities: `PriorityQueue`, `HeapPriorityQueue`, `binarySearch`, `ListEquality`, `SetEquality`. |
@@ -142,7 +136,6 @@ Instead of string/URL-based routing or code-generation, Arca uses `kaisel`:
 - **Native Platform (Android / iOS)**:
   - Android: Google Health Connect background permission dispatch and sync workers.
   - iOS: Apple HealthKit background clinical record queries.
-  - Camera & On-Device ML: Hardware camera access and local neural acceleration (CoreML / NNAPI).
 
 ---
 

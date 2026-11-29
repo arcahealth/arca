@@ -6,12 +6,7 @@
 - Combine `DatabaseConfig.wire` and `DatabaseManager.open` static async factory.
 - Adopt `SharedPreferencesAsync` in `SharedPrefsOnboardingRepository`.
 - Clean up prototype feature modules to isolate `WelcomeScreen` and onboarding router.
-- Implement inverted onboarding UI/UX flow with automatic document scan and manual voice/text paths.
-- Streamline onboarding to 3-step scan/manual paths leveraging bundled onnxruntime and RapidOCR.
-- Bundle recommended PP-OCRv6 OCR and MiniLM-L6 PII ONNX models and companion assets.
-- Enable offline on-device document scanning, camera photo capture, and gallery selection (`DocumentCaptureService`).
-- Implement on-device PP-OCRv6 OCR pipeline (`DefaultOcrEngine`) using bundled ONNX runtime models and pure-Dart PDF text stream extractor (`PdfTextExtractor`).
-- Implement on-device OCR and PII document inference pipeline for onboarding (`BertTokenizer`, `PiiExtractor`, `DocumentInferencePipeline`, `ExtractedReviewScreen`).
+- Implement manual onboarding flow (`WelcomeScreen` -> `UserNameScreen` -> `ExtractedReviewScreen`).
 
 ## Next
 

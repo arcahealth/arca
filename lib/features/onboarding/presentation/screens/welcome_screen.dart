@@ -8,18 +8,14 @@ import 'package:arca/core/widgets/widgets.dart';
 ///
 /// Follows Swiss typographic minimalism: stark left-aligned hierarchy,
 /// crisp architectural divider rules, and clean, clinical copy.
-/// Provides direct entry points to on-device scan or manual profile setup.
+/// Provides direct entry points to profile setup or skipping onboarding.
 class const WelcomeScreen({
   super.key,
-  final VoidCallback? onScan,
-  final VoidCallback? onManualEntry,
   final VoidCallback? onStart,
   final VoidCallback? onSkip,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final effectiveScan = onScan ?? onStart;
-
     return ArcaScaffold(
       bottomBar: ArcaBottomBar(
         showTopDivider: false,
@@ -31,36 +27,15 @@ class const WelcomeScreen({
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            Row(
-              children: [
-                if (onManualEntry != null) ...[
-                  Expanded(
-                    child: ArcaButton(
-                      label: 'Enter Manually',
-                      leadingIcon: const PhosphorIcon(
-                        PhosphorIconsBold.pencilSimple,
-                        size: 18,
-                      ),
-                      variant: .secondary,
-                      semanticsLabel: 'Enter health details manually',
-                      onPressed: onManualEntry,
-                    ),
-                  ),
-                  const SizedBox(width: ArcaSpacing.md),
-                ],
-                Expanded(
-                  child: ArcaButton(
-                    label: onManualEntry != null ? 'Scan Document' : 'Get Started',
-                    trailingIcon: const PhosphorIcon(
-                      PhosphorIconsBold.scan,
-                      size: 18,
-                    ),
-                    variant: .primary,
-                    semanticsLabel: 'Scan prescription or document with on-device OCR',
-                    onPressed: effectiveScan,
-                  ),
-                ),
-              ],
+            ArcaButton(
+              label: 'Get Started',
+              trailingIcon: const PhosphorIcon(
+                PhosphorIconsBold.arrowRight,
+                size: 18,
+              ),
+              variant: .primary,
+              semanticsLabel: 'Get started with Arca onboarding',
+              onPressed: onStart,
             ),
             NullableBuilder(
               onSkip,

@@ -41,12 +41,12 @@ void main() {
         findsOneWidget,
       );
 
-      final scanBtn = find.text('Scan Document');
-      expect(scanBtn, findsOneWidget);
-      await tester.tap(scanBtn);
+      final startBtn = find.text('Get Started');
+      expect(startBtn, findsOneWidget);
+      await tester.tap(startBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Align document within frame'), findsOneWidget);
+      expect(find.text('Personal Identity'), findsOneWidget);
     },
   );
 }
