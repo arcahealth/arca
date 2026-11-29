@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:arca/app/router/router.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/storage/storage.dart';
+import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -62,12 +63,18 @@ void main() {
     'ArcaRouter.create mounts OnboardingModule without rebuild loop and navigates',
     (tester) async {
       final store = _FakeKeyValueStore();
-      final routerConfig = ArcaRouter.create(store);
+      final routerConfig = await ArcaRouter.create(store);
 
       await tester.pumpWidget(
-        WidgetsApp.router(
-          color: ArcaColors.primary,
-          routerConfig: routerConfig,
+        CircuitProvider(
+          wires: [Wire<KeyValueStore>(() => store)],
+          builder: (context, state) => switch (state) {
+            CircuitReady() => WidgetsApp.router(
+              color: ArcaColors.primary,
+              routerConfig: routerConfig,
+            ),
+            _ => const SizedBox.shrink(),
+          },
         ),
       );
 

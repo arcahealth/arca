@@ -1,3 +1,4 @@
+import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
@@ -27,26 +28,26 @@ final class const _OnboardingExtractedReview({
 final class const _OnboardingUserName({final String? initialName}) extends OnboardingRoute;
 
 /// Self-contained routing module managing the onboarding flow.
-final class const OnboardingModule(
-  final KeyValueStore store, [
-  final VoidCallback? onCompleted,
-]) extends RouteModule<OnboardingRoute> {
+final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
   @override
   List<OnboardingRoute> get initialStack => const [.welcome()];
 
   @override
   Widget buildPage(BuildContext context, OnboardingRoute route) {
+    final kvStore = CircuitProvider.of(context).get<KeyValueStore>();
+
     return switch (route) {
       _OnboardingWelcome() => WelcomeScreen(
         onStart: () => context.push(const OnboardingRoute.userName()),
         onSkip: () async {
-          await store.setBool(.hasOnboarded, true);
-          onCompleted?.call();
+          await kvStore.setBool(.hasOnboarded, true);
         },
       ),
       _OnboardingUserName(:final initialName) => UserNameScreen(
         initialName: initialName,
-        onContinue: (name) => context.push(OnboardingRoute.extractedReview(extractedName: name)),
+        onContinue: (name) => context.push(
+          OnboardingRoute.extractedReview(extractedName: name),
+        ),
         onBack: () => context.pop(),
       ),
       _OnboardingExtractedReview(
@@ -61,8 +62,7 @@ final class const OnboardingModule(
           extractedMedication: extractedMedication,
           extractedAllergy: extractedAllergy,
           onConfirm: () async {
-            await store.setBool(.hasOnboarded, true);
-            onCompleted?.call();
+            await kvStore.setBool(.hasOnboarded, true);
           },
           onEditManually: () => context.push(
             OnboardingRoute.userName(initialName: extractedName),

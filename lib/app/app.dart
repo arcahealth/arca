@@ -1,4 +1,3 @@
-import 'package:arca/app/di/di.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
@@ -12,7 +11,7 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 final class const ArcaApp({
   super.key,
   required final KaiselRouterConfig<ArcaRoute> routerConfig,
-  final List<CircuitWire> wires = const [],
+  required final List<CircuitWire> wires,
 }) extends StatelessWidget {
   static Widget _fallbackApp(Widget home) => WidgetsApp(
     color: ArcaColors.primary,
@@ -26,10 +25,8 @@ final class const ArcaApp({
 
   @override
   Widget build(BuildContext context) {
-    final effectiveWires = wires.isNotEmpty ? wires : appWires;
-
     return CircuitProvider(
-      wires: effectiveWires,
+      wires: wires,
       builder: (context, state) => switch (state) {
         CircuitBuilding() => _fallbackApp(
           const ArcaScaffold(

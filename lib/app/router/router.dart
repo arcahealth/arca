@@ -15,27 +15,35 @@ final class const DashboardMount() extends ArcaRoute;
 
 /// Static namespace configuring the root application router and codecs.
 abstract final class ArcaRouter {
-  /// Resolves the starting [ArcaRoute] during app startup before router creation.
-  static Future<ArcaRoute> resolveInitialRoute(KeyValueStore store) async {
-    final hasOnboarded = await store.getBool(.hasOnboarded) ?? false;
-    return hasOnboarded ? const DashboardMount() : const OnboardingMount();
-  }
-
   /// Constructs the top-level Kaisel router configuration with sealed-route pattern matching.
-  static KaiselRouterConfig<ArcaRoute> create(
+  static Future<KaiselRouterConfig<ArcaRoute>> create(
     KeyValueStore store, {
-    ArcaRoute initial = const OnboardingMount(),
-  }) {
-    final onboardingModule = OnboardingModule(store);
+    ArcaRoute? initialRoute,
+  }) async {
+    ArcaRoute initial;
+
+    if (initialRoute != null) {
+      initial = initialRoute;
+    } else {
+      final hasOnboarded = await store.getBool(.hasOnboarded);
+
+      initial = switch (hasOnboarded) {
+        true => const DashboardMount(),
+        _ => const OnboardingMount(),
+      };
+    }
+
+    final onboardingModule = OnboardingModule();
+
     return KaiselRouterConfig<ArcaRoute>(
       initial: initial,
       codec: codec(),
       builder: (context, route) => switch (route) {
-        OnboardingMount() => KaiselModuleMount<OnboardingRoute>(
-          module: onboardingModule,
-        ),
+        OnboardingMount() => KaiselModuleMount(module: onboardingModule),
         DashboardMount() => const ArcaScaffold(
-          body: Center(child: Text('Dashboard')),
+          body: Center(
+            child: Text('Dashboard'),
+          ),
         ),
       },
     );

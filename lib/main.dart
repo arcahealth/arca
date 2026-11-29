@@ -1,4 +1,5 @@
 import 'package:arca/app/app.dart';
+import 'package:arca/app/di/di.dart';
 import 'package:arca/app/router/router.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
@@ -12,9 +13,15 @@ Future<void> main() async {
     CircuitRegistry.instance.registerVmServiceExtensions();
   }
 
-  final store = SharedPrefsStore();
-  final initialRoute = await ArcaRouter.resolveInitialRoute(store);
-  final routerConfig = ArcaRouter.create(store, initial: initialRoute);
+  final kvStore = SharedPrefsStore();
+  final routerConfig = await ArcaRouter.create(kvStore);
 
-  runApp(ArcaApp(routerConfig: routerConfig));
+  final wires = createAppCircuitWires(kvStore);
+
+  runApp(
+    ArcaApp(
+      routerConfig: routerConfig,
+      wires: wires,
+    ),
+  );
 }

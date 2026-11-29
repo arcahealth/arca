@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
@@ -83,18 +84,23 @@ final class FakeKeyValueStore implements KeyValueStore {
 
 Widget _buildOnboardingApp({
   required KeyValueStore store,
-  VoidCallback? onCompleted,
 }) {
-  final module = OnboardingModule(store, onCompleted);
+  const module = OnboardingModule();
 
   final routerConfig = KaiselRouterConfig<OnboardingRoute>(
     initial: const OnboardingRoute.welcome(),
     builder: module.buildPage,
   );
 
-  return WidgetsApp.router(
-    color: ArcaColors.primary,
-    routerConfig: routerConfig,
+  return CircuitProvider(
+    wires: [Wire<KeyValueStore>(() => store)],
+    builder: (context, state) => switch (state) {
+      CircuitReady() => WidgetsApp.router(
+        color: ArcaColors.primary,
+        routerConfig: routerConfig,
+      ),
+      _ => const SizedBox.shrink(),
+    },
   );
 }
 
@@ -112,13 +118,9 @@ void main() {
     testWidgets('navigates through manual flow with text/voice to overview and completion', (tester) async {
       _setViewport(tester);
       final store = FakeKeyValueStore();
-      var completedCalled = false;
 
       await tester.pumpWidget(
-        _buildOnboardingApp(
-          store: store,
-          onCompleted: () => completedCalled = true,
-        ),
+        _buildOnboardingApp(store: store),
       );
       await tester.pumpAndSettle();
 
@@ -152,7 +154,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.completed, isTrue);
-      expect(completedCalled, isTrue);
     });
 
     testWidgets('allows editing details from overview back to manual entry', (tester) async {
