@@ -85,26 +85,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ArcaRouter startup resolution', () {
-    test('create resolves OnboardingMount when onboarding is incomplete', () async {
+    test('resolveInitialRouteFrom returns OnboardingMount when onboarding is incomplete', () async {
       final store = _FakeKeyValueStore(onboarded: false);
-      final config = await ArcaRouter.create(store);
+      final route = await ArcaRouter.resolveInitialRouteFrom(store);
 
-      expect(config.router.stack, equals(const [OnboardingMount()]));
+      expect(route, equals(const OnboardingMount()));
     });
 
-    test('create resolves DashboardMount when onboarding is complete', () async {
+    test('resolveInitialRouteFrom returns DashboardMount when onboarding is complete', () async {
       final store = _FakeKeyValueStore(onboarded: true);
-      final config = await ArcaRouter.create(store);
+      final route = await ArcaRouter.resolveInitialRouteFrom(store);
 
-      expect(config.router.stack, equals(const [DashboardMount()]));
+      expect(route, equals(const DashboardMount()));
     });
 
-    test('ArcaRouter.create uses provided initial route', () async {
-      final store = _FakeKeyValueStore(onboarded: false);
-      final config = await ArcaRouter.create(
-        store,
-        initialRoute: const DashboardMount(),
-      );
+    test('ArcaRouter.create uses provided initialRoute', () {
+      final config = ArcaRouter.create(initialRoute: const DashboardMount());
 
       expect(config, isNotNull);
       expect(config.router.stack, equals(const [DashboardMount()]));

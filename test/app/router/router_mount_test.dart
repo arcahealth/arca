@@ -63,7 +63,9 @@ void main() {
     'ArcaRouter.create mounts OnboardingModule without rebuild loop and navigates',
     (tester) async {
       final store = _FakeKeyValueStore();
-      final routerConfig = await ArcaRouter.create(store);
+      final routerConfig = ArcaRouter.create(
+        initialRoute: const OnboardingMount(),
+      );
 
       await tester.pumpWidget(
         CircuitProvider(

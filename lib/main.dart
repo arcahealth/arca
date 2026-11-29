@@ -14,14 +14,12 @@ Future<void> main() async {
   }
 
   final kvStore = SharedPrefsStore();
-  final routerConfig = await ArcaRouter.create(kvStore);
-
-  final wires = createAppCircuitWires(kvStore);
+  final initialRoute = await ArcaRouter.resolveInitialRouteFrom(kvStore);
 
   runApp(
     ArcaApp(
-      routerConfig: routerConfig,
-      wires: wires,
+      routerConfig: ArcaRouter.create(initialRoute: initialRoute),
+      wires: createAppCircuitWires(kvStore),
     ),
   );
 }

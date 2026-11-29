@@ -1,3 +1,4 @@
+import 'package:arca/app/router/router.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
@@ -41,6 +42,10 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
         onStart: () => context.push(const OnboardingRoute.userName()),
         onSkip: () async {
           await kvStore.setBool(.hasOnboarded, true);
+
+          if (context.mounted) {
+            context.router<ArcaRoute>().set([.dashboard()]);
+          }
         },
       ),
       _OnboardingUserName(:final initialName) => UserNameScreen(
@@ -63,6 +68,10 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
           extractedAllergy: extractedAllergy,
           onConfirm: () async {
             await kvStore.setBool(.hasOnboarded, true);
+
+            if (context.mounted) {
+              context.router<ArcaRoute>().set([.dashboard()]);
+            }
           },
           onEditManually: () => context.push(
             OnboardingRoute.userName(initialName: extractedName),

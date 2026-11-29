@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kaisel/kaisel.dart';
 
-import 'package:arca/app/router/onboarding_routes.dart';
+import 'package:arca/app/router/router.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/storage/storage.dart';
 
@@ -85,11 +84,8 @@ final class FakeKeyValueStore implements KeyValueStore {
 Widget _buildOnboardingApp({
   required KeyValueStore store,
 }) {
-  const module = OnboardingModule();
-
-  final routerConfig = KaiselRouterConfig<OnboardingRoute>(
-    initial: const OnboardingRoute.welcome(),
-    builder: module.buildPage,
+  final routerConfig = ArcaRouter.create(
+    initialRoute: const OnboardingMount(),
   );
 
   return CircuitProvider(
@@ -154,6 +150,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.completed, isTrue);
+      expect(find.text('Dashboard'), findsOneWidget);
     });
 
     testWidgets('allows editing details from overview back to manual entry', (tester) async {
