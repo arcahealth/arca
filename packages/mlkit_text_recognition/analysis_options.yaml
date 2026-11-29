@@ -1,0 +1,13 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - lib/src/*.g.dart
+    - lib/src/*.g.jni.dart
+    - lib/src/*.native_interop.g.dart
+    - build/**
+    - android/**
+
+formatter:
+  page_width: 120
+  trailing_commas: preserve
