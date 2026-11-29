@@ -1,33 +1,29 @@
 import 'package:arca/app/router/onboarding_routes.dart';
+import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/onboarding/repositories/onboarding_repository.dart';
+import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
 /// Sealed application route hierarchy for Arca.
 sealed class const ArcaRoute() extends KaiselRoute {
   const factory onboarding() = OnboardingMount;
+  const factory dashboard() = DashboardMount;
 }
 
 final class const OnboardingMount() extends ArcaRoute;
+final class const DashboardMount() extends ArcaRoute;
 
-/// Route guard collection for protecting Arca route navigation.
-abstract final class ArcaRouteGuards {
-  /// Redirects un-onboarded navigation to [OnboardingMount].
-  static KaiselGuard<ArcaRoute> onboarding(
-    OnboardingRepository onboardingRepo,
-  ) {
-    return (current, proposed) async {
-      final hasOnboarded = await onboardingRepo.hasCompletedOnboarding();
-      if (!hasOnboarded && proposed.any((r) => r is! OnboardingMount)) {
-        return const [OnboardingMount()];
-      }
-      return proposed;
-    };
-  }
-}
-
-/// Static namespace configuring the root application router, codecs, and Wire recipe.
+/// Static namespace configuring the root application router and codecs.
 abstract final class ArcaRouter {
-  /// Constructs the top-level Kaisel router configuration with route guards and sealed-route pattern matching.
+  /// Resolves the starting [ArcaRoute] during app startup before router creation.
+  static Future<ArcaRoute> resolveInitialRoute(
+    OnboardingRepository onboardingRepo,
+  ) async {
+    final hasOnboarded = await onboardingRepo.hasCompletedOnboarding();
+    return hasOnboarded ? const DashboardMount() : const OnboardingMount();
+  }
+
+  /// Constructs the top-level Kaisel router configuration with sealed-route pattern matching.
   static KaiselRouterConfig<ArcaRoute> create(
     OnboardingRepository onboardingRepo, {
     ArcaRoute initial = const OnboardingMount(),
@@ -36,10 +32,12 @@ abstract final class ArcaRouter {
     return KaiselRouterConfig<ArcaRoute>(
       initial: initial,
       codec: codec(),
-      guards: [ArcaRouteGuards.onboarding(onboardingRepo)],
       builder: (context, route) => switch (route) {
         OnboardingMount() => KaiselModuleMount<OnboardingRoute>(
           module: onboardingModule,
+        ),
+        DashboardMount() => const ArcaScaffold(
+          body: Center(child: Text('Dashboard')),
         ),
       },
     );
@@ -66,6 +64,7 @@ final class const AppStackCodec() extends KaiselStackCodec<ArcaRoute> {
 
     return switch (stack.last) {
       OnboardingMount() => Uri(path: '/onboarding'),
+      DashboardMount() => Uri(path: '/dashboard'),
     };
   }
 
@@ -75,6 +74,7 @@ final class const AppStackCodec() extends KaiselStackCodec<ArcaRoute> {
 
     return switch (segments) {
       ['onboarding'] => const [OnboardingMount()],
+      ['dashboard'] => const [DashboardMount()],
       _ => null,
     };
   }

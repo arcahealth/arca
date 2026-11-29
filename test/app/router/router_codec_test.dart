@@ -11,11 +11,23 @@ void main() {
       expect(uri.path, '/onboarding');
     });
 
+    test('encodes DashboardMount to /dashboard', () {
+      final uri = codec.encode([const DashboardMount()]);
+      expect(uri.path, '/dashboard');
+    });
+
     test('decodes /onboarding to [OnboardingMount()]', () {
       final stack = codec.decode(Uri.parse('/onboarding'));
       expect(stack, isNotNull);
       expect(stack!.length, 1);
       expect(stack.first, isA<OnboardingMount>());
+    });
+
+    test('decodes /dashboard to [DashboardMount()]', () {
+      final stack = codec.decode(Uri.parse('/dashboard'));
+      expect(stack, isNotNull);
+      expect(stack!.length, 1);
+      expect(stack.first, isA<DashboardMount>());
     });
 
     test('decodes unrecognised path to null', () {

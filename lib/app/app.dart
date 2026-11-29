@@ -22,8 +22,24 @@ final class const ArcaApp({
 }
 
 final class _ArcaAppState extends State<ArcaApp> {
-  late final KaiselRouterConfig<ArcaRoute> _routerConfig =
-      widget.routerConfig ?? ArcaRouter.create(widget.onboardingRepo ?? SharedPrefsOnboardingRepository());
+  late final OnboardingRepository _onboardingRepo = widget.onboardingRepo ?? SharedPrefsOnboardingRepository();
+  ArcaRoute? _initialRoute;
+  KaiselRouterConfig<ArcaRoute>? _routerConfig;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.routerConfig == null) {
+      ArcaRouter.resolveInitialRoute(_onboardingRepo).then((route) {
+        if (mounted) {
+          setState(() => _initialRoute = route);
+        }
+      });
+    }
+  }
+
+  KaiselRouterConfig<ArcaRoute> _resolveRouterConfig() =>
+      _routerConfig ??= widget.routerConfig ?? ArcaRouter.create(_onboardingRepo, initial: _initialRoute!);
 
   static Widget _fallbackApp(Widget home) => WidgetsApp(
     color: ArcaColors.primary,
@@ -35,22 +51,26 @@ final class _ArcaAppState extends State<ArcaApp> {
     home: home,
   );
 
+  static Widget _splashScaffold() => _fallbackApp(
+    const ArcaScaffold(
+      body: Center(child: Text("Arca", style: ArcaTypography.display)),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final effectiveWires = widget.wires.isNotEmpty ? widget.wires : appWires;
+    final hasRouterInput = widget.routerConfig != null || _initialRoute != null;
 
     return CircuitProvider(
       wires: effectiveWires,
       builder: (context, state) => switch (state) {
-        CircuitBuilding() => _fallbackApp(
-          const ArcaScaffold(
-            body: Center(child: Text("Arca", style: ArcaTypography.display)),
-          ),
-        ),
+        CircuitBuilding() => _splashScaffold(),
+        CircuitReady() when !hasRouterInput => _splashScaffold(),
         CircuitReady() => WidgetsApp.router(
           color: ArcaColors.primary,
           textStyle: ArcaTypography.bodyMedium,
-          routerConfig: _routerConfig,
+          routerConfig: _resolveRouterConfig(),
           title: 'Arca',
         ),
         CircuitFailure(:final error) => _fallbackApp(

@@ -18,29 +18,27 @@ final class _FakeOnboardingRepository implements OnboardingRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('ArcaRouteGuards', () {
-    test('allows OnboardingMount when onboarding is incomplete', () async {
+  group('ArcaRouter startup resolution', () {
+    test('resolveInitialRoute returns OnboardingMount when onboarding is incomplete', () async {
       final repo = _FakeOnboardingRepository(completed: false);
-      final guard = ArcaRouteGuards.onboarding(repo);
+      final route = await ArcaRouter.resolveInitialRoute(repo);
 
-      final result = await guard([], const [OnboardingMount()]);
-      expect(result, equals(const [OnboardingMount()]));
+      expect(route, equals(const OnboardingMount()));
     });
 
-    test('allows navigation when onboarding is complete', () async {
+    test('resolveInitialRoute returns DashboardMount when onboarding is complete', () async {
       final repo = _FakeOnboardingRepository(completed: true);
-      final guard = ArcaRouteGuards.onboarding(repo);
+      final route = await ArcaRouter.resolveInitialRoute(repo);
 
-      final result = await guard([], const [OnboardingMount()]);
-      expect(result, equals(const [OnboardingMount()]));
+      expect(route, equals(const DashboardMount()));
     });
 
-    test('ArcaRouter.create builds with onboarding guard wired', () {
-      final repo = _FakeOnboardingRepository(completed: false);
-      final config = ArcaRouter.create(repo);
+    test('ArcaRouter.create uses provided initial route', () {
+      final repo = _FakeOnboardingRepository(completed: true);
+      final config = ArcaRouter.create(repo, initial: const DashboardMount());
 
       expect(config, isNotNull);
-      expect(config.router.stack, equals(const [OnboardingMount()]));
+      expect(config.router.stack, equals(const [DashboardMount()]));
     });
   });
 }
