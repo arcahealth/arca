@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.ImageFormat
 import android.graphics.Rect
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
@@ -172,21 +173,61 @@ class MlkitTextRecognitionPlugin : FlutterPlugin, MlkitTextRecognitionHostApi {
       }
       val image =
         try {
-          InputImage.fromByteArray(
-            bytes,
-            width.toInt(),
-            height.toInt(),
-            rotationDegrees.toInt(),
-            imageFormat.toInt(),
-          )
+          if (imageFormat.toInt() == ImageFormat.YUV_420_888) {
+            val nv21Bytes = yuv420888ToNv21(bytes, width.toInt(), height.toInt())
+            InputImage.fromByteArray(
+              nv21Bytes,
+              width.toInt(),
+              height.toInt(),
+              rotationDegrees.toInt(),
+              InputImage.IMAGE_FORMAT_NV21,
+            )
+          } else {
+            InputImage.fromByteArray(
+              bytes,
+              width.toInt(),
+              height.toInt(),
+              rotationDegrees.toInt(),
+              imageFormat.toInt(),
+            )
+          }
+        } catch (e: FlutterError) {
+          throw e
         } catch (e: IllegalArgumentException) {
           throw FlutterError(
             code = "invalid-frame",
-            message = "Invalid camera frame input: ${e.message}",
+            message = "Invalid camera frame input: ${e.message ?: e::class.java.simpleName}",
           )
         }
       processImage(image)
     }
+
+  private fun yuv420888ToNv21(
+    bytes: ByteArray,
+    width: Int,
+    height: Int,
+  ): ByteArray {
+    val ySize = width * height
+    val uvWidth = (width + 1) / 2
+    val uvHeight = (height + 1) / 2
+    val uvPlaneSize = uvWidth * uvHeight
+    val expectedSize = ySize + uvPlaneSize * 2
+    if (bytes.size < expectedSize) {
+      throw FlutterError(
+        code = "invalid-frame",
+        message = "YUV_420_888 buffer too small (${bytes.size} bytes, expected at least $expectedSize for ${width}x$height).",
+      )
+    }
+
+    val nv21 = ByteArray(ySize + uvWidth * 2 * uvHeight)
+    System.arraycopy(bytes, 0, nv21, 0, ySize)
+    var outIndex = ySize
+    for (i in 0 until uvPlaneSize) {
+      nv21[outIndex++] = bytes[ySize + uvPlaneSize + i]
+      nv21[outIndex++] = bytes[ySize + i]
+    }
+    return nv21
+  }
 
   private fun validateRenderScale(renderScale: Double) {
     if (!renderScale.isFinite() || renderScale <= 0.0) {
