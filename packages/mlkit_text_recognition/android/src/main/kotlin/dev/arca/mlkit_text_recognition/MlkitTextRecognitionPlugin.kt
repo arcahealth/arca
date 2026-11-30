@@ -3,12 +3,9 @@ package dev.arca.mlkit_text_recognition
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.graphics.ImageFormat
 import android.graphics.Rect
-import android.graphics.pdf.PdfRenderer
 import android.net.Uri
-import android.os.ParcelFileDescriptor
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
@@ -16,7 +13,6 @@ import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import java.io.File
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -107,44 +103,6 @@ class MlkitTextRecognitionPlugin : FlutterPlugin, MlkitTextRecognitionHostApi {
       }
     }
 
-  override suspend fun recognizeFromPdfFile(
-    pdfPath: String,
-    renderScale: Double,
-  ): List<WireMlkitPageOcrResult> =
-    withContext(Dispatchers.IO) {
-      validateRenderScale(renderScale)
-      val file = File(pdfPath)
-      if (!file.exists() || !file.isFile) {
-        throw FlutterError(
-          code = "file-not-found",
-          message = "PDF file does not exist: $pdfPath",
-        )
-      }
-      recognizePdfFileInternal(file, renderScale)
-    }
-
-  override suspend fun recognizeFromPdfBytes(
-    pdfBytes: ByteArray,
-    renderScale: Double,
-  ): List<WireMlkitPageOcrResult> =
-    withContext(Dispatchers.IO) {
-      if (pdfBytes.isEmpty()) {
-        throw FlutterError(
-          code = "invalid-pdf",
-          message = "PDF byte buffer must not be empty.",
-        )
-      }
-      validateRenderScale(renderScale)
-      val context = requireContext()
-      val tempFile = File.createTempFile("mlkit_ocr_", ".pdf", context.cacheDir)
-      try {
-        tempFile.writeBytes(pdfBytes)
-        recognizePdfFileInternal(tempFile, renderScale)
-      } finally {
-        tempFile.delete()
-      }
-    }
-
   override suspend fun recognizeFromCameraFrame(
     bytes: ByteArray,
     width: Long,
@@ -227,67 +185,6 @@ class MlkitTextRecognitionPlugin : FlutterPlugin, MlkitTextRecognitionHostApi {
       nv21[outIndex++] = bytes[ySize + i]
     }
     return nv21
-  }
-
-  private fun validateRenderScale(renderScale: Double) {
-    if (!renderScale.isFinite() || renderScale <= 0.0) {
-      throw FlutterError(
-        code = "invalid-argument",
-        message = "renderScale must be a finite positive number (got $renderScale).",
-      )
-    }
-  }
-
-  private suspend fun recognizePdfFileInternal(
-    file: File,
-    renderScale: Double,
-  ): List<WireMlkitPageOcrResult> {
-    val results = mutableListOf<WireMlkitPageOcrResult>()
-    val descriptor =
-      try {
-        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-      } catch (e: Exception) {
-        throw FlutterError(
-          code = "invalid-pdf",
-          message = "Failed to open PDF file '${file.absolutePath}': ${e.message}",
-        )
-      }
-    descriptor.use { pfd ->
-      val renderer =
-        try {
-          PdfRenderer(pfd)
-        } catch (e: Exception) {
-          throw FlutterError(
-            code = "invalid-pdf",
-            message = "Failed to initialize PdfRenderer: ${e.message}",
-          )
-        }
-      renderer.use { pdfRenderer ->
-        for (pageIndex in 0 until pdfRenderer.pageCount) {
-          pdfRenderer.openPage(pageIndex).use { page ->
-            val bitmapWidth = maxOf(1, (page.width * renderScale).roundToInt())
-            val bitmapHeight = maxOf(1, (page.height * renderScale).roundToInt())
-            val bitmap = Bitmap.createBitmap(bitmapWidth, bitmapHeight, Bitmap.Config.ARGB_8888)
-            try {
-              bitmap.eraseColor(Color.WHITE)
-              page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-              val image = InputImage.fromBitmap(bitmap, 0)
-              val visionText = recognizeVisionText(image)
-              results.add(
-                WireMlkitPageOcrResult(
-                  pageIndex = pageIndex.toLong(),
-                  fullText = visionText.text,
-                  blocks = mapBlocks(visionText),
-                ),
-              )
-            } finally {
-              bitmap.recycle()
-            }
-          }
-        }
-      }
-    }
-    return results
   }
 
   private suspend fun processImage(image: InputImage): WireMlkitOcrResult {

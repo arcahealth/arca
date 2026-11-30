@@ -607,86 +607,6 @@ struct OcrResult: Hashable, CustomStringConvertible {
   }
 }
 
-/// Generated class from Pigeon that represents data sent in messages.
-struct PageOcrResult: Hashable, CustomStringConvertible {
-  var pageIndex: Int64
-  var fullText: String
-  var blocks: [OcrTextBlock]
-
-
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> PageOcrResult? {
-    let pageIndex = pigeonVar_list[0] as! Int64
-    let fullText = pigeonVar_list[1] as! String
-    let blocks = pigeonVar_list[2] as! [OcrTextBlock]
-
-    return PageOcrResult(
-      pageIndex: pageIndex,
-      fullText: fullText,
-      blocks: blocks
-    )
-  }
-  func toList() -> [Any?] {
-    return [
-      pageIndex,
-      fullText,
-      blocks,
-    ]
-  }
-  static func == (lhs: PageOcrResult, rhs: PageOcrResult) -> Bool {
-    if Swift.type(of: lhs) != Swift.type(of: rhs) {
-      return false
-    }
-    return TextRecognitionApiPigeonInternal.deepEquals(lhs.pageIndex, rhs.pageIndex) && TextRecognitionApiPigeonInternal.deepEquals(lhs.fullText, rhs.fullText) && TextRecognitionApiPigeonInternal.deepEquals(lhs.blocks, rhs.blocks)
-  }
-
-  func hash(into hasher: inout Hasher) {
-    hasher.combine("PageOcrResult")
-    TextRecognitionApiPigeonInternal.deepHash(value: pageIndex, hasher: &hasher)
-    TextRecognitionApiPigeonInternal.deepHash(value: fullText, hasher: &hasher)
-    TextRecognitionApiPigeonInternal.deepHash(value: blocks, hasher: &hasher)
-  }
-
-  public var description: String {
-    return "PageOcrResult(pageIndex: \(String(describing: pageIndex)), fullText: \(String(describing: fullText)), blocks: \(String(describing: blocks)))"
-  }
-}
-
-/// Generated bridge class from Pigeon that moves data from Swift to Objective-C.
-@objc class PageOcrResultBridge: NSObject {
-  @objc init(
-    pageIndex: Int64,
-    fullText: NSString,
-    blocks: [NSObject]
-  ) {
-    self.pageIndex = pageIndex
-    self.fullText = fullText
-    self.blocks = blocks
-  }
-  @objc var pageIndex: Int64
-  @objc var fullText: NSString
-  @objc var blocks: [NSObject]
-
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromSwift(_ pigeonVar_Class: PageOcrResult?) -> PageOcrResultBridge? {
-    if (TextRecognitionApiPigeonInternal.isNullish(pigeonVar_Class)) {
-      return nil
-    }
-    return PageOcrResultBridge(
-      pageIndex: pigeonVar_Class!.pageIndex,
-      fullText: pigeonVar_Class!.fullText as NSString,
-      blocks: _PigeonFfiCodec.writeValue(value: pigeonVar_Class!.blocks) as! [NSObject],
-    )
-  }
-  func toSwift() -> PageOcrResult {
-    return PageOcrResult (
-      pageIndex: pageIndex,
-      fullText: fullText as String,
-      blocks: _PigeonFfiCodec.readValue(value: blocks as NSObject, type: "OcrTextBlock") as! [OcrTextBlock],
-    )
-  }
-}
-
 @objc class TextRecognitionApiPigeonInternalNull: NSObject {}
 
 private class _PigeonFfiCodec {
@@ -748,8 +668,6 @@ private class _PigeonFfiCodec {
         return (value! as! OcrTextBlockBridge).toSwift();
               } else if (value is OcrResultBridge) {
         return (value! as! OcrResultBridge).toSwift();
-              } else if (value is PageOcrResultBridge) {
-        return (value! as! PageOcrResultBridge).toSwift();
         
     }
     return value
@@ -811,8 +729,6 @@ private class _PigeonFfiCodec {
         return OcrTextBlockBridge.fromSwift(value as? OcrTextBlock);
               } else if (value is OcrResult) {
         return OcrResultBridge.fromSwift(value as? OcrResult);
-              } else if (value is PageOcrResult) {
-        return PageOcrResultBridge.fromSwift(value as? PageOcrResult);
         
     }
     return value
@@ -1152,14 +1068,6 @@ private struct TextRecognitionApiPigeonInteropWriter {
     writeList(value.blocks)
   }
 
-  mutating func writePageOcrResult(_ value: PageOcrResult) {
-    writeByte(TextRecognitionApiPigeonInteropCodec.typeList)
-    writeSize(3)
-    writeValue(value.pageIndex)
-    writeValue(value.fullText)
-    writeList(value.blocks)
-  }
-
   mutating func writeCustomValue(_ value: Any, type valueType: Any.Type) -> Bool {
     if valueType == OcrNormalizedRect.self {
       writeByte(129)
@@ -1174,11 +1082,6 @@ private struct TextRecognitionApiPigeonInteropWriter {
     if valueType == OcrResult.self {
       writeByte(131)
       writeOcrResult((value as! OcrResult))
-      return true
-    }
-    if valueType == PageOcrResult.self {
-      writeByte(132)
-      writePageOcrResult((value as! PageOcrResult))
       return true
     }
     return false
@@ -1198,11 +1101,6 @@ private struct TextRecognitionApiPigeonInteropWriter {
     if let value = value as? OcrResult {
       writeByte(131)
       writeOcrResult(value)
-      return true
-    }
-    if let value = value as? PageOcrResult {
-      writeByte(132)
-      writePageOcrResult(value)
       return true
     }
     return false
@@ -1454,15 +1352,6 @@ private struct TextRecognitionApiPigeonInteropReader {
     )
   }
 
-  mutating func readPageOcrResult() -> PageOcrResult {
-    readListHeader()
-    return PageOcrResult(
-      pageIndex: read(Int64.self),
-      fullText: read(String.self),
-      blocks: read([OcrTextBlock].self)
-    )
-  }
-
   mutating func readCustomValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
@@ -1471,8 +1360,6 @@ private struct TextRecognitionApiPigeonInteropReader {
       return readOcrTextBlock()
     case 131:
       return readOcrResult()
-    case 132:
-      return readPageOcrResult()
     default:
       preconditionFailure("Unsupported type: \(type)")
     }
@@ -1554,8 +1441,6 @@ class AppleVisionTextRecognitionHostApiInstanceTracker {
 protocol AppleVisionTextRecognitionHostApi: AnyObject {
   func recognizeFromFile(filePath: String, languages: [String], accurate: Bool, usesLanguageCorrection: Bool) async throws -> OcrResult
   func recognizeFromBytes(bytes: [UInt8], languages: [String], accurate: Bool, usesLanguageCorrection: Bool) async throws -> OcrResult
-  func recognizeFromPdfFile(pdfPath: String, languages: [String], accurate: Bool, usesLanguageCorrection: Bool, renderScale: Double) async throws -> [PageOcrResult]
-  func recognizeFromPdfBytes(pdfBytes: [UInt8], languages: [String], accurate: Bool, usesLanguageCorrection: Bool, renderScale: Double) async throws -> [PageOcrResult]
   func recognizeFromCameraFrame(bytes: [UInt8], width: Int64, height: Int64, bytesPerRow: Int64, pixelFormat: Int64, cgImageOrientation: Int64, languages: [String], accurate: Bool, usesLanguageCorrection: Bool) async throws -> OcrResult
 }
 
@@ -1714,46 +1599,6 @@ protocol AppleVisionTextRecognitionHostApi: AnyObject {
       let languagesArg = reader.read([String].self)
       let res: OcrResult = try await activeApi.recognizeFromBytes(bytes: TextRecognitionApiPigeonInteropCodec.typedData(bytesArg, as: UInt8.self), languages: languagesArg, accurate: accurateArg, usesLanguageCorrection: usesLanguageCorrectionArg)
       return TextRecognitionApiPigeonInteropCodec.encodeOrNil(res)
-    } catch let error as VisionOcrPigeonError {
-      wrappedError.code = error.code
-      wrappedError.message = error.message
-      wrappedError.details = error.details
-    } catch let error {
-      wrappedError.code = "\(error)"
-      wrappedError.message = "\(Swift.type(of: error))"
-      wrappedError.details = "Stacktrace: \(Thread.callStackSymbols)"
-    }
-    return nil
-  }
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  @objc func recognizeFromPdfFile(pdfPath pdfPathArg: NSString, accurate accurateArg: Bool, usesLanguageCorrection usesLanguageCorrectionArg: Bool, renderScale renderScaleArg: Double, pigeonVar_args: NSData, wrappedError: VisionOcrPigeonError) async -> NSData? {
-    do {
-      let activeApi = try resolveApi()
-      var reader = TextRecognitionApiPigeonInteropReader(pigeonVar_args)
-      reader.readListHeader()
-      let languagesArg = reader.read([String].self)
-      let res: [PageOcrResult] = try await activeApi.recognizeFromPdfFile(pdfPath: pdfPathArg as String, languages: languagesArg, accurate: accurateArg, usesLanguageCorrection: usesLanguageCorrectionArg, renderScale: renderScaleArg)
-      return TextRecognitionApiPigeonInteropCodec.encode { $0.writeList(res) }
-    } catch let error as VisionOcrPigeonError {
-      wrappedError.code = error.code
-      wrappedError.message = error.message
-      wrappedError.details = error.details
-    } catch let error {
-      wrappedError.code = "\(error)"
-      wrappedError.message = "\(Swift.type(of: error))"
-      wrappedError.details = "Stacktrace: \(Thread.callStackSymbols)"
-    }
-    return nil
-  }
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  @objc func recognizeFromPdfBytes(pdfBytes pdfBytesArg: NSData, accurate accurateArg: Bool, usesLanguageCorrection usesLanguageCorrectionArg: Bool, renderScale renderScaleArg: Double, pigeonVar_args: NSData, wrappedError: VisionOcrPigeonError) async -> NSData? {
-    do {
-      let activeApi = try resolveApi()
-      var reader = TextRecognitionApiPigeonInteropReader(pigeonVar_args)
-      reader.readListHeader()
-      let languagesArg = reader.read([String].self)
-      let res: [PageOcrResult] = try await activeApi.recognizeFromPdfBytes(pdfBytes: TextRecognitionApiPigeonInteropCodec.typedData(pdfBytesArg, as: UInt8.self), languages: languagesArg, accurate: accurateArg, usesLanguageCorrection: usesLanguageCorrectionArg, renderScale: renderScaleArg)
-      return TextRecognitionApiPigeonInteropCodec.encode { $0.writeList(res) }
     } catch let error as VisionOcrPigeonError {
       wrappedError.code = error.code
       wrappedError.message = error.message

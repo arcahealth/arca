@@ -10,7 +10,6 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart';
 import 'package:jni/jni.dart';
-
 import './text_recognition_api.g.dart';
 import './text_recognition_api.g.jni.dart' as jni_bridge;
 
@@ -96,7 +95,9 @@ class _PigeonJniCodec {
   static JObject get _kotlinUnit {
     final JClass unitClass = JClass.forName('kotlin/Unit');
     try {
-      return unitClass.staticFieldId('INSTANCE', 'Lkotlin/Unit;').get(unitClass, JObject.type);
+      return unitClass
+          .staticFieldId('INSTANCE', 'Lkotlin/Unit;')
+          .get(unitClass, JObject.type);
     } finally {
       unitClass.release();
     }
@@ -118,7 +119,6 @@ class _PigeonJniCodec {
   static final JClass _classWireMlkitTextLine = jni_bridge.WireMlkitTextLine.type.jClass;
   static final JClass _classWireMlkitTextBlock = jni_bridge.WireMlkitTextBlock.type.jClass;
   static final JClass _classWireMlkitOcrResult = jni_bridge.WireMlkitOcrResult.type.jClass;
-  static final JClass _classWireMlkitPageOcrResult = jni_bridge.WireMlkitPageOcrResult.type.jClass;
   static Object? readValue(JObject? value) {
     if (value == null) {
       return null;
@@ -161,20 +161,20 @@ class _PigeonJniCodec {
         entryValue?.release();
       }
       return res;
-    } else if (value.isInstanceOf(_classWireMlkitRect)) {
+          } else if (value.isInstanceOf(_classWireMlkitRect)) {
       return PigeonInternalWireMlkitRectNativeInterop.fromJni(value as jni_bridge.WireMlkitRect);
-    } else if (value.isInstanceOf(_classWireMlkitTextElement)) {
+              } else if (value.isInstanceOf(_classWireMlkitTextElement)) {
       return PigeonInternalWireMlkitTextElementNativeInterop.fromJni(value as jni_bridge.WireMlkitTextElement);
-    } else if (value.isInstanceOf(_classWireMlkitTextLine)) {
+              } else if (value.isInstanceOf(_classWireMlkitTextLine)) {
       return PigeonInternalWireMlkitTextLineNativeInterop.fromJni(value as jni_bridge.WireMlkitTextLine);
-    } else if (value.isInstanceOf(_classWireMlkitTextBlock)) {
+              } else if (value.isInstanceOf(_classWireMlkitTextBlock)) {
       return PigeonInternalWireMlkitTextBlockNativeInterop.fromJni(value as jni_bridge.WireMlkitTextBlock);
-    } else if (value.isInstanceOf(_classWireMlkitOcrResult)) {
+              } else if (value.isInstanceOf(_classWireMlkitOcrResult)) {
       return PigeonInternalWireMlkitOcrResultNativeInterop.fromJni(value as jni_bridge.WireMlkitOcrResult);
-    } else if (value.isInstanceOf(_classWireMlkitPageOcrResult)) {
-      return PigeonInternalWireMlkitPageOcrResultNativeInterop.fromJni(value as jni_bridge.WireMlkitPageOcrResult);
+        
+    
     } else {
-      throw ArgumentError.value(value);
+    throw ArgumentError.value(value);
     }
   }
 
@@ -199,50 +199,56 @@ class _PigeonJniCodec {
       return _int64ListToJni(value) as T;
     } else if (value is Float64List) {
       return _float64ListToJni(value) as T;
-    } else if (value is List<WireMlkitPageOcrResult>) {
+        } else if (value is List<WireMlkitTextBlock>) {
       return value
-              .map<jni_bridge.WireMlkitPageOcrResult>((e) => writeValue<jni_bridge.WireMlkitPageOcrResult>(e))
-              .toJList()
-          as T;
-    } else if (value is List<WireMlkitTextBlock>) {
-      return value.map<jni_bridge.WireMlkitTextBlock>((e) => writeValue<jni_bridge.WireMlkitTextBlock>(e)).toJList()
-          as T;
-    } else if (value is List<WireMlkitTextLine>) {
-      return value.map<jni_bridge.WireMlkitTextLine>((e) => writeValue<jni_bridge.WireMlkitTextLine>(e)).toJList() as T;
-    } else if (value is List<WireMlkitTextElement>) {
-      return value.map<jni_bridge.WireMlkitTextElement>((e) => writeValue<jni_bridge.WireMlkitTextElement>(e)).toJList()
-          as T;
+          .map<jni_bridge.WireMlkitTextBlock>((e) => writeValue<jni_bridge.WireMlkitTextBlock>(e))
+          .toJList() as T;
+            } else if (value is List<WireMlkitTextLine>) {
+      return value
+          .map<jni_bridge.WireMlkitTextLine>((e) => writeValue<jni_bridge.WireMlkitTextLine>(e))
+          .toJList() as T;
+            } else if (value is List<WireMlkitTextElement>) {
+      return value
+          .map<jni_bridge.WireMlkitTextElement>((e) => writeValue<jni_bridge.WireMlkitTextElement>(e))
+          .toJList() as T;
+        
     } else if (value is List<Object>) {
       return value.map<JObject>((e) => writeValue<JObject>(e)).toJList() as T;
     } else if (value is List) {
       return value.map<JObject?>((e) => writeValue<JObject?>(e)).toJList() as T;
+    
     } else if (value is Map<Object, Object>) {
-      return value.map<JObject, JObject>((k, v) => MapEntry(writeValue<JObject>(k), writeValue<JObject>(v))).toJMap()
-          as T;
+      return value
+          .map<JObject, JObject>((k, v) =>
+              MapEntry(writeValue<JObject>(k), writeValue<JObject>(v)))
+          .toJMap() as T;
     } else if (value is Map<Object, Object?>) {
-      return value.map<JObject, JObject?>((k, v) => MapEntry(writeValue<JObject>(k), writeValue<JObject?>(v))).toJMap()
-          as T;
+      return value
+          .map<JObject, JObject?>((k, v) =>
+              MapEntry(writeValue<JObject>(k), writeValue<JObject?>(v)))
+          .toJMap() as T;
     } else if (value is Map) {
       return value
-              .map<JObject?, JObject?>((k, v) => MapEntry(writeValue<JObject?>(k), writeValue<JObject?>(v)))
-              .toJMap()
-          as T;
-    } else if (value is WireMlkitRect) {
-      return value.toJni() as T;
-    } else if (value is WireMlkitTextElement) {
-      return value.toJni() as T;
-    } else if (value is WireMlkitTextLine) {
-      return value.toJni() as T;
-    } else if (value is WireMlkitTextBlock) {
-      return value.toJni() as T;
-    } else if (value is WireMlkitOcrResult) {
-      return value.toJni() as T;
-    } else if (value is WireMlkitPageOcrResult) {
-      return value.toJni() as T;
+          .map<JObject?, JObject?>((k, v) =>
+              MapEntry(writeValue<JObject?>(k), writeValue<JObject?>(v)))
+          .toJMap() as T;
+          } else if (value is WireMlkitRect) {
+        return value.toJni() as T;
+              } else if (value is WireMlkitTextElement) {
+        return value.toJni() as T;
+              } else if (value is WireMlkitTextLine) {
+        return value.toJni() as T;
+              } else if (value is WireMlkitTextBlock) {
+        return value.toJni() as T;
+              } else if (value is WireMlkitOcrResult) {
+        return value.toJni() as T;
+        
+    
     } else {
-      throw ArgumentError.value(value);
+    throw ArgumentError.value(value);
     }
   }
+    
 }
 
 // ignore: unused_element
@@ -304,9 +310,11 @@ PlatformException _wrapJniException(JThrowable e) {
   );
 }
 
+
+
 extension PigeonInternalWireMlkitRectNativeInterop on WireMlkitRect {
   jni_bridge.WireMlkitRect toJni() {
-    return jni_bridge.WireMlkitRect(
+    return jni_bridge.WireMlkitRect (
       left,
       top,
       right,
@@ -315,20 +323,18 @@ extension PigeonInternalWireMlkitRectNativeInterop on WireMlkitRect {
   }
 
   static WireMlkitRect? fromJni(jni_bridge.WireMlkitRect? jniClass) {
-    return jniClass == null
-        ? null
-        : WireMlkitRect(
-            left: jniClass.left,
-            top: jniClass.top,
-            right: jniClass.right,
-            bottom: jniClass.bottom,
-          );
+    return jniClass == null ? null : WireMlkitRect(
+      left: jniClass.left,
+      top: jniClass.top,
+      right: jniClass.right,
+      bottom: jniClass.bottom,
+    );
   }
 }
 
 extension PigeonInternalWireMlkitTextElementNativeInterop on WireMlkitTextElement {
   jni_bridge.WireMlkitTextElement toJni() {
-    return jni_bridge.WireMlkitTextElement(
+    return jni_bridge.WireMlkitTextElement (
       _PigeonJniCodec.writeValue<JString>(text),
       boundingBox.toJni(),
       _PigeonJniCodec.writeValue<JDouble?>(confidence),
@@ -337,20 +343,18 @@ extension PigeonInternalWireMlkitTextElementNativeInterop on WireMlkitTextElemen
   }
 
   static WireMlkitTextElement? fromJni(jni_bridge.WireMlkitTextElement? jniClass) {
-    return jniClass == null
-        ? null
-        : WireMlkitTextElement(
-            text: jniClass.text.toDartString(releaseOriginal: true),
-            boundingBox: PigeonInternalWireMlkitRectNativeInterop.fromJni(jniClass.boundingBox)!,
-            confidence: jniClass.confidence?.toDartDouble(releaseOriginal: true),
-            recognizedLanguage: jniClass.recognizedLanguage?.toDartString(releaseOriginal: true),
-          );
+    return jniClass == null ? null : WireMlkitTextElement(
+      text: jniClass.text.toDartString(releaseOriginal: true),
+      boundingBox: PigeonInternalWireMlkitRectNativeInterop.fromJni(jniClass.boundingBox)!,
+      confidence: jniClass.confidence?.toDartDouble(releaseOriginal: true),
+      recognizedLanguage: jniClass.recognizedLanguage?.toDartString(releaseOriginal: true),
+    );
   }
 }
 
 extension PigeonInternalWireMlkitTextLineNativeInterop on WireMlkitTextLine {
   jni_bridge.WireMlkitTextLine toJni() {
-    return jni_bridge.WireMlkitTextLine(
+    return jni_bridge.WireMlkitTextLine (
       _PigeonJniCodec.writeValue<JString>(text),
       boundingBox.toJni(),
       _PigeonJniCodec.writeValue<JDouble?>(confidence),
@@ -360,21 +364,19 @@ extension PigeonInternalWireMlkitTextLineNativeInterop on WireMlkitTextLine {
   }
 
   static WireMlkitTextLine? fromJni(jni_bridge.WireMlkitTextLine? jniClass) {
-    return jniClass == null
-        ? null
-        : WireMlkitTextLine(
-            text: jniClass.text.toDartString(releaseOriginal: true),
-            boundingBox: PigeonInternalWireMlkitRectNativeInterop.fromJni(jniClass.boundingBox)!,
-            confidence: jniClass.confidence?.toDartDouble(releaseOriginal: true),
-            recognizedLanguage: jniClass.recognizedLanguage?.toDartString(releaseOriginal: true),
-            elements: (_PigeonJniCodec.readValue(jniClass.elements)! as List<Object?>).cast<WireMlkitTextElement>(),
-          );
+    return jniClass == null ? null : WireMlkitTextLine(
+      text: jniClass.text.toDartString(releaseOriginal: true),
+      boundingBox: PigeonInternalWireMlkitRectNativeInterop.fromJni(jniClass.boundingBox)!,
+      confidence: jniClass.confidence?.toDartDouble(releaseOriginal: true),
+      recognizedLanguage: jniClass.recognizedLanguage?.toDartString(releaseOriginal: true),
+      elements: (_PigeonJniCodec.readValue(jniClass.elements)! as List<Object?>).cast<WireMlkitTextElement>(),
+    );
   }
 }
 
 extension PigeonInternalWireMlkitTextBlockNativeInterop on WireMlkitTextBlock {
   jni_bridge.WireMlkitTextBlock toJni() {
-    return jni_bridge.WireMlkitTextBlock(
+    return jni_bridge.WireMlkitTextBlock (
       _PigeonJniCodec.writeValue<JString>(text),
       boundingBox.toJni(),
       _PigeonJniCodec.writeValue<JString?>(recognizedLanguage),
@@ -383,52 +385,28 @@ extension PigeonInternalWireMlkitTextBlockNativeInterop on WireMlkitTextBlock {
   }
 
   static WireMlkitTextBlock? fromJni(jni_bridge.WireMlkitTextBlock? jniClass) {
-    return jniClass == null
-        ? null
-        : WireMlkitTextBlock(
-            text: jniClass.text.toDartString(releaseOriginal: true),
-            boundingBox: PigeonInternalWireMlkitRectNativeInterop.fromJni(jniClass.boundingBox)!,
-            recognizedLanguage: jniClass.recognizedLanguage?.toDartString(releaseOriginal: true),
-            lines: (_PigeonJniCodec.readValue(jniClass.lines)! as List<Object?>).cast<WireMlkitTextLine>(),
-          );
+    return jniClass == null ? null : WireMlkitTextBlock(
+      text: jniClass.text.toDartString(releaseOriginal: true),
+      boundingBox: PigeonInternalWireMlkitRectNativeInterop.fromJni(jniClass.boundingBox)!,
+      recognizedLanguage: jniClass.recognizedLanguage?.toDartString(releaseOriginal: true),
+      lines: (_PigeonJniCodec.readValue(jniClass.lines)! as List<Object?>).cast<WireMlkitTextLine>(),
+    );
   }
 }
 
 extension PigeonInternalWireMlkitOcrResultNativeInterop on WireMlkitOcrResult {
   jni_bridge.WireMlkitOcrResult toJni() {
-    return jni_bridge.WireMlkitOcrResult(
+    return jni_bridge.WireMlkitOcrResult (
       _PigeonJniCodec.writeValue<JString>(fullText),
       _PigeonJniCodec.writeValue<JList<jni_bridge.WireMlkitTextBlock>>(blocks),
     );
   }
 
   static WireMlkitOcrResult? fromJni(jni_bridge.WireMlkitOcrResult? jniClass) {
-    return jniClass == null
-        ? null
-        : WireMlkitOcrResult(
-            fullText: jniClass.fullText.toDartString(releaseOriginal: true),
-            blocks: (_PigeonJniCodec.readValue(jniClass.blocks)! as List<Object?>).cast<WireMlkitTextBlock>(),
-          );
-  }
-}
-
-extension PigeonInternalWireMlkitPageOcrResultNativeInterop on WireMlkitPageOcrResult {
-  jni_bridge.WireMlkitPageOcrResult toJni() {
-    return jni_bridge.WireMlkitPageOcrResult(
-      pageIndex,
-      _PigeonJniCodec.writeValue<JString>(fullText),
-      _PigeonJniCodec.writeValue<JList<jni_bridge.WireMlkitTextBlock>>(blocks),
+    return jniClass == null ? null : WireMlkitOcrResult(
+      fullText: jniClass.fullText.toDartString(releaseOriginal: true),
+      blocks: (_PigeonJniCodec.readValue(jniClass.blocks)! as List<Object?>).cast<WireMlkitTextBlock>(),
     );
-  }
-
-  static WireMlkitPageOcrResult? fromJni(jni_bridge.WireMlkitPageOcrResult? jniClass) {
-    return jniClass == null
-        ? null
-        : WireMlkitPageOcrResult(
-            pageIndex: jniClass.pageIndex,
-            fullText: jniClass.fullText.toDartString(releaseOriginal: true),
-            blocks: (_PigeonJniCodec.readValue(jniClass.blocks)! as List<Object?>).cast<WireMlkitTextBlock>(),
-          );
   }
 }
 
@@ -436,9 +414,9 @@ MlkitTextRecognitionHostApiForNativeInterop? pigeon_getInstance_MlkitTextRecogni
   String channelName = defaultInstanceName,
 }) => _MlkitTextRecognitionHostApiForNativeInterop.getInstance(channelName: channelName);
 
+
 class _MlkitTextRecognitionHostApiForNativeInterop implements MlkitTextRecognitionHostApiForNativeInterop {
-  _MlkitTextRecognitionHostApiForNativeInterop._withRegistrar({jni_bridge.MlkitTextRecognitionHostApiRegistrar? jniApi})
-    : _jniApi = jniApi;
+  _MlkitTextRecognitionHostApiForNativeInterop._withRegistrar({jni_bridge.MlkitTextRecognitionHostApiRegistrar? jniApi}) : _jniApi = jniApi;
 
   /// Returns instance of MlkitTextRecognitionHostApiForNativeInterop with specified [channelName] if one has been registered.
   ///
@@ -469,9 +447,7 @@ class _MlkitTextRecognitionHostApiForNativeInterop implements MlkitTextRecogniti
       }
       return _MlkitTextRecognitionHostApiForNativeInterop._withRegistrar(jniApi: link);
     } else {
-      throw UnsupportedError(
-        'Native Interop is not supported on this platform. Use MlkitTextRecognitionHostApi instead.',
-      );
+      throw UnsupportedError('Native Interop is not supported on this platform. Use MlkitTextRecognitionHostApi instead.');
     }
   }
 
@@ -516,62 +492,12 @@ class _MlkitTextRecognitionHostApiForNativeInterop implements MlkitTextRecogniti
   }
 
   @override
-  Future<List<WireMlkitPageOcrResult>> recognizeFromPdfFile(String pdfPath, double renderScale) async {
-    try {
-      if (_jniApi != null) {
-        final JString pigeonVar_arg_pdfPath = pdfPath.toJString();
-        try {
-          final JByteArray? pigeonVar_res = await _jniApi.recognizeFromPdfFile(pigeonVar_arg_pdfPath, renderScale);
-          return (_PigeonJniBuffers.decode(pigeonVar_res)! as List<Object?>).cast<WireMlkitPageOcrResult>();
-        } finally {
-          pigeonVar_arg_pdfPath.release();
-        }
-      } else {
-        throw Exception('No JNI or FFI api available');
-      }
-    } on JThrowable catch (e) {
-      throw _wrapJniException(e);
-    }
-  }
-
-  @override
-  Future<List<WireMlkitPageOcrResult>> recognizeFromPdfBytes(Uint8List pdfBytes, double renderScale) async {
-    try {
-      if (_jniApi != null) {
-        final JByteArray pigeonVar_arg_pdfBytes = _uint8ListToJni(pdfBytes);
-        try {
-          final JByteArray? pigeonVar_res = await _jniApi.recognizeFromPdfBytes(pigeonVar_arg_pdfBytes, renderScale);
-          return (_PigeonJniBuffers.decode(pigeonVar_res)! as List<Object?>).cast<WireMlkitPageOcrResult>();
-        } finally {
-          pigeonVar_arg_pdfBytes.release();
-        }
-      } else {
-        throw Exception('No JNI or FFI api available');
-      }
-    } on JThrowable catch (e) {
-      throw _wrapJniException(e);
-    }
-  }
-
-  @override
-  Future<WireMlkitOcrResult> recognizeFromCameraFrame(
-    Uint8List bytes,
-    int width,
-    int height,
-    int rotationDegrees,
-    int imageFormat,
-  ) async {
+  Future<WireMlkitOcrResult> recognizeFromCameraFrame(Uint8List bytes, int width, int height, int rotationDegrees, int imageFormat) async {
     try {
       if (_jniApi != null) {
         final JByteArray pigeonVar_arg_bytes = _uint8ListToJni(bytes);
         try {
-          final JByteArray? pigeonVar_res = await _jniApi.recognizeFromCameraFrame(
-            pigeonVar_arg_bytes,
-            width,
-            height,
-            rotationDegrees,
-            imageFormat,
-          );
+          final JByteArray? pigeonVar_res = await _jniApi.recognizeFromCameraFrame(pigeonVar_arg_bytes, width, height, rotationDegrees, imageFormat);
           return _PigeonJniBuffers.decode(pigeonVar_res)! as WireMlkitOcrResult;
         } finally {
           pigeonVar_arg_bytes.release();
@@ -583,4 +509,5 @@ class _MlkitTextRecognitionHostApiForNativeInterop implements MlkitTextRecogniti
       throw _wrapJniException(e);
     }
   }
+
 }

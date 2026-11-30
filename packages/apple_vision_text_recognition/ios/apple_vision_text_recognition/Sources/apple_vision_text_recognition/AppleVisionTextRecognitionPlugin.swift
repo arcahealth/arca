@@ -2,7 +2,6 @@ import CoreGraphics
 import CoreVideo
 import Flutter
 import ImageIO
-import PDFKit
 import UIKit
 import Vision
 
@@ -65,76 +64,6 @@ public final class AppleVisionTextRecognitionPlugin: NSObject, FlutterPlugin, Ap
         languages: languages,
         accurate: accurate,
         usesLanguageCorrection: usesLanguageCorrection
-      )
-    }.value
-  }
-
-  func recognizeFromPdfFile(
-    pdfPath: String,
-    languages: [String],
-    accurate: Bool,
-    usesLanguageCorrection: Bool,
-    renderScale: Double
-  ) async throws -> [PageOcrResult] {
-    try await Task.detached(priority: .userInitiated) {
-      try Self.validateRenderScale(renderScale)
-      guard FileManager.default.fileExists(atPath: pdfPath) else {
-        throw VisionOcrPigeonError(
-          code: "file-not-found",
-          message: "PDF file does not exist at path: \(pdfPath)",
-          details: nil
-        )
-      }
-
-      guard let document = PDFDocument(url: URL(fileURLWithPath: pdfPath)) else {
-        throw VisionOcrPigeonError(
-          code: "pdf-load-failed",
-          message: "Failed to open PDF document at path: \(pdfPath)",
-          details: nil
-        )
-      }
-
-      return try Self.recognizePdfDocument(
-        document,
-        languages: languages,
-        accurate: accurate,
-        usesLanguageCorrection: usesLanguageCorrection,
-        renderScale: renderScale
-      )
-    }.value
-  }
-
-  func recognizeFromPdfBytes(
-    pdfBytes: [UInt8],
-    languages: [String],
-    accurate: Bool,
-    usesLanguageCorrection: Bool,
-    renderScale: Double
-  ) async throws -> [PageOcrResult] {
-    try await Task.detached(priority: .userInitiated) {
-      try Self.validateRenderScale(renderScale)
-      guard !pdfBytes.isEmpty else {
-        throw VisionOcrPigeonError(
-          code: "invalid-argument",
-          message: "PDF bytes cannot be empty.",
-          details: nil
-        )
-      }
-
-      guard let document = PDFDocument(data: Data(pdfBytes)) else {
-        throw VisionOcrPigeonError(
-          code: "pdf-load-failed",
-          message: "Failed to decode PDF document from bytes.",
-          details: nil
-        )
-      }
-
-      return try Self.recognizePdfDocument(
-        document,
-        languages: languages,
-        accurate: accurate,
-        usesLanguageCorrection: usesLanguageCorrection,
-        renderScale: renderScale
       )
     }.value
   }
@@ -248,106 +177,6 @@ public final class AppleVisionTextRecognitionPlugin: NSObject, FlutterPlugin, Ap
       fullText: lines.joined(separator: "\n"),
       blocks: blocks
     )
-  }
-
-  private static func recognizePdfDocument(
-    _ document: PDFDocument,
-    languages: [String],
-    accurate: Bool,
-    usesLanguageCorrection: Bool,
-    renderScale: Double
-  ) throws -> [PageOcrResult] {
-    var results: [PageOcrResult] = []
-    results.reserveCapacity(document.pageCount)
-
-    for pageIndex in 0..<document.pageCount {
-      guard let page = document.page(at: pageIndex) else {
-        throw VisionOcrPigeonError(
-          code: "pdf-render-failed",
-          message: "Failed to load PDF page at index \(pageIndex).",
-          details: nil
-        )
-      }
-
-      let cgImage = try renderPdfPage(page, pageIndex: pageIndex, renderScale: renderScale)
-      let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-      let pageResult = try performTextRecognition(
-        with: handler,
-        languages: languages,
-        accurate: accurate,
-        usesLanguageCorrection: usesLanguageCorrection
-      )
-
-      results.append(
-        PageOcrResult(
-          pageIndex: Int64(pageIndex),
-          fullText: pageResult.fullText,
-          blocks: pageResult.blocks
-        )
-      )
-    }
-
-    return results
-  }
-
-  private static func renderPdfPage(
-    _ page: PDFPage,
-    pageIndex: Int,
-    renderScale: Double
-  ) throws -> CGImage {
-    let cropBounds = page.bounds(for: .cropBox)
-    let useCropBox = !cropBounds.isEmpty
-    let box: PDFDisplayBox = useCropBox ? .cropBox : .mediaBox
-    let pageBounds = useCropBox ? cropBounds : page.bounds(for: .mediaBox)
-
-    guard pageBounds.width > 0, pageBounds.height > 0 else {
-      throw VisionOcrPigeonError(
-        code: "pdf-render-failed",
-        message: "PDF page \(pageIndex) has empty bounds.",
-        details: nil
-      )
-    }
-
-    let normalizedRotation = ((page.rotation % 360) + 360) % 360
-    let isSideways = normalizedRotation == 90 || normalizedRotation == 270
-    let scale = CGFloat(renderScale)
-    let targetWidth = max(1, Int(((isSideways ? pageBounds.height : pageBounds.width) * scale).rounded(.up)))
-    let targetHeight = max(1, Int(((isSideways ? pageBounds.width : pageBounds.height) * scale).rounded(.up)))
-
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
-    let bitmapInfo = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
-
-    guard let context = CGContext(
-      data: nil,
-      width: targetWidth,
-      height: targetHeight,
-      bitsPerComponent: 8,
-      bytesPerRow: 0,
-      space: colorSpace,
-      bitmapInfo: bitmapInfo
-    ) else {
-      throw VisionOcrPigeonError(
-        code: "pdf-render-failed",
-        message: "Failed to create graphics context for PDF page \(pageIndex).",
-        details: nil
-      )
-    }
-
-    context.setFillColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 1.0)
-    context.fill(CGRect(x: 0, y: 0, width: targetWidth, height: targetHeight))
-    context.interpolationQuality = .high
-    context.scaleBy(x: scale, y: scale)
-    page.draw(with: box, to: context)
-
-    guard let cgImage = context.makeImage() else {
-      throw VisionOcrPigeonError(
-        code: "pdf-render-failed",
-        message: "Failed to render CGImage for PDF page \(pageIndex).",
-        details: nil
-      )
-    }
-
-    return cgImage
   }
 
   private static func createPixelBuffer(
@@ -661,16 +490,6 @@ public final class AppleVisionTextRecognitionPlugin: NSObject, FlutterPlugin, Ap
       )
     }
     return orientation
-  }
-
-  private static func validateRenderScale(_ renderScale: Double) throws {
-    guard renderScale.isFinite, renderScale > 0 else {
-      throw VisionOcrPigeonError(
-        code: "invalid-argument",
-        message: "renderScale must be finite and greater than 0.",
-        details: nil
-      )
-    }
   }
 
   private static func clampUnit(_ value: Double) -> Double {

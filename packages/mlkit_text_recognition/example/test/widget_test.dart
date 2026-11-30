@@ -5,14 +5,47 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mlkit_text_recognition/mlkit_text_recognition.dart';
 import 'package:mlkit_text_recognition/src/text_recognition_api.g.dart';
+import 'package:native_pdf_renderer/native_pdf_renderer.dart';
+import 'package:native_pdf_renderer/src/pdf_renderer_api.g.dart';
 
 import 'package:mlkit_text_recognition_example/main.dart';
 import 'package:mlkit_text_recognition_example/sample_inputs.dart';
 
+final class _FakePdfHostApi implements NativePdfRendererHostApi {
+  double? lastRenderScale;
+  bool openedBytes = false;
+
+  @override
+  Future<int> openBytes(Uint8List pdfBytes) async {
+    openedBytes = true;
+    return 1;
+  }
+
+  @override
+  Future<int> getPageCount(int documentId) async => 2;
+
+  @override
+  Future<WirePdfRenderedPage> renderPage(int documentId, int pageIndex, double renderScale) async {
+    lastRenderScale = renderScale;
+    return WirePdfRenderedPage(
+      pageIndex: pageIndex,
+      width: 612,
+      height: 792,
+      pngBytes: Uint8List.fromList([0x89, 0x50, pageIndex]),
+    );
+  }
+
+  @override
+  Future<void> closeDocument(int documentId) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 final class _FakeMlkitHostApi implements MlkitTextRecognitionHostApi {
   String? lastMethod;
   int? lastFrameFormat;
-  double? lastRenderScale;
+  List<WireMlkitOcrResult>? queuedResults;
 
   WireMlkitOcrResult _sampleResult(String text) => WireMlkitOcrResult(
     fullText: text,
@@ -44,25 +77,10 @@ final class _FakeMlkitHostApi implements MlkitTextRecognitionHostApi {
   @override
   Future<WireMlkitOcrResult> recognizeFromBytes(Uint8List imageBytes) async {
     lastMethod = 'recognizeFromBytes';
+    if (queuedResults != null && queuedResults!.isNotEmpty) {
+      return queuedResults!.removeAt(0);
+    }
     return _sampleResult('Hemoglobin A1c: 6.4%');
-  }
-
-  @override
-  Future<List<WireMlkitPageOcrResult>> recognizeFromPdfBytes(Uint8List pdfBytes, double renderScale) async {
-    lastMethod = 'recognizeFromPdfBytes';
-    lastRenderScale = renderScale;
-    return [
-      WireMlkitPageOcrResult(
-        pageIndex: 0,
-        fullText: 'ARCA CLINICAL SUMMARY - PAGE 1',
-        blocks: _sampleResult('ARCA CLINICAL SUMMARY - PAGE 1').blocks,
-      ),
-      WireMlkitPageOcrResult(
-        pageIndex: 1,
-        fullText: 'ARCA LABORATORY RESULTS - PAGE 2',
-        blocks: const [],
-      ),
-    ];
   }
 
   @override
@@ -114,7 +132,11 @@ void main() {
 
   testWidgets('runs sample OCR actions and renders recognized blocks and PDF pages', (tester) async {
     final fakeApi = _FakeMlkitHostApi();
-    final recognizer = MlkitTextRecognizer(hostApi: fakeApi);
+    final fakePdfApi = _FakePdfHostApi();
+    final recognizer = MlkitTextRecognizer(
+      hostApi: fakeApi,
+      pdfRenderer: NativePdfRenderer(hostApi: fakePdfApi),
+    );
     final tinyPng = Uint8List.fromList(const [
       0x89,
       0x50,
@@ -213,14 +235,21 @@ void main() {
     );
     expect(find.text('Rect: (10, 20, 200, 60) • 1 lines, 1 words • Lang: en'), findsOneWidget);
 
+    fakeApi.queuedResults = [
+      fakeApi._sampleResult('ARCA CLINICAL SUMMARY - PAGE 1'),
+      WireMlkitOcrResult(
+        fullText: 'ARCA LABORATORY RESULTS - PAGE 2',
+        blocks: const [],
+      ),
+    ];
     await tester.scrollUntilVisible(find.text('Sample PDF (Bytes)'), -200, scrollable: listScrollable);
     await tester.drag(listScrollable, const Offset(0, 150));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sample PDF (Bytes)'));
     await tester.pumpAndSettle();
 
-    expect(fakeApi.lastMethod, 'recognizeFromPdfBytes');
-    expect(fakeApi.lastRenderScale, 2.0);
+    expect(fakePdfApi.openedBytes, isTrue);
+    expect(fakePdfApi.lastRenderScale, 2.0);
     await tester.scrollUntilVisible(find.text('Page 2 (0 blocks)'), 200, scrollable: listScrollable);
     expect(find.text('Page 1 (1 blocks)'), findsOneWidget);
     expect(find.text('Page 2 (0 blocks)'), findsOneWidget);

@@ -47,10 +47,3 @@ MlkitOcrResult mapOcrResultFromWire(WireMlkitOcrResult result) => MlkitOcrResult
   fullText: result.fullText,
   blocks: List.unmodifiable(result.blocks.map(mapBlockFromWire)),
 );
-
-/// Maps a Pigeon [WireMlkitPageOcrResult] into an [MlkitPageOcrResult].
-MlkitPageOcrResult mapPageOcrResultFromWire(WireMlkitPageOcrResult page) => MlkitPageOcrResult(
-  pageIndex: page.pageIndex,
-  fullText: page.fullText,
-  blocks: List.unmodifiable(page.blocks.map(mapBlockFromWire)),
-);

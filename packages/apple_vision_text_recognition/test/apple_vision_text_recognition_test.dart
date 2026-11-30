@@ -3,6 +3,49 @@ import 'dart:typed_data';
 import 'package:apple_vision_text_recognition/apple_vision_text_recognition.dart';
 import 'package:apple_vision_text_recognition/src/text_recognition_api.g.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:native_pdf_renderer/native_pdf_renderer.dart';
+import 'package:native_pdf_renderer/src/pdf_renderer_api.g.dart';
+
+final class _FakePdfHostApi implements NativePdfRendererHostApi {
+  String? lastOpenedPath;
+  Uint8List? lastOpenedBytes;
+  final List<double> renderedScales = [];
+  final List<int> closedDocumentIds = [];
+
+  @override
+  Future<int> openFile(String pdfPath) async {
+    lastOpenedPath = pdfPath;
+    return 42;
+  }
+
+  @override
+  Future<int> openBytes(Uint8List pdfBytes) async {
+    lastOpenedBytes = pdfBytes;
+    return 43;
+  }
+
+  @override
+  Future<int> getPageCount(int documentId) async => 2;
+
+  @override
+  Future<WirePdfRenderedPage> renderPage(int documentId, int pageIndex, double renderScale) async {
+    renderedScales.add(renderScale);
+    return WirePdfRenderedPage(
+      pageIndex: pageIndex,
+      width: 612,
+      height: 792,
+      pngBytes: Uint8List.fromList([0x89, 0x50, pageIndex]),
+    );
+  }
+
+  @override
+  Future<void> closeDocument(int documentId) async {
+    closedDocumentIds.add(documentId);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 final class _FakeHostApi implements AppleVisionTextRecognitionHostApi {
   String? lastMethod;
@@ -11,7 +54,6 @@ final class _FakeHostApi implements AppleVisionTextRecognitionHostApi {
   List<String>? lastLanguages;
   bool? lastAccurate;
   bool? lastUsesLanguageCorrection;
-  double? lastRenderScale;
   int? lastWidth;
   int? lastHeight;
   int? lastBytesPerRow;
@@ -34,24 +76,7 @@ final class _FakeHostApi implements AppleVisionTextRecognitionHostApi {
     ],
   );
 
-  List<PageOcrResult> pagesToReturn = [
-    PageOcrResult(
-      pageIndex: 0,
-      fullText: 'Page 1',
-      blocks: [
-        OcrTextBlock(
-          text: 'Page 1',
-          confidence: 0.97,
-          boundingBox: OcrNormalizedRect(left: 0.05, top: 0.05, width: 0.3, height: 0.05),
-        ),
-      ],
-    ),
-    PageOcrResult(
-      pageIndex: 1,
-      fullText: 'Page 2',
-      blocks: const [],
-    ),
-  ];
+  List<OcrResult>? queuedOcrResults;
 
   @override
   Future<OcrResult> recognizeFromFile(
@@ -80,41 +105,10 @@ final class _FakeHostApi implements AppleVisionTextRecognitionHostApi {
     lastLanguages = languages;
     lastAccurate = accurate;
     lastUsesLanguageCorrection = usesLanguageCorrection;
+    if (queuedOcrResults != null && queuedOcrResults!.isNotEmpty) {
+      return queuedOcrResults!.removeAt(0);
+    }
     return ocrResultToReturn;
-  }
-
-  @override
-  Future<List<PageOcrResult>> recognizeFromPdfFile(
-    String pdfPath,
-    List<String> languages,
-    bool accurate,
-    bool usesLanguageCorrection,
-    double renderScale,
-  ) async {
-    lastMethod = 'recognizeFromPdfFile';
-    lastPath = pdfPath;
-    lastLanguages = languages;
-    lastAccurate = accurate;
-    lastUsesLanguageCorrection = usesLanguageCorrection;
-    lastRenderScale = renderScale;
-    return pagesToReturn;
-  }
-
-  @override
-  Future<List<PageOcrResult>> recognizeFromPdfBytes(
-    Uint8List pdfBytes,
-    List<String> languages,
-    bool accurate,
-    bool usesLanguageCorrection,
-    double renderScale,
-  ) async {
-    lastMethod = 'recognizeFromPdfBytes';
-    lastBytes = pdfBytes;
-    lastLanguages = languages;
-    lastAccurate = accurate;
-    lastUsesLanguageCorrection = usesLanguageCorrection;
-    lastRenderScale = renderScale;
-    return pagesToReturn;
   }
 
   @override
@@ -148,11 +142,16 @@ final class _FakeHostApi implements AppleVisionTextRecognitionHostApi {
 
 void main() {
   late _FakeHostApi fakeApi;
+  late _FakePdfHostApi fakePdfApi;
   late AppleVisionTextRecognition ocr;
 
   setUp(() {
     fakeApi = _FakeHostApi();
-    ocr = AppleVisionTextRecognition(api: fakeApi);
+    fakePdfApi = _FakePdfHostApi();
+    ocr = AppleVisionTextRecognition(
+      api: fakeApi,
+      pdfRenderer: NativePdfRenderer(hostApi: fakePdfApi),
+    );
   });
 
   group('AppleVisionTextRecognition', () {
@@ -192,16 +191,31 @@ void main() {
       expect(result.blocks, hasLength(2));
     });
 
-    test('recognizeFromPdfFile forwards renderScale and maps page results', () async {
+    test('recognizeFromPdfFile renders pages via NativePdfRenderer, runs OCR, and closes document', () async {
+      fakeApi.queuedOcrResults = [
+        OcrResult(
+          fullText: 'Page 1',
+          blocks: [
+            OcrTextBlock(
+              text: 'Page 1',
+              confidence: 0.97,
+              boundingBox: OcrNormalizedRect(left: 0.05, top: 0.05, width: 0.3, height: 0.05),
+            ),
+          ],
+        ),
+        OcrResult(fullText: 'Page 2', blocks: const []),
+      ];
+
       final pages = await ocr.recognizeFromPdfFile(
         '/tmp/report.pdf',
         languages: const ['en-US'],
         renderScale: 3.0,
       );
 
-      expect(fakeApi.lastMethod, 'recognizeFromPdfFile');
-      expect(fakeApi.lastPath, '/tmp/report.pdf');
-      expect(fakeApi.lastRenderScale, 3.0);
+      expect(fakePdfApi.lastOpenedPath, '/tmp/report.pdf');
+      expect(fakePdfApi.renderedScales, [3.0, 3.0]);
+      expect(fakePdfApi.closedDocumentIds, [42]);
+      expect(fakeApi.lastMethod, 'recognizeFromBytes');
       expect(fakeApi.lastAccurate, isTrue);
       expect(pages, hasLength(2));
       expect(pages[0].pageIndex, 0);
@@ -211,13 +225,13 @@ void main() {
       expect(pages[1].blocks, isEmpty);
     });
 
-    test('recognizeFromPdfBytes forwards bytes and default renderScale 2.0', () async {
+    test('recognizeFromPdfBytes renders bytes via NativePdfRenderer with default renderScale 2.0', () async {
       final pdfBytes = Uint8List.fromList([0x25, 0x50, 0x44, 0x46]);
       final pages = await ocr.recognizeFromPdfBytes(pdfBytes);
 
-      expect(fakeApi.lastMethod, 'recognizeFromPdfBytes');
-      expect(fakeApi.lastBytes, pdfBytes);
-      expect(fakeApi.lastRenderScale, 2.0);
+      expect(fakePdfApi.lastOpenedBytes, pdfBytes);
+      expect(fakePdfApi.renderedScales, [2.0, 2.0]);
+      expect(fakePdfApi.closedDocumentIds, [43]);
       expect(pages, hasLength(2));
     });
 

@@ -21,6 +21,8 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  native_pdf_renderer:
+    path: ../../native_pdf_renderer
 
 flutter:
   uses-material-design: true

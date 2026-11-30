@@ -3,13 +3,53 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mlkit_text_recognition/mlkit_text_recognition.dart';
 import 'package:mlkit_text_recognition/src/text_recognition_api.g.dart';
+import 'package:native_pdf_renderer/native_pdf_renderer.dart';
+import 'package:native_pdf_renderer/src/pdf_renderer_api.g.dart';
+
+final class _FakePdfHostApi implements NativePdfRendererHostApi {
+  String? lastOpenedPath;
+  Uint8List? lastOpenedBytes;
+  final List<double> renderedScales = [];
+  final List<int> closedDocumentIds = [];
+
+  @override
+  Future<int> openFile(String pdfPath) async {
+    lastOpenedPath = pdfPath;
+    return 7;
+  }
+
+  @override
+  Future<int> openBytes(Uint8List pdfBytes) async {
+    lastOpenedBytes = pdfBytes;
+    return 8;
+  }
+
+  @override
+  Future<int> getPageCount(int documentId) async => 2;
+
+  @override
+  Future<WirePdfRenderedPage> renderPage(int documentId, int pageIndex, double renderScale) async {
+    renderedScales.add(renderScale);
+    return WirePdfRenderedPage(
+      pageIndex: pageIndex,
+      width: 612,
+      height: 792,
+      pngBytes: Uint8List.fromList([0x89, 0x50, pageIndex]),
+    );
+  }
+
+  @override
+  Future<void> closeDocument(int documentId) async {
+    closedDocumentIds.add(documentId);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 final class _FakeHostApi implements MlkitTextRecognitionHostApi {
   String? lastFilePath;
   Uint8List? lastImageBytes;
-  String? lastPdfPath;
-  Uint8List? lastPdfBytes;
-  double? lastRenderScale;
   Uint8List? lastFrameBytes;
   int? lastFrameWidth;
   int? lastFrameHeight;
@@ -17,18 +57,7 @@ final class _FakeHostApi implements MlkitTextRecognitionHostApi {
   int? lastFrameFormat;
 
   WireMlkitOcrResult ocrResultToReturn = _sampleWireOcrResult();
-  List<WireMlkitPageOcrResult> pdfPagesToReturn = [
-    WireMlkitPageOcrResult(
-      pageIndex: 0,
-      fullText: 'Page 0',
-      blocks: [_sampleWireBlock()],
-    ),
-    WireMlkitPageOcrResult(
-      pageIndex: 1,
-      fullText: 'Page 1',
-      blocks: [],
-    ),
-  ];
+  List<WireMlkitOcrResult>? queuedOcrResults;
 
   @override
   Future<WireMlkitOcrResult> recognizeFromFile(String filePath) async {
@@ -39,21 +68,10 @@ final class _FakeHostApi implements MlkitTextRecognitionHostApi {
   @override
   Future<WireMlkitOcrResult> recognizeFromBytes(Uint8List imageBytes) async {
     lastImageBytes = imageBytes;
+    if (queuedOcrResults != null && queuedOcrResults!.isNotEmpty) {
+      return queuedOcrResults!.removeAt(0);
+    }
     return ocrResultToReturn;
-  }
-
-  @override
-  Future<List<WireMlkitPageOcrResult>> recognizeFromPdfFile(String pdfPath, double renderScale) async {
-    lastPdfPath = pdfPath;
-    lastRenderScale = renderScale;
-    return pdfPagesToReturn;
-  }
-
-  @override
-  Future<List<WireMlkitPageOcrResult>> recognizeFromPdfBytes(Uint8List pdfBytes, double renderScale) async {
-    lastPdfBytes = pdfBytes;
-    lastRenderScale = renderScale;
-    return pdfPagesToReturn;
   }
 
   @override
@@ -109,11 +127,16 @@ WireMlkitOcrResult _sampleWireOcrResult() => WireMlkitOcrResult(
 
 void main() {
   late _FakeHostApi fakeHostApi;
+  late _FakePdfHostApi fakePdfHostApi;
   late MlkitTextRecognizer recognizer;
 
   setUp(() {
     fakeHostApi = _FakeHostApi();
-    recognizer = MlkitTextRecognizer(hostApi: fakeHostApi);
+    fakePdfHostApi = _FakePdfHostApi();
+    recognizer = MlkitTextRecognizer(
+      hostApi: fakeHostApi,
+      pdfRenderer: NativePdfRenderer(hostApi: fakePdfHostApi),
+    );
   });
 
   group('MlkitTextRecognizer', () {
@@ -154,11 +177,17 @@ void main() {
       expect(result.fullText, equals('Glucose 95 mg/dL'));
     });
 
-    test('recognizeFromPdfFile forwards path and renderScale and maps pages', () async {
+    test('recognizeFromPdfFile renders via NativePdfRenderer, runs OCR, and closes document', () async {
+      fakeHostApi.queuedOcrResults = [
+        WireMlkitOcrResult(fullText: 'Page 0', blocks: [_sampleWireBlock()]),
+        WireMlkitOcrResult(fullText: 'Page 1', blocks: []),
+      ];
+
       final pages = await recognizer.recognizeFromPdfFile('/tmp/panel.pdf', renderScale: 1.5);
 
-      expect(fakeHostApi.lastPdfPath, equals('/tmp/panel.pdf'));
-      expect(fakeHostApi.lastRenderScale, equals(1.5));
+      expect(fakePdfHostApi.lastOpenedPath, equals('/tmp/panel.pdf'));
+      expect(fakePdfHostApi.renderedScales, equals([1.5, 1.5]));
+      expect(fakePdfHostApi.closedDocumentIds, equals([7]));
       expect(pages, hasLength(2));
       expect(pages[0].pageIndex, equals(0));
       expect(pages[0].fullText, equals('Page 0'));
@@ -167,13 +196,14 @@ void main() {
       expect(pages[1].blocks, isEmpty);
     });
 
-    test('recognizeFromPdfBytes uses default renderScale 2.0 and maps pages', () async {
+    test('recognizeFromPdfBytes uses default renderScale 2.0 and closes document', () async {
       final pdfBytes = Uint8List.fromList([0x25, 0x50, 0x44, 0x46]);
 
       final pages = await recognizer.recognizeFromPdfBytes(pdfBytes);
 
-      expect(fakeHostApi.lastPdfBytes, equals(pdfBytes));
-      expect(fakeHostApi.lastRenderScale, equals(2.0));
+      expect(fakePdfHostApi.lastOpenedBytes, equals(pdfBytes));
+      expect(fakePdfHostApi.renderedScales, equals([2.0, 2.0]));
+      expect(fakePdfHostApi.closedDocumentIds, equals([8]));
       expect(pages, hasLength(2));
     });
 
@@ -241,8 +271,8 @@ void main() {
 
       expect(fakeHostApi.lastFilePath, isNull);
       expect(fakeHostApi.lastImageBytes, isNull);
-      expect(fakeHostApi.lastPdfPath, isNull);
-      expect(fakeHostApi.lastPdfBytes, isNull);
+      expect(fakePdfHostApi.lastOpenedPath, isNull);
+      expect(fakePdfHostApi.lastOpenedBytes, isNull);
       expect(fakeHostApi.lastFrameBytes, isNull);
     });
   });

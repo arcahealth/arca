@@ -53,18 +53,6 @@ class OcrResult {
   List<OcrTextBlock> blocks;
 }
 
-class PageOcrResult {
-  PageOcrResult({
-    required this.pageIndex,
-    required this.fullText,
-    required this.blocks,
-  });
-
-  int pageIndex;
-  String fullText;
-  List<OcrTextBlock> blocks;
-}
-
 @HostApi()
 abstract class AppleVisionTextRecognitionHostApi {
   @async
@@ -81,24 +69,6 @@ abstract class AppleVisionTextRecognitionHostApi {
     List<String> languages,
     bool accurate,
     bool usesLanguageCorrection,
-  );
-
-  @async
-  List<PageOcrResult> recognizeFromPdfFile(
-    String pdfPath,
-    List<String> languages,
-    bool accurate,
-    bool usesLanguageCorrection,
-    double renderScale,
-  );
-
-  @async
-  List<PageOcrResult> recognizeFromPdfBytes(
-    Uint8List pdfBytes,
-    List<String> languages,
-    bool accurate,
-    bool usesLanguageCorrection,
-    double renderScale,
   );
 
   @async

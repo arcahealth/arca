@@ -206,62 +206,6 @@ extension AppleVisionTextRecognitionHostApiSetup$Methods on AppleVisionTextRecog
       _$$ref$4.pointer,
     );
   }
-
-  /// recognizeFromPdfBytesWithPdfBytes:accurate:usesLanguageCorrection:renderScale:pigeonVar_args:wrappedError:completionHandler:
-  void recognizeFromPdfBytesWithPdfBytes(
-    objc.NSData pdfBytesArg, {
-    required bool accurate,
-    required bool usesLanguageCorrection,
-    required double renderScale,
-    required objc.NSData pigeonVar_args,
-    required VisionOcrPigeonError wrappedError,
-    required objc.ObjCBlock<ffi.Void Function(objc.NSData?)> completionHandler,
-  }) {
-    final _$$ref = object$.ref;
-    final _$$ref$1 = pdfBytesArg.ref;
-    final _$$ref$2 = pigeonVar_args.ref;
-    final _$$ref$3 = wrappedError.ref;
-    final _$$ref$4 = completionHandler.ref;
-    _objc_msgSend_i7ung7(
-      _$$ref.pointer,
-      _sel_recognizeFromPdfBytesWithPdfBytes_accurate_usesLanguageCorrection_renderScale_pigeonVar_args_wrappedError_completionHandler_,
-      _$$ref$1.pointer,
-      accurate,
-      usesLanguageCorrection,
-      renderScale,
-      _$$ref$2.pointer,
-      _$$ref$3.pointer,
-      _$$ref$4.pointer,
-    );
-  }
-
-  /// recognizeFromPdfFileWithPdfPath:accurate:usesLanguageCorrection:renderScale:pigeonVar_args:wrappedError:completionHandler:
-  void recognizeFromPdfFileWithPdfPath(
-    objc.NSString pdfPathArg, {
-    required bool accurate,
-    required bool usesLanguageCorrection,
-    required double renderScale,
-    required objc.NSData pigeonVar_args,
-    required VisionOcrPigeonError wrappedError,
-    required objc.ObjCBlock<ffi.Void Function(objc.NSData?)> completionHandler,
-  }) {
-    final _$$ref = object$.ref;
-    final _$$ref$1 = pdfPathArg.ref;
-    final _$$ref$2 = pigeonVar_args.ref;
-    final _$$ref$3 = wrappedError.ref;
-    final _$$ref$4 = completionHandler.ref;
-    _objc_msgSend_i7ung7(
-      _$$ref.pointer,
-      _sel_recognizeFromPdfFileWithPdfPath_accurate_usesLanguageCorrection_renderScale_pigeonVar_args_wrappedError_completionHandler_,
-      _$$ref$1.pointer,
-      accurate,
-      usesLanguageCorrection,
-      renderScale,
-      _$$ref$2.pointer,
-      _$$ref$3.pointer,
-      _$$ref$4.pointer,
-    );
-  }
 }
 
 /// Construction methods for `objc.ObjCBlock<ffi.Void Function(objc.NSData?)>`.
@@ -664,97 +608,6 @@ extension OcrTextBlockBridge$Methods on OcrTextBlockBridge {
   }
 }
 
-/// Generated bridge class from Pigeon that moves data from Swift to Objective-C.
-extension type PageOcrResultBridge._(objc.ObjCObject object$) implements objc.ObjCObject, objc.NSObject {
-  /// Constructs a [PageOcrResultBridge] that points to the same underlying object as [other].
-  PageOcrResultBridge.as(objc.ObjCObject other) : object$ = other {
-    assert(isA(object$));
-  }
-
-  /// Constructs a [PageOcrResultBridge] that wraps the given raw object pointer.
-  PageOcrResultBridge.fromPointer(ffi.Pointer<objc.ObjCObjectImpl> other, {bool retain = false, bool release = false})
-    : object$ = objc.ObjCObject(other, retain: retain, release: release) {
-    assert(isA(object$));
-  }
-
-  /// Returns whether [obj] is an instance of [PageOcrResultBridge].
-  static bool isA(objc.ObjCObject? obj) =>
-      obj == null ? false : _objc_msgSend_19nvye5(obj.ref.pointer, _sel_isKindOfClass_, _class_PageOcrResultBridge);
-
-  /// alloc
-  static PageOcrResultBridge alloc() {
-    final $ret = _objc_msgSend_151sglz(_class_PageOcrResultBridge, _sel_alloc);
-    return PageOcrResultBridge.fromPointer($ret, retain: false, release: true);
-  }
-
-  /// allocWithZone:
-  static PageOcrResultBridge allocWithZone(ffi.Pointer<objc.NSZone> zone) {
-    final $ret = _objc_msgSend_1cwp428(_class_PageOcrResultBridge, _sel_allocWithZone_, zone);
-    return PageOcrResultBridge.fromPointer($ret, retain: false, release: true);
-  }
-}
-
-extension PageOcrResultBridge$Methods on PageOcrResultBridge {
-  /// blocks
-  objc.NSArray get blocks {
-    final _$$ref = object$.ref;
-    final $ret = _objc_msgSend_151sglz(_$$ref.pointer, _sel_blocks);
-    return objc.NSArray.fromPointer($ret, retain: true, release: true);
-  }
-
-  /// fullText
-  objc.NSString get fullText {
-    final _$$ref = object$.ref;
-    final $ret = _objc_msgSend_151sglz(_$$ref.pointer, _sel_fullText);
-    return objc.NSString.fromPointer($ret, retain: true, release: true);
-  }
-
-  /// initWithPageIndex:fullText:blocks:
-  PageOcrResultBridge initWithPageIndex(
-    int pageIndex, {
-    required objc.NSString fullText,
-    required objc.NSArray blocks,
-  }) {
-    final _$$ref = object$.ref;
-    final _$$ref$1 = fullText.ref;
-    final _$$ref$2 = blocks.ref;
-    final $ret = _objc_msgSend_1242lwv(
-      _$$ref.retainAndReturnPointer(),
-      _sel_initWithPageIndex_fullText_blocks_,
-      pageIndex,
-      _$$ref$1.pointer,
-      _$$ref$2.pointer,
-    );
-    return PageOcrResultBridge.fromPointer($ret, retain: false, release: true);
-  }
-
-  /// pageIndex
-  int get pageIndex {
-    final _$$ref = object$.ref;
-    return _objc_msgSend_pysgoz(_$$ref.pointer, _sel_pageIndex);
-  }
-
-  /// setBlocks:
-  set blocks(objc.NSArray value) {
-    final _$$ref = object$.ref;
-    final _$$ref$1 = value.ref;
-    _objc_msgSend_xtuoz7(_$$ref.pointer, _sel_setBlocks_, _$$ref$1.pointer);
-  }
-
-  /// setFullText:
-  set fullText(objc.NSString value) {
-    final _$$ref = object$.ref;
-    final _$$ref$1 = value.ref;
-    _objc_msgSend_xtuoz7(_$$ref.pointer, _sel_setFullText_, _$$ref$1.pointer);
-  }
-
-  /// setPageIndex:
-  set pageIndex(int value) {
-    final _$$ref = object$.ref;
-    _objc_msgSend_17gvxvj(_$$ref.pointer, _sel_setPageIndex_, value);
-  }
-}
-
 /// TextRecognitionApiNumberWrapper
 extension type TextRecognitionApiNumberWrapper._(objc.ObjCObject object$)
     implements objc.ObjCObject, objc.NSObject, objc.NSCopying {
@@ -1132,14 +985,6 @@ final _class_OcrTextBlockBridge = objc.getClass(
   () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(_class_OcrTextBlockBridge_raw).cast(),
 );
 @ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
-  symbol: 'OBJC_CLASS_\$__TtC29apple_vision_text_recognition19PageOcrResultBridge',
-)
-external ffi.Pointer<objc.ObjCObjectImpl> _class_PageOcrResultBridge_raw;
-final _class_PageOcrResultBridge = objc.getClass(
-  "apple_vision_text_recognition.PageOcrResultBridge",
-  () => ffi.Native.addressOf<ffi.Pointer<objc.ObjCObjectImpl>>(_class_PageOcrResultBridge_raw).cast(),
-);
-@ffi.Native<ffi.Pointer<objc.ObjCObjectImpl>>(
   symbol: 'OBJC_CLASS_\$__TtC29apple_vision_text_recognition31TextRecognitionApiNumberWrapper',
 )
 external ffi.Pointer<objc.ObjCObjectImpl> _class_TextRecognitionApiNumberWrapper_raw;
@@ -1198,27 +1043,6 @@ final _objc_msgSend_11spmsz = objc.msgSendPointer
         ffi.Pointer<objc.ObjCObjectImpl>,
       )
     >();
-final _objc_msgSend_1242lwv = objc.msgSendPointer
-    .cast<
-      ffi.NativeFunction<
-        ffi.Pointer<objc.ObjCObjectImpl> Function(
-          ffi.Pointer<objc.ObjCObjectImpl>,
-          ffi.Pointer<objc.ObjCSelector>,
-          ffi.Int64,
-          ffi.Pointer<objc.ObjCObjectImpl>,
-          ffi.Pointer<objc.ObjCObjectImpl>,
-        )
-      >
-    >()
-    .asFunction<
-      ffi.Pointer<objc.ObjCObjectImpl> Function(
-        ffi.Pointer<objc.ObjCObjectImpl>,
-        ffi.Pointer<objc.ObjCSelector>,
-        int,
-        ffi.Pointer<objc.ObjCObjectImpl>,
-        ffi.Pointer<objc.ObjCObjectImpl>,
-      )
-    >();
 final _objc_msgSend_151sglz = objc.msgSendPointer
     .cast<
       ffi.NativeFunction<
@@ -1247,11 +1071,6 @@ final _objc_msgSend_15qeuct = objc.msgSendPointer
         ffi.Pointer<objc.ObjCObjectImpl>,
       )
     >();
-final _objc_msgSend_17gvxvj = objc.msgSendPointer
-    .cast<
-      ffi.NativeFunction<ffi.Void Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<objc.ObjCSelector>, ffi.Int64)>
-    >()
-    .asFunction<void Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<objc.ObjCSelector>, int)>();
 final _objc_msgSend_17i4wqy = objc.msgSendPointer
     .cast<
       ffi.NativeFunction<
@@ -1377,35 +1196,6 @@ final _objc_msgSend_hwm8nu = objc.msgSendPointer
       >
     >()
     .asFunction<void Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<objc.ObjCSelector>, double)>();
-final _objc_msgSend_i7ung7 = objc.msgSendPointer
-    .cast<
-      ffi.NativeFunction<
-        ffi.Void Function(
-          ffi.Pointer<objc.ObjCObjectImpl>,
-          ffi.Pointer<objc.ObjCSelector>,
-          ffi.Pointer<objc.ObjCObjectImpl>,
-          ffi.Bool,
-          ffi.Bool,
-          ffi.Double,
-          ffi.Pointer<objc.ObjCObjectImpl>,
-          ffi.Pointer<objc.ObjCObjectImpl>,
-          ffi.Pointer<objc.ObjCBlockImpl>,
-        )
-      >
-    >()
-    .asFunction<
-      void Function(
-        ffi.Pointer<objc.ObjCObjectImpl>,
-        ffi.Pointer<objc.ObjCSelector>,
-        ffi.Pointer<objc.ObjCObjectImpl>,
-        bool,
-        bool,
-        double,
-        ffi.Pointer<objc.ObjCObjectImpl>,
-        ffi.Pointer<objc.ObjCObjectImpl>,
-        ffi.Pointer<objc.ObjCBlockImpl>,
-      )
-    >();
 final _objc_msgSend_lc9730 = objc.msgSendPointer
     .cast<
       ffi.NativeFunction<
@@ -1470,9 +1260,6 @@ final _objc_msgSend_nhehr6 = objc.msgSendPointer
         ffi.Pointer<objc.ObjCBlockImpl>,
       )
     >();
-final _objc_msgSend_pysgoz = objc.msgSendPointer
-    .cast<ffi.NativeFunction<ffi.Int64 Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<objc.ObjCSelector>)>>()
-    .asFunction<int Function(ffi.Pointer<objc.ObjCObjectImpl>, ffi.Pointer<objc.ObjCSelector>)>();
 final _objc_msgSend_q2wq4h = objc.msgSendPointer
     .cast<
       ffi.NativeFunction<
@@ -1533,7 +1320,6 @@ late final _sel_initWithData_type_ = objc.registerName("initWithData:type:");
 late final _sel_initWithFullText_blocks_ = objc.registerName("initWithFullText:blocks:");
 late final _sel_initWithLeft_top_width_height_ = objc.registerName("initWithLeft:top:width:height:");
 late final _sel_initWithNumber_type_ = objc.registerName("initWithNumber:type:");
-late final _sel_initWithPageIndex_fullText_blocks_ = objc.registerName("initWithPageIndex:fullText:blocks:");
 late final _sel_initWithText_confidence_boundingBox_ = objc.registerName("initWithText:confidence:boundingBox:");
 late final _sel_isEqual_ = objc.registerName("isEqual:");
 late final _sel_isKindOfClass_ = objc.registerName("isKindOfClass:");
@@ -1541,7 +1327,6 @@ late final _sel_left = objc.registerName("left");
 late final _sel_message = objc.registerName("message");
 late final _sel_new = objc.registerName("new");
 late final _sel_number = objc.registerName("number");
-late final _sel_pageIndex = objc.registerName("pageIndex");
 late final _sel_pigeonEngineKeyOf_ = objc.registerName("pigeonEngineKeyOf:");
 late final _sel_pigeonResolveInstanceWithEngineId_affinityKey_name_ = objc.registerName(
   "pigeonResolveInstanceWithEngineId:affinityKey:name:",
@@ -1558,14 +1343,6 @@ late final _sel_recognizeFromFileWithFilePath_accurate_usesLanguageCorrection_pi
     objc.registerName(
       "recognizeFromFileWithFilePath:accurate:usesLanguageCorrection:pigeonVar_args:wrappedError:completionHandler:",
     );
-late final _sel_recognizeFromPdfBytesWithPdfBytes_accurate_usesLanguageCorrection_renderScale_pigeonVar_args_wrappedError_completionHandler_ =
-    objc.registerName(
-      "recognizeFromPdfBytesWithPdfBytes:accurate:usesLanguageCorrection:renderScale:pigeonVar_args:wrappedError:completionHandler:",
-    );
-late final _sel_recognizeFromPdfFileWithPdfPath_accurate_usesLanguageCorrection_renderScale_pigeonVar_args_wrappedError_completionHandler_ =
-    objc.registerName(
-      "recognizeFromPdfFileWithPdfPath:accurate:usesLanguageCorrection:renderScale:pigeonVar_args:wrappedError:completionHandler:",
-    );
 late final _sel_setBlocks_ = objc.registerName("setBlocks:");
 late final _sel_setBoundingBox_ = objc.registerName("setBoundingBox:");
 late final _sel_setCode_ = objc.registerName("setCode:");
@@ -1576,7 +1353,6 @@ late final _sel_setHeight_ = objc.registerName("setHeight:");
 late final _sel_setLeft_ = objc.registerName("setLeft:");
 late final _sel_setMessage_ = objc.registerName("setMessage:");
 late final _sel_setNumber_ = objc.registerName("setNumber:");
-late final _sel_setPageIndex_ = objc.registerName("setPageIndex:");
 late final _sel_setText_ = objc.registerName("setText:");
 late final _sel_setTop_ = objc.registerName("setTop:");
 late final _sel_setType_ = objc.registerName("setType:");

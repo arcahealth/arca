@@ -384,8 +384,6 @@ SWIFT_CLASS("_TtC29apple_vision_text_recognition38AppleVisionTextRecognitionHost
 + (int64_t)pigeonEngineKeyOf:(AppleVisionTextRecognitionHostApiSetup * _Nonnull)instance SWIFT_WARN_UNUSED_RESULT;
 - (void)recognizeFromFileWithFilePath:(NSString * _Nonnull)filePathArg accurate:(BOOL)accurateArg usesLanguageCorrection:(BOOL)usesLanguageCorrectionArg pigeonVar_args:(NSData * _Nonnull)pigeonVar_args wrappedError:(VisionOcrPigeonError * _Nonnull)wrappedError completionHandler:(void (^ _Nonnull)(NSData * _Nullable))completionHandler;
 - (void)recognizeFromBytesWithBytes:(NSData * _Nonnull)bytesArg accurate:(BOOL)accurateArg usesLanguageCorrection:(BOOL)usesLanguageCorrectionArg pigeonVar_args:(NSData * _Nonnull)pigeonVar_args wrappedError:(VisionOcrPigeonError * _Nonnull)wrappedError completionHandler:(void (^ _Nonnull)(NSData * _Nullable))completionHandler;
-- (void)recognizeFromPdfFileWithPdfPath:(NSString * _Nonnull)pdfPathArg accurate:(BOOL)accurateArg usesLanguageCorrection:(BOOL)usesLanguageCorrectionArg renderScale:(double)renderScaleArg pigeonVar_args:(NSData * _Nonnull)pigeonVar_args wrappedError:(VisionOcrPigeonError * _Nonnull)wrappedError completionHandler:(void (^ _Nonnull)(NSData * _Nullable))completionHandler;
-- (void)recognizeFromPdfBytesWithPdfBytes:(NSData * _Nonnull)pdfBytesArg accurate:(BOOL)accurateArg usesLanguageCorrection:(BOOL)usesLanguageCorrectionArg renderScale:(double)renderScaleArg pigeonVar_args:(NSData * _Nonnull)pigeonVar_args wrappedError:(VisionOcrPigeonError * _Nonnull)wrappedError completionHandler:(void (^ _Nonnull)(NSData * _Nullable))completionHandler;
 - (void)recognizeFromCameraFrameWithBytes:(NSData * _Nonnull)bytesArg width:(int64_t)widthArg height:(int64_t)heightArg bytesPerRow:(int64_t)bytesPerRowArg pixelFormat:(int64_t)pixelFormatArg cgImageOrientation:(int64_t)cgImageOrientationArg accurate:(BOOL)accurateArg usesLanguageCorrection:(BOOL)usesLanguageCorrectionArg pigeonVar_args:(NSData * _Nonnull)pigeonVar_args wrappedError:(VisionOcrPigeonError * _Nonnull)wrappedError completionHandler:(void (^ _Nonnull)(NSData * _Nullable))completionHandler;
 @end
 
@@ -418,17 +416,6 @@ SWIFT_CLASS("_TtC29apple_vision_text_recognition18OcrTextBlockBridge")
 @property (nonatomic, strong) NSString * _Nonnull text;
 @property (nonatomic) double confidence;
 @property (nonatomic, strong) OcrNormalizedRectBridge * _Nonnull boundingBox;
-- (nonnull instancetype)init SWIFT_UNAVAILABLE;
-+ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
-@end
-
-/// Generated bridge class from Pigeon that moves data from Swift to Objective-C.
-SWIFT_CLASS("_TtC29apple_vision_text_recognition19PageOcrResultBridge")
-@interface PageOcrResultBridge : NSObject
-- (nonnull instancetype)initWithPageIndex:(int64_t)pageIndex fullText:(NSString * _Nonnull)fullText blocks:(NSArray<NSObject *> * _Nonnull)blocks OBJC_DESIGNATED_INITIALIZER;
-@property (nonatomic) int64_t pageIndex;
-@property (nonatomic, strong) NSString * _Nonnull fullText;
-@property (nonatomic, copy) NSArray<NSObject *> * _Nonnull blocks;
 - (nonnull instancetype)init SWIFT_UNAVAILABLE;
 + (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
 @end

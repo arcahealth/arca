@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 import 'package:mlkit_core/mlkit_core.dart';
+import 'package:native_pdf_renderer/native_pdf_renderer.dart';
 
 import 'src/text_recognition_api.g.dart';
 import 'src/wire_mappers.dart';
@@ -26,12 +27,15 @@ export 'package:mlkit_core/mlkit_core.dart'
 /// platform main thread.
 final class MlkitTextRecognizer({
   @visibleForTesting MlkitTextRecognitionHostApi? hostApi,
+  @visibleForTesting NativePdfRenderer? pdfRenderer,
   final String messageChannelSuffix = '',
 }) {
   final MlkitTextRecognitionHostApi? _hostApi = hostApi;
+  final NativePdfRenderer? _pdfRendererOverride = pdfRenderer;
 
   late final MlkitTextRecognitionHostApi _api =
       _hostApi ?? MlkitTextRecognitionHostApi.createWithNativeInteropApi(messageChannelSuffix: messageChannelSuffix);
+  late final NativePdfRenderer _pdfRenderer = _pdfRendererOverride ?? NativePdfRenderer();
 
   /// Recognizes text from an image file on disk at [filePath].
   Future<MlkitOcrResult> recognizeFromFile(String filePath) async {
@@ -60,8 +64,8 @@ final class MlkitTextRecognizer({
       throw ArgumentError.value(pdfPath, 'pdfPath', 'Must not be empty.');
     }
     _validateRenderScale(renderScale);
-    final pages = await _api.recognizeFromPdfFile(pdfPath, renderScale);
-    return List.unmodifiable(pages.map(mapPageOcrResultFromWire));
+    final document = await _pdfRenderer.openFile(pdfPath);
+    return _recognizePdfDocument(document, renderScale: renderScale);
   }
 
   /// Renders and recognizes text from every page of an in-memory PDF document [pdfBytes].
@@ -75,8 +79,31 @@ final class MlkitTextRecognizer({
       throw ArgumentError.value(pdfBytes, 'pdfBytes', 'Must not be empty.');
     }
     _validateRenderScale(renderScale);
-    final pages = await _api.recognizeFromPdfBytes(pdfBytes, renderScale);
-    return List.unmodifiable(pages.map(mapPageOcrResultFromWire));
+    final document = await _pdfRenderer.openBytes(pdfBytes);
+    return _recognizePdfDocument(document, renderScale: renderScale);
+  }
+
+  Future<List<MlkitPageOcrResult>> _recognizePdfDocument(
+    NativePdfDocument document, {
+    required double renderScale,
+  }) async {
+    try {
+      final results = <MlkitPageOcrResult>[];
+      for (var pageIndex = 0; pageIndex < document.pageCount; pageIndex++) {
+        final renderedPage = await document.renderPage(pageIndex, renderScale: renderScale);
+        final ocr = await recognizeFromBytes(renderedPage.bytes);
+        results.add(
+          MlkitPageOcrResult(
+            pageIndex: pageIndex,
+            fullText: ocr.fullText,
+            blocks: ocr.blocks,
+          ),
+        );
+      }
+      return List.unmodifiable(results);
+    } finally {
+      await document.close();
+    }
   }
 
   /// Recognizes text from a raw Android camera [frame].

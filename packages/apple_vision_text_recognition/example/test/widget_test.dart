@@ -5,15 +5,52 @@ import 'package:apple_vision_text_recognition/apple_vision_text_recognition.dart
 import 'package:apple_vision_text_recognition/src/text_recognition_api.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:native_pdf_renderer/native_pdf_renderer.dart';
+import 'package:native_pdf_renderer/src/pdf_renderer_api.g.dart';
 
 import 'package:apple_vision_text_recognition_example/main.dart';
 import 'package:apple_vision_text_recognition_example/sample_inputs.dart';
+
+final class _FakePdfHostApi implements NativePdfRendererHostApi {
+  double? lastRenderScale;
+  bool openedBytes = false;
+
+  @override
+  Future<int> openBytes(Uint8List pdfBytes) async {
+    openedBytes = true;
+    return 1;
+  }
+
+  @override
+  Future<int> getPageCount(int documentId) async => 2;
+
+  @override
+  Future<WirePdfRenderedPage> renderPage(
+    int documentId,
+    int pageIndex,
+    double renderScale,
+  ) async {
+    lastRenderScale = renderScale;
+    return WirePdfRenderedPage(
+      pageIndex: pageIndex,
+      width: 612,
+      height: 792,
+      pngBytes: Uint8List.fromList([0x89, 0x50, pageIndex]),
+    );
+  }
+
+  @override
+  Future<void> closeDocument(int documentId) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 final class _FakeTextRecognitionHostApi
     implements AppleVisionTextRecognitionHostApi {
   String? lastMethod;
   int? lastPixelFormat;
-  double? lastRenderScale;
+  List<OcrResult>? queuedResults;
 
   @override
   Future<OcrResult> recognizeFromBytes(
@@ -23,6 +60,9 @@ final class _FakeTextRecognitionHostApi
     bool usesLanguageCorrection,
   ) async {
     lastMethod = 'recognizeFromBytes';
+    if (queuedResults != null && queuedResults!.isNotEmpty) {
+      return queuedResults!.removeAt(0);
+    }
     return OcrResult(
       fullText: 'Hemoglobin A1c: 6.4%',
       blocks: [
@@ -38,41 +78,6 @@ final class _FakeTextRecognitionHostApi
         ),
       ],
     );
-  }
-
-  @override
-  Future<List<PageOcrResult>> recognizeFromPdfBytes(
-    Uint8List pdfBytes,
-    List<String> languages,
-    bool accurate,
-    bool usesLanguageCorrection,
-    double renderScale,
-  ) async {
-    lastMethod = 'recognizeFromPdfBytes';
-    lastRenderScale = renderScale;
-    return [
-      PageOcrResult(
-        pageIndex: 0,
-        fullText: 'ARCA CLINICAL SUMMARY - PAGE 1',
-        blocks: [
-          OcrTextBlock(
-            text: 'ARCA CLINICAL SUMMARY - PAGE 1',
-            confidence: 0.99,
-            boundingBox: OcrNormalizedRect(
-              left: 0.1,
-              top: 0.1,
-              width: 0.8,
-              height: 0.05,
-            ),
-          ),
-        ],
-      ),
-      PageOcrResult(
-        pageIndex: 1,
-        fullText: 'ARCA LABORATORY RESULTS - PAGE 2',
-        blocks: const [],
-      ),
-    ];
   }
 
   @override
@@ -153,7 +158,11 @@ void main() {
     'runs sample OCR actions and renders recognized blocks and PDF pages',
     (tester) async {
       final fakeApi = _FakeTextRecognitionHostApi();
-      final ocr = AppleVisionTextRecognition(api: fakeApi);
+      final fakePdfApi = _FakePdfHostApi();
+      final ocr = AppleVisionTextRecognition(
+        api: fakeApi,
+        pdfRenderer: NativePdfRenderer(hostApi: fakePdfApi),
+      );
       // 1x1 transparent PNG so Image.memory decodes without touching GPU rasterization.
       final tinyPng = Uint8List.fromList(const [
         0x89,
@@ -260,6 +269,27 @@ void main() {
         findsOneWidget,
       );
 
+      fakeApi.queuedResults = [
+        OcrResult(
+          fullText: 'ARCA CLINICAL SUMMARY - PAGE 1',
+          blocks: [
+            OcrTextBlock(
+              text: 'ARCA CLINICAL SUMMARY - PAGE 1',
+              confidence: 0.99,
+              boundingBox: OcrNormalizedRect(
+                left: 0.1,
+                top: 0.1,
+                width: 0.8,
+                height: 0.05,
+              ),
+            ),
+          ],
+        ),
+        OcrResult(
+          fullText: 'ARCA LABORATORY RESULTS - PAGE 2',
+          blocks: const [],
+        ),
+      ];
       await tester.scrollUntilVisible(
         find.text('Sample PDF (Bytes)'),
         -200,
@@ -270,8 +300,8 @@ void main() {
       await tester.tap(find.text('Sample PDF (Bytes)'));
       await tester.pumpAndSettle();
 
-      expect(fakeApi.lastMethod, 'recognizeFromPdfBytes');
-      expect(fakeApi.lastRenderScale, 2.0);
+      expect(fakePdfApi.openedBytes, isTrue);
+      expect(fakePdfApi.lastRenderScale, 2.0);
       await tester.scrollUntilVisible(
         find.text('Page 2 (0 blocks)'),
         200,

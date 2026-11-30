@@ -513,52 +513,6 @@ data class WireMlkitOcrResult (
     return "WireMlkitOcrResult(fullText=$fullText, blocks=$blocks)"
   }
 }
-
-/** Generated class from Pigeon that represents data sent in messages. */
-@Keep
-data class WireMlkitPageOcrResult (
-  val pageIndex: Long,
-  val fullText: String,
-  val blocks: List<WireMlkitTextBlock>
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): WireMlkitPageOcrResult {
-      val pageIndex = pigeonVar_list[0] as Long
-      val fullText = pigeonVar_list[1] as String
-      val blocks = pigeonVar_list[2] as List<WireMlkitTextBlock>
-      return WireMlkitPageOcrResult(pageIndex, fullText, blocks)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      pageIndex,
-      fullText,
-      blocks,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as WireMlkitPageOcrResult
-    return TextRecognitionApiPigeonUtils.deepEquals(this.pageIndex, other.pageIndex) && TextRecognitionApiPigeonUtils.deepEquals(this.fullText, other.fullText) && TextRecognitionApiPigeonUtils.deepEquals(this.blocks, other.blocks)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + TextRecognitionApiPigeonUtils.deepHash(this.pageIndex)
-    result = 31 * result + TextRecognitionApiPigeonUtils.deepHash(this.fullText)
-    result = 31 * result + TextRecognitionApiPigeonUtils.deepHash(this.blocks)
-    return result
-  }
-  override fun toString(): String {
-    return "WireMlkitPageOcrResult(pageIndex=$pageIndex, fullText=$fullText, blocks=$blocks)"
-  }
-}
 private open class TextRecognitionApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -587,11 +541,6 @@ private open class TextRecognitionApiPigeonCodec : StandardMessageCodec() {
           WireMlkitOcrResult.fromList(it)
         }
       }
-      134.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          WireMlkitPageOcrResult.fromList(it)
-        }
-      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -615,10 +564,6 @@ private open class TextRecognitionApiPigeonCodec : StandardMessageCodec() {
       }
       is WireMlkitOcrResult -> {
         stream.write(133)
-        writeValue(stream, value.toList())
-      }
-      is WireMlkitPageOcrResult -> {
-        stream.write(134)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -657,8 +602,6 @@ val MlkitTextRecognitionHostApiInstances: MutableMap<String, MutableList<MlkitTe
 interface MlkitTextRecognitionHostApi {
   suspend fun recognizeFromFile(filePath: String): WireMlkitOcrResult
   suspend fun recognizeFromBytes(imageBytes: ByteArray): WireMlkitOcrResult
-  suspend fun recognizeFromPdfFile(pdfPath: String, renderScale: Double): List<WireMlkitPageOcrResult>
-  suspend fun recognizeFromPdfBytes(pdfBytes: ByteArray, renderScale: Double): List<WireMlkitPageOcrResult>
   suspend fun recognizeFromCameraFrame(bytes: ByteArray, width: Long, height: Long, rotationDegrees: Long, imageFormat: Long): WireMlkitOcrResult
 }
 @Keep
@@ -809,26 +752,6 @@ class MlkitTextRecognitionHostApiRegistrar private constructor(private val engin
     val pigeonVar_api = this.api ?: throw FlutterError("unregistered-instance", "MlkitTextRecognitionHostApi has not been registered.")
     try {
       return TextRecognitionApiPigeonInteropCodec.encodeOrNull(pigeonVar_api.recognizeFromBytes(imageBytes))
-    } catch (e: FlutterError) {
-      throw FlutterError(e.code, e.message, TextRecognitionApiPigeonInteropCodec.encodeOrNull(e.details)).apply {
-        stackTrace = e.stackTrace
-      }
-    }
-  }
-  suspend fun recognizeFromPdfFile(pdfPath: String, renderScale: Double): ByteArray? {
-    val pigeonVar_api = this.api ?: throw FlutterError("unregistered-instance", "MlkitTextRecognitionHostApi has not been registered.")
-    try {
-      return TextRecognitionApiPigeonInteropCodec.encodeOrNull(pigeonVar_api.recognizeFromPdfFile(pdfPath, renderScale))
-    } catch (e: FlutterError) {
-      throw FlutterError(e.code, e.message, TextRecognitionApiPigeonInteropCodec.encodeOrNull(e.details)).apply {
-        stackTrace = e.stackTrace
-      }
-    }
-  }
-  suspend fun recognizeFromPdfBytes(pdfBytes: ByteArray, renderScale: Double): ByteArray? {
-    val pigeonVar_api = this.api ?: throw FlutterError("unregistered-instance", "MlkitTextRecognitionHostApi has not been registered.")
-    try {
-      return TextRecognitionApiPigeonInteropCodec.encodeOrNull(pigeonVar_api.recognizeFromPdfBytes(pdfBytes, renderScale))
     } catch (e: FlutterError) {
       throw FlutterError(e.code, e.message, TextRecognitionApiPigeonInteropCodec.encodeOrNull(e.details)).apply {
         stackTrace = e.stackTrace

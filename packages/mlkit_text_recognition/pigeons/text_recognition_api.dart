@@ -80,18 +80,6 @@ class WireMlkitOcrResult {
   List<WireMlkitTextBlock> blocks;
 }
 
-class WireMlkitPageOcrResult {
-  WireMlkitPageOcrResult({
-    required this.pageIndex,
-    required this.fullText,
-    required this.blocks,
-  });
-
-  int pageIndex;
-  String fullText;
-  List<WireMlkitTextBlock> blocks;
-}
-
 @HostApi()
 abstract class MlkitTextRecognitionHostApi {
   @async
@@ -99,12 +87,6 @@ abstract class MlkitTextRecognitionHostApi {
 
   @async
   WireMlkitOcrResult recognizeFromBytes(Uint8List imageBytes);
-
-  @async
-  List<WireMlkitPageOcrResult> recognizeFromPdfFile(String pdfPath, double renderScale);
-
-  @async
-  List<WireMlkitPageOcrResult> recognizeFromPdfBytes(Uint8List pdfBytes, double renderScale);
 
   @async
   WireMlkitOcrResult recognizeFromCameraFrame(

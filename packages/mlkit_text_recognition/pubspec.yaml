@@ -21,6 +21,8 @@ dependencies:
   meta: ^1.16.0
   mlkit_core:
     path: ../mlkit_core
+  native_pdf_renderer:
+    path: ../native_pdf_renderer
 
 dev_dependencies:
   flutter_lints: ^6.0.0
