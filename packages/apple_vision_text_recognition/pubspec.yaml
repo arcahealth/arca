@@ -1,0 +1,36 @@
+name: apple_vision_text_recognition
+description: "iOS-only Flutter plugin for on-device text recognition using Apple Vision and PDFKit via Pigeon Native Interop."
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  apple_vision_core:
+    path: ../apple_vision_core
+  ffi: ^2.2.0
+  meta: ^1.19.0
+  native_pdf_renderer:
+    path: ../native_pdf_renderer
+  objective_c: ^9.6.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  ffigen: ^22.0.0
+  flutter_lints: ^6.0.0
+  path: ^1.9.1
+  pigeon: ^30.0.4
+  pub_semver: ^2.2.0
+  swift2objc: ^0.3.1
+  swiftgen: ^0.2.0
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: AppleVisionTextRecognitionPlugin

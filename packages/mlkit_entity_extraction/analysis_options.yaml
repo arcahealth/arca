@@ -1,0 +1,14 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.g.jni.dart"
+    - "**/*.native_interop.g.dart"
+    - "tool/pigeon/**"
+    - build/**
+    - android/**
+
+formatter:
+  page_width: 120
+  trailing_commas: preserve

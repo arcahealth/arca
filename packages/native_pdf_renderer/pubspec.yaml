@@ -1,0 +1,38 @@
+name: native_pdf_renderer
+description: "Offline-first Flutter plugin for native OS PDF page rendering (PDFKit on iOS, PdfRenderer on Android) using Pigeon Native Interop (Swift FFI & Kotlin JNI)."
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.44.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ffi: ^2.2.0
+  jni: ^1.1.1
+  meta: ^1.16.0
+  objective_c: ^9.6.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  ffigen: ^22.0.0
+  flutter_lints: ^6.0.0
+  jnigen: ^1.0.0
+  logging: ^1.3.0
+  path: ^1.9.1
+  pigeon: ^30.0.4
+  pub_semver: ^2.2.0
+  swift2objc: ^0.3.1
+  swiftgen: ^0.2.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.arca.native_pdf_renderer
+        pluginClass: NativePdfRendererPlugin
+      ios:
+        pluginClass: NativePdfRendererPlugin

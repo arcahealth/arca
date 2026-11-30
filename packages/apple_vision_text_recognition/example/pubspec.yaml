@@ -1,0 +1,28 @@
+name: apple_vision_text_recognition_example
+description: "Demonstrates how to use the apple_vision_text_recognition plugin."
+publish_to: 'none'
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  apple_vision_text_recognition:
+    path: ../
+  cupertino_icons: ^1.0.8
+  file_picker: ^13.4.1
+  flutter:
+    sdk: flutter
+  image_picker: ^1.2.4
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  native_pdf_renderer:
+    path: ../../native_pdf_renderer
+
+flutter:
+  uses-material-design: true
