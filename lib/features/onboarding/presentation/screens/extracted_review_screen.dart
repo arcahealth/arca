@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -159,3 +160,21 @@ class const ExtractedReviewScreen({
     );
   }
 }
+
+@Preview(
+  name: 'Extracted Review Screen',
+  group: 'Onboarding',
+  size: PreviewSizes.phone,
+)
+Widget previewExtractedReviewScreen() => Directionality(
+  textDirection: .ltr,
+  child: ExtractedReviewScreen(
+    extractedName: 'Alex Morgan',
+    extractedDob: '1990-04-12',
+    extractedMedication: 'Atorvastatin 10mg',
+    extractedAllergy: 'Penicillin',
+    onConfirm: () {},
+    onEditManually: () {},
+    onBack: () {},
+  ),
+);

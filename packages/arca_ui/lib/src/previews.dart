@@ -1,6 +1,7 @@
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
+import 'preview_sizes.dart';
 import 'tokens/tokens.dart';
 import 'widgets/widgets.dart';
 
@@ -81,7 +82,7 @@ Widget previewArcaDivider() => const SizedBox(
 @Preview(
   name: 'Header',
   group: 'Layout',
-  size: Size(390, 96),
+  size: PreviewSizes.bar,
   wrapper: arcaPreviewWrapper,
 )
 Widget previewArcaHeader() => ArcaHeader(
@@ -114,7 +115,7 @@ Widget previewArcaTextField() => const SizedBox(
 @Preview(
   name: 'Bottom Bar',
   group: 'Layout',
-  size: Size(390, 96),
+  size: PreviewSizes.bar,
   wrapper: arcaPreviewWrapper,
 )
 Widget previewArcaBottomBar() => ArcaBottomBar(
@@ -125,7 +126,7 @@ Widget previewArcaBottomBar() => ArcaBottomBar(
 @Preview(
   name: 'Scaffold',
   group: 'Layout',
-  size: Size(390, 600),
+  size: PreviewSizes.scaffold,
 )
 Widget previewArcaScaffold() => Directionality(
   textDirection: .ltr,

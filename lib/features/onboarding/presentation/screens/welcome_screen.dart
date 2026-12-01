@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -118,3 +119,17 @@ class const WelcomeScreen({
     );
   }
 }
+
+@Preview(
+  name: 'Welcome Screen',
+  group: 'Onboarding',
+  size: PreviewSizes.phone,
+)
+Widget previewWelcomeScreen() => Directionality(
+  textDirection: .ltr,
+  child: WelcomeScreen(
+    onStart: () {},
+    onScanDocument: () {},
+    onSkip: () {},
+  ),
+);

@@ -1,3 +1,4 @@
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -145,3 +146,18 @@ class _UserNameScreenState extends State<UserNameScreen> {
     );
   }
 }
+
+@Preview(
+  name: 'User Name Screen',
+  group: 'Onboarding',
+  size: PreviewSizes.phone,
+)
+Widget previewUserNameScreen() => Directionality(
+  textDirection: .ltr,
+  child: UserNameScreen(
+    initialName: 'Alex Morgan',
+    onContinue: (_) {},
+    onVoiceInput: () {},
+    onBack: () {},
+  ),
+);

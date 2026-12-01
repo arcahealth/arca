@@ -4,6 +4,7 @@ import 'package:arca/core/widgets/widgets.dart';
 import 'package:arca/features/settings/models/measurement_units.dart';
 import 'package:arca/features/settings/presentation/bloc/settings_cubit.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -347,4 +348,47 @@ final class const _SettingsErrorView({
       ),
     );
   }
+}
+
+@Preview(
+  name: 'Settings Screen',
+  group: 'Settings',
+  size: PreviewSizes.phone,
+)
+Widget previewSettingsScreen() => Directionality(
+  textDirection: .ltr,
+  child: SettingsScreen(
+    store: _PreviewKeyValueStore(),
+    onBack: () {},
+    onResetSuccess: () {},
+  ),
+);
+
+final class _PreviewKeyValueStore implements KeyValueStore {
+  final Map<String, Object> _data = {};
+
+  @override
+  Stream<StorageChange> get changes => const Stream.empty();
+
+  @override
+  Future<void> clear(Iterable<StorageKey<Object>> keys) async {
+    for (final key in keys) {
+      _data.remove(key.key);
+    }
+  }
+
+  @override
+  Future<void> close() async {}
+
+  @override
+  Future<T?> get<T extends Object>(StorageKey<T> key) async => _data[key.key] as T?;
+
+  @override
+  Future<void> remove(StorageKey<Object> key) async => _data.remove(key.key);
+
+  @override
+  Future<void> set<T extends Object>(StorageKey<T> key, T value) async => _data[key.key] = value;
+
+  @override
+  Stream<T?> watch<T extends Object>(StorageKey<T> key) => const Stream.empty();
 }

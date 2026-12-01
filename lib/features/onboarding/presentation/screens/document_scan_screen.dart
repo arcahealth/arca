@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -255,4 +258,37 @@ class _DocumentScanScreenState extends State<DocumentScanScreen> {
       ),
     );
   }
+}
+
+@Preview(
+  name: 'Document Scan Screen',
+  group: 'Onboarding',
+  size: PreviewSizes.phone,
+)
+Widget previewDocumentScanScreen() => Directionality(
+  textDirection: .ltr,
+  child: BlocProvider(
+    create: (_) => OnboardingExtractionBloc(const _PreviewDocumentIntelligenceService()),
+    child: DocumentScanScreen(
+      onExtracted: (_) {},
+      onManualEntry: () {},
+      onBack: () {},
+      onCapturePhoto: () async => null,
+      onPickImage: () async => null,
+      onPickPdf: () async => null,
+    ),
+  ),
+);
+
+final class const _PreviewDocumentIntelligenceService() implements DocumentIntelligenceService {
+  @override
+  Future<ExtractedProfileData> extractFromBytes(Uint8List bytes, {bool isPdf = false}) async =>
+      const ExtractedProfileData();
+
+  @override
+  Future<ExtractedProfileData> extractFromFile(String filePath, {bool isPdf = false}) async =>
+      const ExtractedProfileData();
+
+  @override
+  Future<ExtractedProfileData> extractFromText(String rawText) async => const ExtractedProfileData();
 }
