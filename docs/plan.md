@@ -1,6 +1,7 @@
 # Plan
 
 ## Done this release
+- Implement Settings v1 (`lib/features/settings/`): persisted measurement units (`kg`/`lb`, `°C`/`°F`, `mg/dL`/`mmol/L`) via `KeyValueStore`, `"100% On-Device"` privacy status and app version, and "Reset Onboarding" action wired via `SettingsMount` in `ArcaRouter`.
 - Migrate Arca to external `circuitry_flutter` package and decommission `lib/core/di/`.
 - Implement `CircuitProvider` and `CircuitState` Flutter bridge for Wire & Circuit DI.
 - Combine `DatabaseConfig.wire` and `DatabaseManager.open` static async factory.

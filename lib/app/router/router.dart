@@ -1,18 +1,22 @@
 import 'package:arca/app/router/onboarding_routes.dart';
+import 'package:arca/app/router/settings_routes.dart';
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 /// Sealed application route hierarchy for Arca.
 sealed class const ArcaRoute() extends KaiselRoute {
   const factory onboarding() = OnboardingMount;
   const factory dashboard() = DashboardMount;
+  const factory settings() = SettingsMount;
 }
 
 final class const OnboardingMount() extends ArcaRoute;
 final class const DashboardMount() extends ArcaRoute;
+final class const SettingsMount() extends ArcaRoute;
 
 /// Static namespace configuring the root application router.
 abstract final class ArcaRouter {
@@ -31,17 +35,30 @@ abstract final class ArcaRouter {
   static KaiselRouterConfig<ArcaRoute> create({
     required ArcaRoute initialRoute,
   }) {
-    final onboardingModule = OnboardingModule();
+    const onboardingModule = OnboardingModule();
+    const settingsModule = SettingsModule();
 
     return KaiselRouterConfig<ArcaRoute>(
       initial: initialRoute,
       builder: (context, route) => switch (route) {
-        OnboardingMount() => KaiselModuleMount(module: onboardingModule),
-        DashboardMount() => const ArcaScaffold(
-          body: Center(
+        OnboardingMount() => const KaiselModuleMount(module: onboardingModule),
+        DashboardMount() => ArcaScaffold(
+          header: ArcaHeader(
+            title: 'Arca',
+            subtitle: 'Health Vault',
+            trailing: ArcaButton(
+              label: 'Settings',
+              leadingIcon: const PhosphorIcon(PhosphorIconsBold.gear, size: 18),
+              variant: .secondary,
+              semanticsLabel: 'Open settings',
+              onPressed: () => context.router<ArcaRoute>().push(const .settings()),
+            ),
+          ),
+          body: const Center(
             child: Text('Dashboard'),
           ),
         ),
+        SettingsMount() => const KaiselModuleMount(module: settingsModule),
       },
     );
   }
