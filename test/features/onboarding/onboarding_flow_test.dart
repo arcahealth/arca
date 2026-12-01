@@ -56,11 +56,24 @@ final class _FakeDocumentService implements DocumentIntelligenceService {
       const ExtractedProfileData();
 
   @override
-  Future<ExtractedProfileData> extractFromFile(String filePath, {bool isPdf = false}) async =>
-      const ExtractedProfileData();
+  Future<ExtractedProfileData> extractFromFile(String filePath, {bool isPdf = false}) async => ExtractedProfileData(
+    name: isPdf ? 'PDF Patient' : 'Image Patient',
+    dob: '1988-04-12',
+  );
 
   @override
   Future<ExtractedProfileData> extractFromText(String rawText) async => ClinicalProfileTextParser.parse(rawText);
+}
+
+final class _FakeDocumentPickerService implements DocumentPickerService {
+  @override
+  Future<String?> captureImageFromCamera() async => '/tmp/camera.jpg';
+
+  @override
+  Future<String?> pickImageFromGallery() async => '/tmp/gallery.png';
+
+  @override
+  Future<String?> pickPdfFile() async => '/tmp/lab_report.pdf';
 }
 
 Widget _buildOnboardingApp({
@@ -74,6 +87,7 @@ Widget _buildOnboardingApp({
     wires: [
       Wire<KeyValueStore>(() => store),
       Wire<DocumentIntelligenceService>(_FakeDocumentService.new),
+      Wire<DocumentPickerService>(_FakeDocumentPickerService.new),
     ],
     builder: (context, state) => switch (state) {
       CircuitReady() => WidgetsApp.router(
@@ -204,6 +218,24 @@ void main() {
 
       expect(store.completed, isTrue);
       expect(find.text('Dashboard'), findsOneWidget);
+    });
+
+    testWidgets('navigates through native PDF picker to overview', (tester) async {
+      _setViewport(tester);
+      final store = FakeKeyValueStore();
+
+      await tester.pumpWidget(_buildOnboardingApp(store: store));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Scan Medical Record'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Import PDF'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Profile Overview'), findsOneWidget);
+      expect(find.text('PDF Patient'), findsOneWidget);
+      expect(find.text('1988-04-12'), findsOneWidget);
     });
   });
 }

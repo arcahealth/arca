@@ -9,6 +9,7 @@ List<CircuitWire> createAppCircuitWires(KeyValueStore store) => .unmodifiableOf(
   dbConfigWire,
   dbWire,
   documentIntelligenceWire,
+  documentPickerWire,
   Wire(
     () => store,
     onDispose: (store) => store.close(),
@@ -17,6 +18,10 @@ List<CircuitWire> createAppCircuitWires(KeyValueStore store) => .unmodifiableOf(
 
 final Wire<DocumentIntelligenceService> documentIntelligenceWire = .new(
   PlatformDocumentIntelligenceService.new,
+);
+
+final Wire<DocumentPickerService> documentPickerWire = .new(
+  NativeDocumentPickerService.new,
 );
 
 final AsyncWire<DatabaseConfig> dbConfigWire = .new(() async {

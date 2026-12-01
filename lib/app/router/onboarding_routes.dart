@@ -62,17 +62,25 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
         create: (_) => OnboardingExtractionBloc(
           circuit.get<DocumentIntelligenceService>(),
         ),
-        child: DocumentScanScreen(
-          onExtracted: (profile) => context.push(
-            OnboardingRoute.extractedReview(
-              extractedName: profile.name,
-              extractedDob: profile.dob,
-              extractedMedication: profile.medication,
-              extractedAllergy: profile.allergy,
-            ),
-          ),
-          onManualEntry: () => context.push(const OnboardingRoute.userName()),
-          onBack: () => context.pop(),
+        child: Builder(
+          builder: (context) {
+            final picker = circuit.get<DocumentPickerService>();
+            return DocumentScanScreen(
+              onCapturePhoto: picker.captureImageFromCamera,
+              onPickImage: picker.pickImageFromGallery,
+              onPickPdf: picker.pickPdfFile,
+              onExtracted: (profile) => context.push(
+                OnboardingRoute.extractedReview(
+                  extractedName: profile.name,
+                  extractedDob: profile.dob,
+                  extractedMedication: profile.medication,
+                  extractedAllergy: profile.allergy,
+                ),
+              ),
+              onManualEntry: () => context.push(const OnboardingRoute.userName()),
+              onBack: () => context.pop(),
+            );
+          },
         ),
       ),
       _OnboardingUserName(:final initialName) => UserNameScreen(

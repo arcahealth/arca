@@ -123,6 +123,7 @@ Instead of string/URL-based routing or code-generation, Arca uses `kaisel`:
 | `shared_preferences` | Lightweight key-value persistence for onboarding completion and active vault selection. |
 | `apple_vision_text_recognition`, `apple_vision_nltagger`, `apple_vision_nsdatadetector` | On-device iOS OCR, named-entity tagging, and date detection via Apple Vision/Foundation Pigeon interop. |
 | `mlkit_text_recognition`, `mlkit_entity_extraction` | On-device Android OCR and entity extraction via Google ML Kit Pigeon interop. |
+| `image_picker`, `file_picker` | Native OS camera, photo library, and PDF document pickers wired behind `DocumentPickerService`. |
 | `flutter_lints` | Standard Dart/Flutter static analysis rule set. |
 | `bloc_test` | Streamlined unit testing for BLoC state transitions. |
 | `shared_preferences_platform_interface` | Platform interface for mocking asynchronous key-value persistence in test harnesses. |

@@ -13,6 +13,7 @@ class const DocumentScanScreen({
   required final VoidCallback onManualEntry,
   super.key,
   final VoidCallback? onBack,
+  final Future<String?> Function()? onCapturePhoto,
   final Future<String?> Function()? onPickImage,
   final Future<String?> Function()? onPickPdf,
 }) extends StatefulWidget {
@@ -154,14 +155,32 @@ class _DocumentScanScreenState extends State<DocumentScanScreen> {
                     return Column(
                       crossAxisAlignment: .stretch,
                       children: [
-                        if (widget.onPickImage != null) ...[
+                        if (widget.onCapturePhoto != null) ...[
                           ArcaButton(
-                            label: 'Scan Image',
+                            label: 'Take Photo',
                             leadingIcon: const PhosphorIcon(
                               PhosphorIconsBold.camera,
                               size: 18,
                             ),
                             variant: .primary,
+                            semanticsLabel: 'Take photo of medical document',
+                            onPressed: isProcessing
+                                ? null
+                                : () => _pickAndExtract(
+                                    widget.onCapturePhoto!,
+                                    isPdf: false,
+                                  ),
+                          ),
+                          const SizedBox(height: ArcaSpacing.sm),
+                        ],
+                        if (widget.onPickImage != null) ...[
+                          ArcaButton(
+                            label: 'Scan Image',
+                            leadingIcon: const PhosphorIcon(
+                              PhosphorIconsBold.image,
+                              size: 18,
+                            ),
+                            variant: widget.onCapturePhoto == null ? .primary : .secondary,
                             semanticsLabel: 'Scan medical document image',
                             onPressed: isProcessing
                                 ? null

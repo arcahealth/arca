@@ -229,5 +229,33 @@ void main() {
       expect(extracted?.name, 'Picked (/tmp/scan.png)');
       expect(extracted?.dob, '1990-01-01');
     });
+
+    testWidgets('invokes camera capture and PDF picker callbacks', (tester) async {
+      _setViewport(tester);
+      ExtractedProfileData? extracted;
+
+      await tester.pumpWidget(
+        _wrap(
+          BlocProvider(
+            create: (_) => OnboardingExtractionBloc(_FakeDocumentService()),
+            child: DocumentScanScreen(
+              onCapturePhoto: () async => '/tmp/camera.jpg',
+              onPickPdf: () async => '/tmp/report.pdf',
+              onExtracted: (profile) => extracted = profile,
+              onManualEntry: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Take Photo'));
+      await tester.pumpAndSettle();
+      expect(extracted?.name, 'Picked (/tmp/camera.jpg)');
+
+      await tester.tap(find.text('Import PDF'));
+      await tester.pumpAndSettle();
+      expect(extracted?.name, 'Picked (/tmp/report.pdf)');
+    });
   });
 }

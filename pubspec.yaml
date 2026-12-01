@@ -30,6 +30,8 @@ dependencies:
     path: packages/mlkit_entity_extraction
   mlkit_text_recognition:
     path: packages/mlkit_text_recognition
+  file_picker: ^13.4.1
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
