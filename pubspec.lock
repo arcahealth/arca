@@ -121,10 +121,10 @@ packages:
     dependency: "direct dev"
     description:
       name: circuitry_devtools_extension
-      sha256: "8f213eda57a32695de01b88a636b39cdcd7bc240fb61452298ded5503b5ba301"
+      sha256: "3051ec5137b590dd47411609cf6829de0136c9f681f80d11cf7c5682227cd075"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.0"
+    version: "0.5.1"
   circuitry_flutter:
     dependency: "direct main"
     description:
