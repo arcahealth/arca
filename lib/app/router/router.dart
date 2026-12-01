@@ -1,11 +1,9 @@
 import 'package:arca/app/router/onboarding_routes.dart';
+import 'package:arca/app/router/settings_routes.dart';
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/storage/storage.dart';
-import 'package:arca/features/settings/settings.dart';
-import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -37,40 +35,30 @@ abstract final class ArcaRouter {
   static KaiselRouterConfig<ArcaRoute> create({
     required ArcaRoute initialRoute,
   }) {
-    final onboardingModule = OnboardingModule();
+    const onboardingModule = OnboardingModule();
+    const settingsModule = SettingsModule();
 
     return KaiselRouterConfig<ArcaRoute>(
       initial: initialRoute,
-      builder: (context, route) {
-        final circuit = CircuitProvider.of(context);
-        return switch (route) {
-          OnboardingMount() => KaiselModuleMount(module: onboardingModule),
-          DashboardMount() => ArcaScaffold(
-            header: ArcaHeader(
-              title: 'Arca',
-              subtitle: 'Health Vault',
-              trailing: ArcaButton(
-                label: 'Settings',
-                leadingIcon: const PhosphorIcon(PhosphorIconsBold.gear, size: 18),
-                variant: .secondary,
-                semanticsLabel: 'Open settings',
-                onPressed: () => context.router<ArcaRoute>().push(const .settings()),
-              ),
-            ),
-            body: const Center(
-              child: Text('Dashboard'),
+      builder: (context, route) => switch (route) {
+        OnboardingMount() => const KaiselModuleMount(module: onboardingModule),
+        DashboardMount() => ArcaScaffold(
+          header: ArcaHeader(
+            title: 'Arca',
+            subtitle: 'Health Vault',
+            trailing: ArcaButton(
+              label: 'Settings',
+              leadingIcon: const PhosphorIcon(PhosphorIconsBold.gear, size: 18),
+              variant: .secondary,
+              semanticsLabel: 'Open settings',
+              onPressed: () => context.router<ArcaRoute>().push(const .settings()),
             ),
           ),
-          SettingsMount() => BlocProvider(
-            create: (_) => SettingsCubit(
-              circuit.get<KeyValueStore>(),
-            )..load(),
-            child: SettingsScreen(
-              onBack: () => context.pop(),
-              onResetToOnboarding: () => context.router<ArcaRoute>().set([const .onboarding()]),
-            ),
+          body: const Center(
+            child: Text('Dashboard'),
           ),
-        };
+        ),
+        SettingsMount() => const KaiselModuleMount(module: settingsModule),
       },
     );
   }

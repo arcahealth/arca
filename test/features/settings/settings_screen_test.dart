@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:arca/app/router/router.dart';
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/storage/storage.dart';
@@ -8,6 +9,7 @@ import 'package:arca/features/settings/settings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 
 final class _FakeKeyValueStore implements KeyValueStore {
   final Map<StorageKey<Object>, Object> data = {};
@@ -50,7 +52,6 @@ void main() {
   Widget buildTestApp({
     required _FakeKeyValueStore store,
     VoidCallback? onBack,
-    VoidCallback? onResetToOnboarding,
   }) {
     return WidgetsApp(
       color: ArcaColors.primary,
@@ -61,10 +62,7 @@ void main() {
       ),
       home: BlocProvider(
         create: (_) => SettingsCubit(store)..load(),
-        child: SettingsScreen(
-          onBack: onBack,
-          onResetToOnboarding: onResetToOnboarding,
-        ),
+        child: SettingsScreen(onBack: onBack),
       ),
     );
   }
@@ -75,12 +73,7 @@ void main() {
       store.data[SettingsStorageKey.appVersion.storageKey] = '0.2.0+5';
       addTearDown(store.close);
 
-      await tester.pumpWidget(
-        buildTestApp(
-          store: store,
-          onResetToOnboarding: () {},
-        ),
-      );
+      await tester.pumpWidget(buildTestApp(store: store));
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
@@ -105,12 +98,7 @@ void main() {
       final store = _FakeKeyValueStore();
       addTearDown(store.close);
 
-      await tester.pumpWidget(
-        buildTestApp(
-          store: store,
-          onResetToOnboarding: () {},
-        ),
-      );
+      await tester.pumpWidget(buildTestApp(store: store));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('lb'));
@@ -125,16 +113,28 @@ void main() {
       expect(store.data[SettingsStorageKey.glucoseUnit.storageKey], GlucoseUnit.mmolL.name);
     });
 
-    testWidgets('Reset Onboarding clears onboarding flag and fires onResetToOnboarding', (tester) async {
+    testWidgets('Reset Onboarding clears onboarding flag and routes to OnboardingMount', (tester) async {
       final store = _FakeKeyValueStore();
       store.data[AppStorageKeys.initialOnboardingCompleted] = true;
       addTearDown(store.close);
 
-      var resetTriggered = false;
+      final routerConfig = KaiselRouterConfig<ArcaRoute>(
+        initial: const SettingsMount(),
+        builder: (context, route) => switch (route) {
+          SettingsMount() => BlocProvider(
+            create: (_) => SettingsCubit(store)..load(),
+            child: const SettingsScreen(),
+          ),
+          OnboardingMount() => const Center(child: Text('ONBOARDING_SCREEN')),
+          DashboardMount() => const SizedBox.shrink(),
+        },
+      );
+
       await tester.pumpWidget(
-        buildTestApp(
-          store: store,
-          onResetToOnboarding: () => resetTriggered = true,
+        WidgetsApp.router(
+          color: ArcaColors.primary,
+          textStyle: ArcaTypography.bodyMedium,
+          routerConfig: routerConfig,
         ),
       );
       await tester.pumpAndSettle();
@@ -144,7 +144,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.data.containsKey(AppStorageKeys.initialOnboardingCompleted), isFalse);
-      expect(resetTriggered, isTrue);
+      expect(find.text('ONBOARDING_SCREEN'), findsOneWidget);
     });
 
     testWidgets('Back button fires onBack callback', (tester) async {
@@ -156,7 +156,6 @@ void main() {
         buildTestApp(
           store: store,
           onBack: () => backPressed = true,
-          onResetToOnboarding: () {},
         ),
       );
       await tester.pumpAndSettle();
@@ -171,13 +170,7 @@ void main() {
       final store = _FakeKeyValueStore();
       addTearDown(store.close);
 
-      await tester.pumpWidget(
-        buildTestApp(
-          store: store,
-          onBack: () {},
-          onResetToOnboarding: () {},
-        ),
-      );
+      await tester.pumpWidget(buildTestApp(store: store, onBack: () {}));
       await tester.pumpAndSettle();
 
       final kgFinder = find.bySemanticsLabel('Weight unit Kilograms (kg)');

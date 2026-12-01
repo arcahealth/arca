@@ -1,3 +1,4 @@
+import 'package:arca/app/router/router.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/widgets/widgets.dart';
 import 'package:arca/features/settings/models/measurement_units.dart';
@@ -5,15 +6,15 @@ import 'package:arca/features/settings/presentation/bloc/settings_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 /// Settings v1 screen for measurement units, on-device privacy status, and debug onboarding reset.
 ///
-/// Communicates navigation intent via constructor callbacks ([onBack], [onResetToOnboarding]).
+/// Communicates back navigation intent via [onBack].
 final class const SettingsScreen({
   super.key,
   final VoidCallback? onBack,
-  final VoidCallback? onResetToOnboarding,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ final class const SettingsScreen({
       body: BlocConsumer<SettingsCubit, SettingsState>(
         listener: (context, state) {
           if (kDebugMode && state is SettingsResetSuccess) {
-            onResetToOnboarding?.call();
+            context.router<ArcaRoute>().set([const .onboarding()]);
           }
         },
         builder: (context, state) => switch (state) {
