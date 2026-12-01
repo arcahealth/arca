@@ -71,4 +71,43 @@ void main() {
       expect(find.text('Personal Identity'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'ArcaRouter navigates from DashboardMount to SettingsMount and resets back to OnboardingMount',
+    (tester) async {
+      final store = _FakeKeyValueStore();
+      addTearDown(store.close);
+      final routerConfig = ArcaRouter.create(
+        initialRoute: const DashboardMount(),
+      );
+
+      await tester.pumpWidget(
+        CircuitProvider(
+          wires: [Wire<KeyValueStore>(() => store)],
+          builder: (context, state) => switch (state) {
+            CircuitReady() => WidgetsApp.router(
+              color: ArcaColors.primary,
+              routerConfig: routerConfig,
+            ),
+            _ => const SizedBox.shrink(),
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dashboard'), findsOneWidget);
+
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('MEASUREMENT UNITS'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Reset Onboarding'), 100);
+      await tester.tap(find.text('Reset Onboarding'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ARCA'), findsOneWidget);
+    },
+  );
 }

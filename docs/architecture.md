@@ -19,7 +19,8 @@ lib/
 │   ├── design_system/             # Foundation UI (ArcaScaffold, ArcaHeader, ArcaButton, ArcaCard, ArcaBadge, ArcaTextField, ArcaProgressBar)
 │   └── onboarding/                # OnboardingRepository, onboardingRepoWire (onboarding.dart barrel)
 └── features/                      # Isolated, self-contained feature modules
-    └── onboarding/                # Onboarding flow (Welcome, UserName, ExtractedReview)
+    ├── onboarding/                # Onboarding flow (Welcome, UserName, ExtractedReview)
+    └── settings/                  # Settings v1 (measurement units, on-device privacy status, onboarding reset)
 ```
 
 ---
@@ -98,7 +99,7 @@ Core (Design System)               │                  Core (Database)
 
 Instead of string/URL-based routing or code-generation, Arca uses `kaisel`:
 - **Routes as Values**: Routes are immutable sealed classes extending `KaiselRoute`:
-  - `ArcaRoute` (`OnboardingMount`): Top-level mount point for onboarding flow.
+  - `ArcaRoute` (`OnboardingMount`, `DashboardMount`, `SettingsMount`): Top-level mount points for onboarding, dashboard, and settings.
   - `OnboardingRoute` (`OnboardingWelcome`): First-launch greeting & privacy value pillars (`WelcomeScreen`).
 - **Exhaustive Pattern Matching**: The screen builder in `lib/app/router/router.dart` and `lib/app/router/onboarding_routes.dart` uses Dart 3 `switch` expressions over sealed route hierarchies, guaranteeing at compile-time that every route is handled.
 - **Deep Linking**: `AppStackCodec` implements `KaiselStackCodec<ArcaRoute>`, decoding incoming deep links (`/onboarding`) into `[OnboardingMount()]`. `OnboardingModuleCodec` decodes nested paths to preserve natural back navigation.
