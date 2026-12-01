@@ -1,15 +1,12 @@
 import 'dart:async';
 
-import 'package:arca/app/router/router.dart';
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/data/settings_storage_keys.dart';
 import 'package:arca/features/settings/settings.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kaisel/kaisel.dart';
 
 final class _FakeKeyValueStore implements KeyValueStore {
   final Map<StorageKey<Object>, Object> data = {};
@@ -52,6 +49,7 @@ void main() {
   Widget buildTestApp({
     required _FakeKeyValueStore store,
     VoidCallback? onBack,
+    VoidCallback? onResetSuccess,
   }) {
     return WidgetsApp(
       color: ArcaColors.primary,
@@ -60,9 +58,10 @@ void main() {
         settings: settings,
         pageBuilder: (context, _, _) => builder(context),
       ),
-      home: BlocProvider(
-        create: (_) => SettingsCubit(store)..load(),
-        child: SettingsScreen(onBack: onBack),
+      home: SettingsScreen(
+        store: store,
+        onBack: onBack,
+        onResetSuccess: onResetSuccess,
       ),
     );
   }
@@ -113,28 +112,16 @@ void main() {
       expect(store.data[SettingsStorageKey.glucoseUnit.storageKey], GlucoseUnit.mmolL.name);
     });
 
-    testWidgets('Reset Onboarding clears onboarding flag and routes to OnboardingMount', (tester) async {
+    testWidgets('Reset Onboarding clears onboarding flag and fires onResetSuccess', (tester) async {
       final store = _FakeKeyValueStore();
       store.data[AppStorageKeys.initialOnboardingCompleted] = true;
       addTearDown(store.close);
 
-      final routerConfig = KaiselRouterConfig<ArcaRoute>(
-        initial: const SettingsMount(),
-        builder: (context, route) => switch (route) {
-          SettingsMount() => BlocProvider(
-            create: (_) => SettingsCubit(store)..load(),
-            child: const SettingsScreen(),
-          ),
-          OnboardingMount() => const Center(child: Text('ONBOARDING_SCREEN')),
-          DashboardMount() => const SizedBox.shrink(),
-        },
-      );
-
+      var resetSucceeded = false;
       await tester.pumpWidget(
-        WidgetsApp.router(
-          color: ArcaColors.primary,
-          textStyle: ArcaTypography.bodyMedium,
-          routerConfig: routerConfig,
+        buildTestApp(
+          store: store,
+          onResetSuccess: () => resetSucceeded = true,
         ),
       );
       await tester.pumpAndSettle();
@@ -144,7 +131,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.data.containsKey(AppStorageKeys.initialOnboardingCompleted), isFalse);
-      expect(find.text('ONBOARDING_SCREEN'), findsOneWidget);
+      expect(resetSucceeded, isTrue);
     });
 
     testWidgets('Back button fires onBack callback', (tester) async {

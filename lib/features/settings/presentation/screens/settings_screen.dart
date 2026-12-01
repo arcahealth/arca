@@ -1,20 +1,38 @@
-import 'package:arca/app/router/router.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
+import 'package:arca/core/storage/storage.dart';
 import 'package:arca/core/widgets/widgets.dart';
 import 'package:arca/features/settings/models/measurement_units.dart';
 import 'package:arca/features/settings/presentation/bloc/settings_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:kaisel/kaisel.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 /// Settings v1 screen for measurement units, on-device privacy status, and debug onboarding reset.
 ///
-/// Communicates back navigation intent via [onBack].
+/// Mounts [SettingsCubit] at the top of the settings widget tree and communicates
+/// navigation intent via [onBack] and [onResetSuccess].
 final class const SettingsScreen({
+  required final KeyValueStore store,
   super.key,
   final VoidCallback? onBack,
+  final VoidCallback? onResetSuccess,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => SettingsCubit(store)..load(),
+      child: _SettingsView(
+        onBack: onBack,
+        onResetSuccess: onResetSuccess,
+      ),
+    );
+  }
+}
+
+final class const _SettingsView({
+  final VoidCallback? onBack,
+  final VoidCallback? onResetSuccess,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -39,7 +57,7 @@ final class const SettingsScreen({
       body: BlocConsumer<SettingsCubit, SettingsState>(
         listener: (context, state) {
           if (kDebugMode && state is SettingsResetSuccess) {
-            context.router<ArcaRoute>().set([const .onboarding()]);
+            onResetSuccess?.call();
           }
         },
         builder: (context, state) => switch (state) {
@@ -231,18 +249,17 @@ final class const _UnitPreferenceRow<T>({
         Text(title, style: ArcaTypography.bodyLarge),
         const SizedBox(height: ArcaSpacing.xs),
         Row(
+          spacing: ArcaSpacing.xs,
           children: [
-            for (var i = 0; i < options.length; i++) ...[
-              if (i > 0) const SizedBox(width: ArcaSpacing.xs),
+            for (final option in options)
               Expanded(
                 child: _UnitOptionChip(
-                  label: labelFor(options[i]),
-                  semanticsLabel: semanticsLabelFor(options[i]),
-                  isSelected: options[i] == selected,
-                  onTap: () => onSelected(options[i]),
+                  label: labelFor(option),
+                  semanticsLabel: semanticsLabelFor(option),
+                  isSelected: option == selected,
+                  onTap: () => onSelected(option),
                 ),
               ),
-            ],
           ],
         ),
       ],

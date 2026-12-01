@@ -3,7 +3,6 @@ import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/settings.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kaisel/kaisel.dart';
 
 /// Sealed application route hierarchy for the settings module.
@@ -23,11 +22,10 @@ final class const SettingsModule() extends RouteModule<SettingsRoute> {
     final kvStore = CircuitProvider.of(context).get<KeyValueStore>();
 
     return switch (route) {
-      _SettingsIndex() => BlocProvider(
-        create: (_) => SettingsCubit(kvStore)..load(),
-        child: SettingsScreen(
-          onBack: () => context.router<ArcaRoute>().pop(),
-        ),
+      _SettingsIndex() => SettingsScreen(
+        store: kvStore,
+        onBack: () => context.router<ArcaRoute>().pop(),
+        onResetSuccess: () => context.router<ArcaRoute>().set([const .onboarding()]),
       ),
     };
   }
