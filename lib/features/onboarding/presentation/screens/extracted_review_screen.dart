@@ -16,6 +16,7 @@ class const ExtractedReviewScreen({
   final String extractedDob = '',
   final String extractedMedication = '',
   final String extractedAllergy = '',
+  final String rawText = '',
 }) extends StatelessWidget {
   Widget _buildFieldRow(String label, String value) {
     return Padding(
@@ -123,6 +124,34 @@ class const ExtractedReviewScreen({
                   ],
                 ),
               ),
+              if (rawText.trim().isNotEmpty) ...[
+                const SizedBox(height: ArcaSpacing.md),
+                ArcaCard(
+                  padding: const EdgeInsets.all(ArcaSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      const Row(
+                        mainAxisAlignment: .spaceBetween,
+                        children: [
+                          Text(
+                            'Recognized Text',
+                            style: ArcaTypography.titleMedium,
+                          ),
+                          ArcaBadge(label: 'OCR', variant: .normal),
+                        ],
+                      ),
+                      const SizedBox(height: ArcaSpacing.sm),
+                      Text(
+                        rawText.trim(),
+                        style: ArcaTypography.bodyMedium.copyWith(
+                          color: ArcaColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),

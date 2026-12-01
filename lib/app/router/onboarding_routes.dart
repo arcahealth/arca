@@ -19,6 +19,7 @@ sealed class const OnboardingRoute() extends KaiselRoute {
     String extractedDob,
     String extractedMedication,
     String extractedAllergy,
+    String rawText,
   }) = _OnboardingExtractedReview;
   const factory userName({String? initialName}) = _OnboardingUserName;
 }
@@ -30,6 +31,7 @@ final class const _OnboardingExtractedReview({
   final String extractedDob = '',
   final String extractedMedication = '',
   final String extractedAllergy = '',
+  final String rawText = '',
 }) extends OnboardingRoute;
 
 final class const _OnboardingUserName({final String? initialName}) extends OnboardingRoute;
@@ -75,6 +77,7 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
                   extractedDob: profile.dob,
                   extractedMedication: profile.medication,
                   extractedAllergy: profile.allergy,
+                  rawText: profile.rawText,
                 ),
               ),
               onManualEntry: () => context.push(const OnboardingRoute.userName()),
@@ -95,12 +98,14 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
         :final extractedDob,
         :final extractedMedication,
         :final extractedAllergy,
+        :final rawText,
       ) =>
         ExtractedReviewScreen(
           extractedName: extractedName,
           extractedDob: extractedDob,
           extractedMedication: extractedMedication,
           extractedAllergy: extractedAllergy,
+          rawText: rawText,
           onConfirm: () => _markOnboarded(context, kvStore),
           onEditManually: () => context.push(
             OnboardingRoute.userName(initialName: extractedName),

@@ -167,6 +167,37 @@ Known Allergy: Penicillin
       expect(profile.name, 'Jane Doe');
       expect(profile.dob, '1990-05-20');
     });
+
+    test('parses multi-line label/value pairs and space-separated labels', () {
+      const sample = '''
+Patient Name
+Alex Morgan
+Date of Birth
+04/12/1988
+Medications
+Lisinopril 10mg daily
+Allergies
+Penicillin
+''';
+
+      final profile = ClinicalProfileTextParser.parse(sample);
+
+      expect(profile.name, 'Alex Morgan');
+      expect(profile.dob, '04/12/1988');
+      expect(profile.medication, 'Lisinopril 10mg daily');
+      expect(profile.allergy, 'Penicillin');
+    });
+
+    test('parses free-form allergy phrases and month-name dates', () {
+      final allergic = ClinicalProfileTextParser.parse(
+        'Patient is allergic to Sulfa drugs. Born April 12, 1988.',
+      );
+      expect(allergic.allergy, 'Sulfa drugs');
+      expect(allergic.dob, 'April 12, 1988');
+
+      final nkda = ClinicalProfileTextParser.parse('Assessment: NKDA.');
+      expect(nkda.allergy, 'No known allergies');
+    });
   });
 
   group('AppleVisionDocumentIntelligenceService', () {

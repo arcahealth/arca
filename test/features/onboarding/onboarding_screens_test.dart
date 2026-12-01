@@ -109,6 +109,26 @@ void main() {
       expect(find.text('Profile Overview'), findsOneWidget);
       expect(find.text('Full Name'), findsOneWidget);
       expect(find.text('Date of Birth'), findsOneWidget);
+      expect(find.text('Recognized Text'), findsNothing);
+    });
+
+    testWidgets('renders recognized OCR text card when rawText is provided', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _wrap(
+          ExtractedReviewScreen(
+            rawText: 'Patient Name\nAlex Morgan',
+            onConfirm: () {},
+            onEditManually: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recognized Text'), findsOneWidget);
+      expect(find.text('OCR'), findsOneWidget);
+      expect(find.text('Patient Name\nAlex Morgan'), findsOneWidget);
     });
   });
 
