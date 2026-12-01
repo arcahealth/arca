@@ -54,7 +54,7 @@ abstract final class ArcaRouter {
                 leadingIcon: const PhosphorIcon(PhosphorIconsBold.gear, size: 18),
                 variant: .secondary,
                 semanticsLabel: 'Open settings',
-                onPressed: () => context.push(const ArcaRoute.settings()),
+                onPressed: () => context.router<ArcaRoute>().push(const .settings()),
               ),
             ),
             body: const Center(
@@ -64,7 +64,6 @@ abstract final class ArcaRouter {
           SettingsMount() => BlocProvider(
             create: (_) => SettingsCubit(
               circuit.get<KeyValueStore>(),
-              AppStorageKeys.initialOnboardingCompleted,
             )..load(),
             child: SettingsScreen(
               onBack: () => context.pop(),

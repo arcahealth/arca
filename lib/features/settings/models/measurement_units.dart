@@ -1,36 +1,21 @@
 import 'package:analyzer_kit_annotation/analyzer_kit_annotation.dart';
 
 /// Preferred unit for body weight measurements.
-enum WeightUnit {
+enum WeightUnit(final String symbol, final String label) {
   kg('kg', 'Kilograms'),
-  lb('lb', 'Pounds');
-
-  const WeightUnit(this.symbol, this.label);
-
-  final String symbol;
-  final String label;
+  lb('lb', 'Pounds'),
 }
 
 /// Preferred unit for body temperature measurements.
-enum TemperatureUnit {
+enum TemperatureUnit(final String symbol, final String label) {
   celsius('°C', 'Celsius'),
-  fahrenheit('°F', 'Fahrenheit');
-
-  const TemperatureUnit(this.symbol, this.label);
-
-  final String symbol;
-  final String label;
+  fahrenheit('°F', 'Fahrenheit'),
 }
 
 /// Preferred unit for blood glucose measurements.
-enum GlucoseUnit {
+enum GlucoseUnit(final String symbol, final String label) {
   mgDl('mg/dL', 'Milligrams per deciliter'),
-  mmolL('mmol/L', 'Millimoles per liter');
-
-  const GlucoseUnit(this.symbol, this.label);
-
-  final String symbol;
-  final String label;
+  mmolL('mmol/L', 'Millimoles per liter'),
 }
 
 /// Immutable user preferences for clinical measurement units.

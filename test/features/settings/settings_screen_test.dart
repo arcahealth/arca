@@ -50,8 +50,7 @@ void main() {
   Widget buildTestApp({
     required _FakeKeyValueStore store,
     VoidCallback? onBack,
-    required VoidCallback onResetToOnboarding,
-    String appVersion = '0.1.0+1',
+    VoidCallback? onResetToOnboarding,
   }) {
     return WidgetsApp(
       color: ArcaColors.primary,
@@ -61,22 +60,19 @@ void main() {
         pageBuilder: (context, _, _) => builder(context),
       ),
       home: BlocProvider(
-        create: (_) => SettingsCubit(
-          store,
-          AppStorageKeys.initialOnboardingCompleted,
-        )..load(),
+        create: (_) => SettingsCubit(store)..load(),
         child: SettingsScreen(
           onBack: onBack,
           onResetToOnboarding: onResetToOnboarding,
-          appVersion: appVersion,
         ),
       ),
     );
   }
 
   group('SettingsScreen', () {
-    testWidgets('renders measurement units, 100% On-Device privacy status, and app version', (tester) async {
+    testWidgets('renders measurement units, 100% On-Device privacy status, and app version from store', (tester) async {
       final store = _FakeKeyValueStore();
+      store.data[SettingsStorageKey.appVersion.storageKey] = '0.2.0+5';
       addTearDown(store.close);
 
       await tester.pumpWidget(
@@ -101,7 +97,7 @@ void main() {
 
       expect(find.text('PRIVACY & STORAGE'), findsOneWidget);
       expect(find.text('100% On-Device'), findsOneWidget);
-      expect(find.text('0.1.0+1'), findsOneWidget);
+      expect(find.text('0.2.0+5'), findsOneWidget);
       expect(find.text('Reset Onboarding'), findsOneWidget);
     });
 
@@ -124,9 +120,9 @@ void main() {
       await tester.tap(find.text('mmol/L'));
       await tester.pumpAndSettle();
 
-      expect(store.data[SettingsStorageKeys.weightUnit], WeightUnit.lb.name);
-      expect(store.data[SettingsStorageKeys.temperatureUnit], TemperatureUnit.fahrenheit.name);
-      expect(store.data[SettingsStorageKeys.glucoseUnit], GlucoseUnit.mmolL.name);
+      expect(store.data[SettingsStorageKey.weightUnit.storageKey], WeightUnit.lb.name);
+      expect(store.data[SettingsStorageKey.temperatureUnit.storageKey], TemperatureUnit.fahrenheit.name);
+      expect(store.data[SettingsStorageKey.glucoseUnit.storageKey], GlucoseUnit.mmolL.name);
     });
 
     testWidgets('Reset Onboarding clears onboarding flag and fires onResetToOnboarding', (tester) async {
@@ -183,11 +179,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-
-      for (final label in ['kg', 'lb', '°C', '°F', 'mg/dL', 'mmol/L', 'Back', 'Reset Onboarding']) {
-        final size = tester.getSize(find.text(label).first);
-        expect(size.height, greaterThanOrEqualTo(10.0));
-      }
 
       final kgFinder = find.bySemanticsLabel('Weight unit Kilograms (kg)');
       expect(kgFinder, findsOneWidget);

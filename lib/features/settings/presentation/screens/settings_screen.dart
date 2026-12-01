@@ -1,19 +1,19 @@
 import 'package:arca/core/design_system/arca_design_system.dart';
 import 'package:arca/core/widgets/widgets.dart';
-import 'package:arca/features/settings/domain/measurement_units.dart';
+import 'package:arca/features/settings/models/measurement_units.dart';
 import 'package:arca/features/settings/presentation/bloc/settings_cubit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-/// Settings v1 screen for measurement units, on-device privacy status, and onboarding reset.
+/// Settings v1 screen for measurement units, on-device privacy status, and debug onboarding reset.
 ///
 /// Communicates navigation intent via constructor callbacks ([onBack], [onResetToOnboarding]).
-class const SettingsScreen({
-  required final VoidCallback onResetToOnboarding,
+final class const SettingsScreen({
   super.key,
   final VoidCallback? onBack,
-  final String appVersion = '0.1.0+1',
+  final VoidCallback? onResetToOnboarding,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -37,8 +37,8 @@ class const SettingsScreen({
       ),
       body: BlocConsumer<SettingsCubit, SettingsState>(
         listener: (context, state) {
-          if (state is SettingsResetSuccess) {
-            onResetToOnboarding();
+          if (kDebugMode && state is SettingsResetSuccess) {
+            onResetToOnboarding?.call();
           }
         },
         builder: (context, state) => switch (state) {
@@ -49,13 +49,19 @@ class const SettingsScreen({
             message: message,
             onRetry: () => context.read<SettingsCubit>().load(),
           ),
-          SettingsLoaded(:final units, :final isResetting, :final errorMessage) => _SettingsBody(
-            units: units,
-            appVersion: appVersion,
-            isResetting: isResetting,
-            errorMessage: errorMessage,
-          ),
-          SettingsResetSuccess(:final units) => _SettingsBody(
+          SettingsLoaded(
+            :final units,
+            :final appVersion,
+            :final isResetting,
+            :final errorMessage,
+          ) =>
+            _SettingsBody(
+              units: units,
+              appVersion: appVersion,
+              isResetting: isResetting,
+              errorMessage: errorMessage,
+            ),
+          SettingsResetSuccess(:final units, :final appVersion) => _SettingsBody(
             units: units,
             appVersion: appVersion,
             isResetting: true,
@@ -67,7 +73,7 @@ class const SettingsScreen({
   }
 }
 
-class const _SettingsBody({
+final class const _SettingsBody({
   required final MeasurementUnits units,
   required final String appVersion,
   required final bool isResetting,
@@ -131,21 +137,21 @@ class const _SettingsBody({
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
-                Row(
+                const Row(
                   children: [
-                    const PhosphorIcon(
+                    PhosphorIcon(
                       PhosphorIconsBold.shieldCheck,
                       size: 20,
                       color: ArcaColors.success,
                     ),
-                    const SizedBox(width: ArcaSpacing.xs),
-                    const Expanded(
+                    SizedBox(width: ArcaSpacing.xs),
+                    Expanded(
                       child: Text(
                         '100% On-Device',
                         style: ArcaTypography.titleMedium,
                       ),
                     ),
-                    const ArcaBadge(
+                    ArcaBadge(
                       label: 'LOCAL ONLY',
                       variant: .normal,
                     ),
@@ -188,25 +194,27 @@ class const _SettingsBody({
               ),
             ),
           ],
-          const SizedBox(height: ArcaSpacing.lg),
-          ArcaButton(
-            label: 'Reset Onboarding',
-            leadingIcon: const PhosphorIcon(
-              PhosphorIconsBold.arrowCounterClockwise,
-              size: 18,
+          if (kDebugMode) ...[
+            const SizedBox(height: ArcaSpacing.lg),
+            ArcaButton(
+              label: 'Reset Onboarding',
+              leadingIcon: const PhosphorIcon(
+                PhosphorIconsBold.arrowCounterClockwise,
+                size: 18,
+              ),
+              variant: .secondary,
+              isLoading: isResetting,
+              semanticsLabel: 'Reset onboarding and return to welcome screen',
+              onPressed: isResetting ? null : cubit.resetOnboarding,
             ),
-            variant: .secondary,
-            isLoading: isResetting,
-            semanticsLabel: 'Reset onboarding and return to welcome screen',
-            onPressed: isResetting ? null : cubit.resetOnboarding,
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-class const _UnitPreferenceRow<T>({
+final class const _UnitPreferenceRow<T>({
   required final String title,
   required final List<T> options,
   required final T selected,
@@ -241,7 +249,7 @@ class const _UnitPreferenceRow<T>({
   }
 }
 
-class const _UnitOptionChip({
+final class const _UnitOptionChip({
   required final String label,
   required final String semanticsLabel,
   required final bool isSelected,
@@ -290,7 +298,7 @@ class const _UnitOptionChip({
   }
 }
 
-class const _SettingsErrorView({
+final class const _SettingsErrorView({
   required final String message,
   required final VoidCallback onRetry,
 }) extends StatelessWidget {

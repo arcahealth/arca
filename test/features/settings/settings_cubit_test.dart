@@ -65,28 +65,26 @@ void main() {
     });
 
     blocTest<SettingsCubit, SettingsState>(
-      'load emits default units when store is empty',
-      build: () => SettingsCubit(
-        store,
-        AppStorageKeys.initialOnboardingCompleted,
-      ),
+      'load emits default units and fallback appVersion when store is empty',
+      build: () => SettingsCubit(store),
       act: (cubit) => cubit.load(),
       expect: () => [
         const SettingsLoading(),
-        const SettingsLoaded(units: MeasurementUnits()),
+        const SettingsLoaded(
+          units: MeasurementUnits(),
+          appVersion: '0.1.0+1',
+        ),
       ],
     );
 
     blocTest<SettingsCubit, SettingsState>(
-      'load restores persisted units from KeyValueStore',
+      'load restores persisted units and appVersion from KeyValueStore',
       build: () {
-        store.data[SettingsStorageKeys.weightUnit] = WeightUnit.lb.name;
-        store.data[SettingsStorageKeys.temperatureUnit] = TemperatureUnit.fahrenheit.name;
-        store.data[SettingsStorageKeys.glucoseUnit] = GlucoseUnit.mmolL.name;
-        return SettingsCubit(
-          store,
-          AppStorageKeys.initialOnboardingCompleted,
-        );
+        store.data[SettingsStorageKey.weightUnit.storageKey] = WeightUnit.lb.name;
+        store.data[SettingsStorageKey.temperatureUnit.storageKey] = TemperatureUnit.fahrenheit.name;
+        store.data[SettingsStorageKey.glucoseUnit.storageKey] = GlucoseUnit.mmolL.name;
+        store.data[SettingsStorageKey.appVersion.storageKey] = '1.2.3+4';
+        return SettingsCubit(store);
       },
       act: (cubit) => cubit.load(),
       expect: () => [
@@ -97,16 +95,14 @@ void main() {
             temperature: .fahrenheit,
             glucose: .mmolL,
           ),
+          appVersion: '1.2.3+4',
         ),
       ],
     );
 
     blocTest<SettingsCubit, SettingsState>(
       'setWeightUnit, setTemperatureUnit, and setGlucoseUnit persist and emit updated state',
-      build: () => SettingsCubit(
-        store,
-        AppStorageKeys.initialOnboardingCompleted,
-      ),
+      build: () => SettingsCubit(store),
       act: (cubit) async {
         await cubit.load();
         await cubit.setWeightUnit(.lb);
@@ -115,10 +111,14 @@ void main() {
       },
       expect: () => [
         const SettingsLoading(),
-        const SettingsLoaded(units: MeasurementUnits()),
-        const SettingsLoaded(units: MeasurementUnits(weight: .lb)),
+        const SettingsLoaded(units: MeasurementUnits(), appVersion: '0.1.0+1'),
+        const SettingsLoaded(
+          units: MeasurementUnits(weight: .lb),
+          appVersion: '0.1.0+1',
+        ),
         const SettingsLoaded(
           units: MeasurementUnits(weight: .lb, temperature: .fahrenheit),
+          appVersion: '0.1.0+1',
         ),
         const SettingsLoaded(
           units: MeasurementUnits(
@@ -126,12 +126,13 @@ void main() {
             temperature: .fahrenheit,
             glucose: .mmolL,
           ),
+          appVersion: '0.1.0+1',
         ),
       ],
       verify: (_) {
-        expect(store.data[SettingsStorageKeys.weightUnit], WeightUnit.lb.name);
-        expect(store.data[SettingsStorageKeys.temperatureUnit], TemperatureUnit.fahrenheit.name);
-        expect(store.data[SettingsStorageKeys.glucoseUnit], GlucoseUnit.mmolL.name);
+        expect(store.data[SettingsStorageKey.weightUnit.storageKey], WeightUnit.lb.name);
+        expect(store.data[SettingsStorageKey.temperatureUnit.storageKey], TemperatureUnit.fahrenheit.name);
+        expect(store.data[SettingsStorageKey.glucoseUnit.storageKey], GlucoseUnit.mmolL.name);
       },
     );
 
@@ -139,10 +140,7 @@ void main() {
       'resetOnboarding removes onboarding key and emits SettingsResetSuccess',
       build: () {
         store.data[AppStorageKeys.initialOnboardingCompleted] = true;
-        return SettingsCubit(
-          store,
-          AppStorageKeys.initialOnboardingCompleted,
-        );
+        return SettingsCubit(store);
       },
       act: (cubit) async {
         await cubit.load();
@@ -150,9 +148,13 @@ void main() {
       },
       expect: () => [
         const SettingsLoading(),
-        const SettingsLoaded(units: MeasurementUnits()),
-        const SettingsLoaded(units: MeasurementUnits(), isResetting: true),
-        const SettingsResetSuccess(MeasurementUnits()),
+        const SettingsLoaded(units: MeasurementUnits(), appVersion: '0.1.0+1'),
+        const SettingsLoaded(
+          units: MeasurementUnits(),
+          appVersion: '0.1.0+1',
+          isResetting: true,
+        ),
+        const SettingsResetSuccess(MeasurementUnits(), appVersion: '0.1.0+1'),
       ],
       verify: (_) {
         expect(store.data.containsKey(AppStorageKeys.initialOnboardingCompleted), isFalse);
@@ -163,10 +165,7 @@ void main() {
       'load emits SettingsFailure when store throws',
       build: () {
         store.getError = StateError('Storage unavailable');
-        return SettingsCubit(
-          store,
-          AppStorageKeys.initialOnboardingCompleted,
-        );
+        return SettingsCubit(store);
       },
       act: (cubit) => cubit.load(),
       expect: () => [
