@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:arca/core/design_system/arca_design_system.dart';
+import 'package:arca_ui/arca_ui.dart';
 
 void main() {
   group('Accessibility Baseline Tests', () {

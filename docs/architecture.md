@@ -16,12 +16,13 @@ lib/
 │       └── onboarding_routes.dart # OnboardingRoute, OnboardingModule & OnboardingModuleCodec
 ├── core/                          # Shared domain entities, repository contracts & infrastructure
 │   ├── database/                  # On-device SQLite infrastructure (DatabaseConfig, DatabaseService, DatabaseManager, migrations)
-│   ├── design_system/             # Foundation UI (ArcaScaffold, ArcaHeader, ArcaButton, ArcaCard, ArcaBadge, ArcaTextField, ArcaProgressBar)
 │   ├── document_intelligence/     # On-device OCR & clinical extraction (DocumentIntelligenceService, Apple Vision & ML Kit adapters)
 │   └── onboarding/                # OnboardingRepository, onboardingRepoWire (onboarding.dart barrel)
 └── features/                      # Isolated, self-contained feature modules
     ├── onboarding/                # Onboarding flow (Welcome, DocumentScan, UserName, ExtractedReview)
     └── settings/                  # Settings v1 (measurement units, on-device privacy status, onboarding reset)
+packages/
+└── arca_ui/                       # Design system package (tokens, foundation UI widgets, @Preview gallery)
 ```
 
 ---

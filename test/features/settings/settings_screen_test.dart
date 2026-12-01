@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:arca/app/storage/app_storage_keys.dart';
-import 'package:arca/core/design_system/arca_design_system.dart';
+import 'package:arca_ui/arca_ui.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/data/settings_storage_keys.dart';
 import 'package:arca/features/settings/settings.dart';

@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:arca/app/router/router.dart';
 import 'package:arca/app/storage/app_storage_keys.dart';
-import 'package:arca/core/design_system/arca_design_system.dart';
+import 'package:arca_ui/arca_ui.dart';
 import 'package:arca/core/document_intelligence/document_intelligence.dart';
 import 'package:arca/core/storage/storage.dart';
 

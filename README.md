@@ -45,12 +45,13 @@ arca/
 │   ├── app/                       # Composition root, dependency container, and router setup
 │   │   ├── app.dart               # ArcaApp: CircuitProvider + WidgetsApp.router
 │   │   └── router/                # ArcaRouter, sealed ArcaRoute/OnboardingRoute, stack codecs & ArcaRouter.wire
-│   ├── core/                      # Shared design system, database, and domain infrastructure
+│   ├── core/                      # Shared database and domain infrastructure
 │   │   ├── database/              # DatabaseConfig, DatabaseService, DatabaseManager, migrations, SQLite connection pool
-│   │   ├── design_system/         # Tokens (colors, typography, spacing) and basic widgets
 │   │   └── onboarding/            # OnboardingRepository, onboardingRepoWire (SharedPrefsOnboardingRepository)
 │   └── features/                  # Self-contained feature modules
 │       └── onboarding/            # First-launch welcome & manual onboarding flow (Welcome, UserName, ExtractedReview)
+├── packages/
+│   └── arca_ui/                   # Isolated design system package (tokens, widgets, widget previews)
 └── test/                          # Unit, SQLite, router, widget, and accessibility tests
 ```
 

@@ -4,7 +4,7 @@ import 'package:kaisel/kaisel.dart';
 
 import 'package:arca/app/app.dart';
 import 'package:arca/app/router/router.dart';
-import 'package:arca/core/design_system/arca_design_system.dart';
+import 'package:arca_ui/arca_ui.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 
 void main() {
