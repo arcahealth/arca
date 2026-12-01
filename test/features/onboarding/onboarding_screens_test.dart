@@ -1,7 +1,25 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:arca/core/document_intelligence/document_intelligence.dart';
+import 'package:arca/features/onboarding/presentation/bloc/onboarding_extraction_bloc.dart';
 import 'package:arca/features/onboarding/presentation/screens/screens.dart';
+
+final class _FakeDocumentService implements DocumentIntelligenceService {
+  @override
+  Future<ExtractedProfileData> extractFromBytes(Uint8List bytes, {bool isPdf = false}) async =>
+      const ExtractedProfileData();
+
+  @override
+  Future<ExtractedProfileData> extractFromFile(String filePath, {bool isPdf = false}) async =>
+      ExtractedProfileData(name: 'Picked ($filePath)', dob: '1990-01-01');
+
+  @override
+  Future<ExtractedProfileData> extractFromText(String rawText) async => ClinicalProfileTextParser.parse(rawText);
+}
 
 Widget _wrap(Widget child) => Directionality(textDirection: TextDirection.ltr, child: child);
 
@@ -149,6 +167,67 @@ void main() {
       await tester.ensureVisible(continueBtn);
       await tester.tap(continueBtn);
       expect(enteredName, 'Alex Morgan');
+    });
+  });
+
+  group('DocumentScanScreen Tests', () {
+    testWidgets('extracts clinical text and fires onExtracted', (tester) async {
+      _setViewport(tester);
+      ExtractedProfileData? extracted;
+      var manualCalled = false;
+
+      await tester.pumpWidget(
+        _wrap(
+          BlocProvider(
+            create: (_) => OnboardingExtractionBloc(_FakeDocumentService()),
+            child: DocumentScanScreen(
+              onExtracted: (profile) => extracted = profile,
+              onManualEntry: () => manualCalled = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byType(EditableText),
+        'Name: Alex Morgan; DOB: 1988-04-12; Medication: Amoxicillin 500mg; Allergy: Penicillin',
+      );
+      await tester.tap(find.text('Extract On-Device'));
+      await tester.pumpAndSettle();
+
+      expect(extracted?.name, 'Alex Morgan');
+      expect(extracted?.dob, '1988-04-12');
+      expect(extracted?.medication, 'Amoxicillin 500mg');
+      expect(extracted?.allergy, 'Penicillin');
+
+      await tester.tap(find.text('Enter Manually'));
+      expect(manualCalled, isTrue);
+    });
+
+    testWidgets('invokes image picker callback and triggers file extraction', (tester) async {
+      _setViewport(tester);
+      ExtractedProfileData? extracted;
+
+      await tester.pumpWidget(
+        _wrap(
+          BlocProvider(
+            create: (_) => OnboardingExtractionBloc(_FakeDocumentService()),
+            child: DocumentScanScreen(
+              onPickImage: () async => '/tmp/scan.png',
+              onExtracted: (profile) => extracted = profile,
+              onManualEntry: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Scan Image'));
+      await tester.pumpAndSettle();
+
+      expect(extracted?.name, 'Picked (/tmp/scan.png)');
+      expect(extracted?.dob, '1990-01-01');
     });
   });
 }

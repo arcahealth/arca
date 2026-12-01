@@ -2,14 +2,18 @@ import 'package:arca/app/router/router.dart';
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kaisel/kaisel.dart';
 
+import 'package:arca/core/document_intelligence/document_intelligence.dart';
 import 'package:arca/core/storage/storage.dart';
+import 'package:arca/features/onboarding/presentation/bloc/onboarding_extraction_bloc.dart';
 import 'package:arca/features/onboarding/presentation/screens/screens.dart';
 
 /// Sealed application route hierarchy for the onboarding module.
 sealed class const OnboardingRoute() extends KaiselRoute {
   const factory welcome() = _OnboardingWelcome;
+  const factory documentScan() = _OnboardingDocumentScan;
   const factory extractedReview({
     String extractedName,
     String extractedDob,
@@ -20,6 +24,7 @@ sealed class const OnboardingRoute() extends KaiselRoute {
 }
 
 final class const _OnboardingWelcome() extends OnboardingRoute;
+final class const _OnboardingDocumentScan() extends OnboardingRoute;
 final class const _OnboardingExtractedReview({
   final String extractedName = '',
   final String extractedDob = '',
@@ -44,12 +49,31 @@ final class const OnboardingModule() extends RouteModule<OnboardingRoute> {
 
   @override
   Widget buildPage(BuildContext context, OnboardingRoute route) {
-    final kvStore = CircuitProvider.of(context).get<KeyValueStore>();
+    final circuit = CircuitProvider.of(context);
+    final kvStore = circuit.get<KeyValueStore>();
 
     return switch (route) {
       _OnboardingWelcome() => WelcomeScreen(
         onStart: () => context.push(const OnboardingRoute.userName()),
+        onScanDocument: () => context.push(const OnboardingRoute.documentScan()),
         onSkip: () => _markOnboarded(context, kvStore),
+      ),
+      _OnboardingDocumentScan() => BlocProvider(
+        create: (_) => OnboardingExtractionBloc(
+          circuit.get<DocumentIntelligenceService>(),
+        ),
+        child: DocumentScanScreen(
+          onExtracted: (profile) => context.push(
+            OnboardingRoute.extractedReview(
+              extractedName: profile.name,
+              extractedDob: profile.dob,
+              extractedMedication: profile.medication,
+              extractedAllergy: profile.allergy,
+            ),
+          ),
+          onManualEntry: () => context.push(const OnboardingRoute.userName()),
+          onBack: () => context.pop(),
+        ),
       ),
       _OnboardingUserName(:final initialName) => UserNameScreen(
         initialName: initialName,

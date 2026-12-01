@@ -9,6 +9,9 @@
 - Clean up prototype feature modules to isolate `WelcomeScreen` and onboarding router.
 - Implement manual onboarding flow (`WelcomeScreen` -> `UserNameScreen` -> `ExtractedReviewScreen`).
 
+## Active
+- Integrate `apple_vision_*` (iOS) and `mlkit_*` (Android) packages from `packages/` for on-device onboarding document OCR and profile extraction (`WelcomeScreen` -> `DocumentScanScreen` -> `ExtractedReviewScreen`).
+
 ## Next
 
 ### Multi-member health vault and setup wizard

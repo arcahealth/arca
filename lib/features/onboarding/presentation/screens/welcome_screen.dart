@@ -12,6 +12,7 @@ import 'package:arca/core/widgets/widgets.dart';
 class const WelcomeScreen({
   super.key,
   final VoidCallback? onStart,
+  final VoidCallback? onScanDocument,
   final VoidCallback? onSkip,
 }) extends StatelessWidget {
   @override
@@ -36,6 +37,22 @@ class const WelcomeScreen({
               variant: .primary,
               semanticsLabel: 'Get started with Arca onboarding',
               onPressed: onStart,
+            ),
+            NullableBuilder(
+              onScanDocument,
+              builder: (context, scanDocument) => Padding(
+                padding: const EdgeInsets.only(top: ArcaSpacing.xs),
+                child: ArcaButton(
+                  label: 'Scan Medical Record',
+                  leadingIcon: const PhosphorIcon(
+                    PhosphorIconsBold.scan,
+                    size: 18,
+                  ),
+                  variant: .secondary,
+                  semanticsLabel: 'Scan medical record for onboarding',
+                  onPressed: scanDocument,
+                ),
+              ),
             ),
             NullableBuilder(
               onSkip,

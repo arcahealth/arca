@@ -86,3 +86,9 @@ Superseded by 2026-11-15: Flutter Bridge (CircuitProvider and CircuitState) for 
 - **Choice:** Extract DAG dependency injection engine into dedicated standalone package `circuitry_flutter` and decommission in-tree `lib/core/di/`.
 - **Reason:** Isolates dependency injection engine into reusable, independently tested packages and keeps Arca focused on clinical domain logic.
 - **Alternative rejected:** Maintaining in-tree dependency injection engine inside `lib/core/di/`.
+
+## 2026-12-01: Native OS Vision & ML Kit Packages over `ppocr` and `onnxruntime`
+- **Status:** agreed
+- **Choice:** Use in-repo Pigeon Native Interop plugins (`apple_vision_text_recognition`, `apple_vision_nltagger`, `apple_vision_nsdatadetector` on iOS; `mlkit_text_recognition`, `mlkit_entity_extraction` on Android) behind a `DocumentIntelligenceService` seam for on-device OCR and entity extraction.
+- **Reason:** Eliminates bundled `ppocr` / `onnxruntime` model weights and native C++ runtime overhead while leveraging hardware-accelerated OS frameworks with zero cloud transmission.
+- **Alternative rejected:** Bundling `ppocr` and `onnxruntime` inference runtimes in the application binary.

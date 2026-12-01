@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:arca/app/router/router.dart';
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/design_system/arca_design_system.dart';
+import 'package:arca/core/document_intelligence/document_intelligence.dart';
 import 'package:arca/core/storage/storage.dart';
 
 final class FakeKeyValueStore implements KeyValueStore {
@@ -48,6 +50,19 @@ final class FakeKeyValueStore implements KeyValueStore {
   Future<void> close() => _changes.close();
 }
 
+final class _FakeDocumentService implements DocumentIntelligenceService {
+  @override
+  Future<ExtractedProfileData> extractFromBytes(Uint8List bytes, {bool isPdf = false}) async =>
+      const ExtractedProfileData();
+
+  @override
+  Future<ExtractedProfileData> extractFromFile(String filePath, {bool isPdf = false}) async =>
+      const ExtractedProfileData();
+
+  @override
+  Future<ExtractedProfileData> extractFromText(String rawText) async => ClinicalProfileTextParser.parse(rawText);
+}
+
 Widget _buildOnboardingApp({
   required KeyValueStore store,
 }) {
@@ -56,7 +71,10 @@ Widget _buildOnboardingApp({
   );
 
   return CircuitProvider(
-    wires: [Wire<KeyValueStore>(() => store)],
+    wires: [
+      Wire<KeyValueStore>(() => store),
+      Wire<DocumentIntelligenceService>(_FakeDocumentService.new),
+    ],
     builder: (context, state) => switch (state) {
       CircuitReady() => WidgetsApp.router(
         color: ArcaColors.primary,
@@ -154,6 +172,38 @@ void main() {
       // Should open manual entry with prefilled name
       expect(find.text('Personal Identity'), findsOneWidget);
       expect(find.text('Alex Morgan'), findsOneWidget);
+    });
+
+    testWidgets('navigates through document scan flow to overview and completion', (tester) async {
+      _setViewport(tester);
+      final store = FakeKeyValueStore();
+
+      await tester.pumpWidget(_buildOnboardingApp(store: store));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Scan Medical Record'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Scan Medical Record'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(EditableText),
+        'Name: Alex Morgan; DOB: 1988-04-12; Medication: Amoxicillin 500mg; Allergy: Penicillin',
+      );
+      await tester.tap(find.text('Extract On-Device'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Profile Overview'), findsOneWidget);
+      expect(find.text('Alex Morgan'), findsOneWidget);
+      expect(find.text('1988-04-12'), findsOneWidget);
+      expect(find.text('Amoxicillin 500mg'), findsOneWidget);
+      expect(find.text('Penicillin'), findsOneWidget);
+
+      await tester.tap(find.text('Confirm & Create Vault'));
+      await tester.pumpAndSettle();
+
+      expect(store.completed, isTrue);
+      expect(find.text('Dashboard'), findsOneWidget);
     });
   });
 }
