@@ -11,6 +11,7 @@
 
 ## Active
 - Integrate `apple_vision_*` (iOS) and `mlkit_*` (Android) packages from `packages/` for on-device onboarding document OCR and profile extraction (`WelcomeScreen` -> `DocumentScanScreen` -> `ExtractedReviewScreen`).
+- Rebuild `packages/arca_ui` design system component-by-component (1: Foundations — Typography, Adaptive Light/Dark `ArcaTheme`, Radii, Spacing; 2: Layout & Chrome; 3: Core Components; 4: System Overlays — sheets, menus, nav bar).
 
 ## Next
 

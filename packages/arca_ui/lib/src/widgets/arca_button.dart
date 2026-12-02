@@ -114,6 +114,8 @@ class _ArcaButtonState extends State<ArcaButton> {
                 border: _border,
               ),
               child: Center(
+                widthFactor: 1.0,
+                heightFactor: 1.0,
                 child: widget.isLoading
                     ? const SizedBox(
                         width: 20,

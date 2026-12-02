@@ -15,7 +15,7 @@ abstract final class PreviewSizes {
   static const Size desktop = Size(1280, 800);
 
   // Component-level preview viewports
-  static const Size bar = Size(390, 96);
-  static const Size barCompact = Size(320, 96);
+  static const Size bar = Size(390, 180);
+  static const Size barCompact = Size(320, 180);
   static const Size scaffold = Size(390, 600);
 }
