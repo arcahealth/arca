@@ -42,11 +42,21 @@ class _ArcaProgressBarState extends State<ArcaProgressBar> with SingleTickerProv
     final nextValue = widget.value?.clamp(0.0, 1.0);
     final prevValue = oldWidget.value?.clamp(0.0, 1.0);
     if (nextValue != null && nextValue != prevValue) {
-      final startValue = _animation.value;
-      _animation = Tween<double>(begin: startValue, end: nextValue).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+      final duration = ArcaUIControls.resolveDuration(
+        const Duration(milliseconds: 600),
+        context,
       );
-      _controller.forward(from: 0.0);
+      if (duration == Duration.zero) {
+        _controller.stop();
+        _animation = AlwaysStoppedAnimation(nextValue);
+      } else {
+        _controller.duration = duration;
+        final startValue = _animation.value;
+        _animation = Tween<double>(begin: startValue, end: nextValue).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+        );
+        _controller.forward(from: 0.0);
+      }
     }
   }
 
@@ -237,7 +247,18 @@ class _IndeterminateTrackState extends State<_IndeterminateTrack> with SingleTic
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1300),
-  )..repeat();
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ArcaUIControls.animationsEnabled(context)) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller.stop();
+      _controller.value = 0.5;
+    }
+  }
 
   @override
   void dispose() {

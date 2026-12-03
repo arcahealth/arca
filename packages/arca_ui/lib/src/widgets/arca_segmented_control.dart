@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
@@ -58,6 +57,19 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
   }
 
   void _animateTo(double target) {
+    final duration = ArcaUIControls.resolveDuration(
+      const Duration(milliseconds: 240),
+      context,
+    );
+    if (duration == Duration.zero) {
+      _controller.stop();
+      setState(() {
+        _currentPosition = target;
+        _thumbPosition = AlwaysStoppedAnimation(target);
+      });
+      return;
+    }
+    _controller.duration = duration;
     _thumbPosition = Tween<double>(begin: _currentPosition, end: target).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
@@ -81,7 +93,7 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
     final hoveredIndex = nextPos.round().clamp(0, widget.segments.length - 1);
     final hoveredValue = widget.segments[hoveredIndex].value;
     if (hoveredValue != widget.selectedValue) {
-      HapticFeedback.selectionClick();
+      ArcaUIControls.selectionHaptic();
       widget.onChanged(hoveredValue);
     }
   }
@@ -136,9 +148,12 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
                       bottom: 0.0,
                       width: segmentWidth,
                       child: AnimatedScale(
-                        duration: const Duration(milliseconds: 120),
+                        duration: ArcaUIControls.resolveDuration(
+                          const Duration(milliseconds: 120),
+                          context,
+                        ),
                         curve: Curves.easeOutCubic,
-                        scale: _isDragging ? 0.97 : 1.0,
+                        scale: _isDragging ? ArcaUIControls.resolveScale(0.97, context) : 1.0,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: thumbColor,
@@ -169,7 +184,7 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
                               isSelected: widget.segments[i].value == widget.selectedValue,
                               onTap: () {
                                 if (widget.segments[i].value != widget.selectedValue) {
-                                  HapticFeedback.selectionClick();
+                                  ArcaUIControls.selectionHaptic();
                                   widget.onChanged(widget.segments[i].value);
                                 }
                               },
@@ -224,7 +239,10 @@ class const _SegmentButton<T>({
                     ],
                     Flexible(
                       child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 180),
+                        duration: ArcaUIControls.resolveDuration(
+                          const Duration(milliseconds: 180),
+                          context,
+                        ),
                         style: ArcaTypography.label.copyWith(
                           color: fgColor,
                           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,

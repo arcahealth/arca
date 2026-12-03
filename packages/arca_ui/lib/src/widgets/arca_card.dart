@@ -2,26 +2,20 @@ import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
 
-/// Surface card for clinical records, vitals summaries, and family member cards.
+/// Surface card for clinical records, vitals summaries, and settings groups.
 ///
-/// Follows Swiss / Typographic Minimalist design: flat, sharp geometry,
-/// clean 1px hairline borders, and zero faux drop-shadows.
-class ArcaCard extends StatefulWidget {
-  const ArcaCard({
-    required this.child,
-    super.key,
-    this.padding = const EdgeInsets.all(ArcaSpacing.md),
-    this.backgroundColor = ArcaColors.surface,
-    this.borderColor,
-    this.onTap,
-  });
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final Color backgroundColor;
-  final Color? borderColor;
-  final VoidCallback? onTap;
-
+/// Uses [ArcaTheme.of(context)] for system-adaptive light/dark surfaces,
+/// [ArcaRadii.md] soft-modern corners, and clean 1px hairline borders.
+class const ArcaCard({
+  required final Widget child,
+  super.key,
+  final EdgeInsetsGeometry padding = const EdgeInsets.all(ArcaSpacing.md),
+  final Color? backgroundColor,
+  final Color? borderColor,
+  final BorderRadiusGeometry? borderRadius,
+  final VoidCallback? onTap,
+  final String? semanticsLabel,
+}) extends StatefulWidget {
   @override
   State<ArcaCard> createState() => _ArcaCardState();
 }
@@ -29,37 +23,77 @@ class ArcaCard extends StatefulWidget {
 class _ArcaCardState extends State<ArcaCard> {
   bool _isHovered = false;
   bool _isPressed = false;
+  bool _isFocused = false;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBorderColor =
-        widget.borderColor ?? (_isHovered || _isPressed ? ArcaColors.border : ArcaColors.borderSubtle);
+    final colors = ArcaTheme.of(context);
+    final baseBg = widget.backgroundColor ?? colors.surface;
+    final effectiveBg = _isPressed && widget.onTap != null ? colors.surfaceElevated : baseBg;
+    final effectiveBorder =
+        widget.borderColor ??
+        (_isFocused
+            ? colors.primary
+            : (_isHovered || _isPressed) && widget.onTap != null
+            ? colors.border
+            : colors.borderSubtle);
+    final effectiveRadius = widget.borderRadius ?? ArcaRadii.md;
 
     final cardContent = AnimatedContainer(
-      duration: const Duration(milliseconds: 100),
+      duration: ArcaUIControls.resolveDuration(
+        const Duration(milliseconds: 120),
+        context,
+      ),
+      curve: Curves.easeOut,
       padding: widget.padding,
       decoration: BoxDecoration(
-        color: _isPressed ? ArcaColors.surfaceElevated : widget.backgroundColor,
-        borderRadius: ArcaRadii.none,
-        border: Border.all(color: effectiveBorderColor, width: 1.0),
+        color: effectiveBg,
+        borderRadius: effectiveRadius,
+        border: Border.all(
+          color: effectiveBorder,
+          width: _isFocused ? 1.5 : 1.0,
+        ),
       ),
       child: widget.child,
     );
 
-    if (widget.onTap != null) {
-      return FocusableActionDetector(
+    if (widget.onTap == null) {
+      return cardContent;
+    }
+
+    return Semantics(
+      button: true,
+      label: widget.semanticsLabel,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
         onShowHoverHighlight: (hovered) => setState(() => _isHovered = hovered),
+        onShowFocusHighlight: (focused) => setState(() => _isFocused = focused),
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(.enter): ActivateIntent(),
+          SingleActivator(.space): ActivateIntent(),
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) => widget.onTap?.call(),
+          ),
+        },
         child: GestureDetector(
           onTap: widget.onTap,
           onTapDown: (_) => setState(() => _isPressed = true),
           onTapUp: (_) => setState(() => _isPressed = false),
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
-          child: cardContent,
+          child: AnimatedScale(
+            scale: _isPressed ? ArcaUIControls.resolveScale(0.99, context) : 1.0,
+            duration: ArcaUIControls.resolveDuration(
+              const Duration(milliseconds: 100),
+              context,
+            ),
+            curve: Curves.easeOut,
+            child: cardContent,
+          ),
         ),
-      );
-    }
-
-    return cardContent;
+      ),
+    );
   }
 }

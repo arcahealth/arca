@@ -37,6 +37,7 @@ void main() {
         previewArcaDivider(),
         previewArcaProgressBar(),
         previewArcaTextField(),
+        previewArcaSwitch(),
       ];
 
       for (final preview in previews) {

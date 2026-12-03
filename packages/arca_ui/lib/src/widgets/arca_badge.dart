@@ -105,29 +105,29 @@ class const _StatusDot({
 class _StatusDotState extends State<_StatusDot> with SingleTickerProviderStateMixin {
   AnimationController? _controller;
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.pulse) {
+  void _syncPulse() {
+    final shouldPulse = widget.pulse && ArcaUIControls.resolveMotionIntensity(context) == .full;
+    if (shouldPulse && _controller == null) {
       _controller = AnimationController(
         vsync: this,
         duration: const Duration(milliseconds: 1400),
       )..repeat();
+    } else if (!shouldPulse && _controller != null) {
+      _controller?.dispose();
+      _controller = null;
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
   }
 
   @override
   void didUpdateWidget(_StatusDot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.pulse && _controller == null) {
-      _controller = AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 1400),
-      )..repeat();
-    } else if (!widget.pulse && _controller != null) {
-      _controller?.dispose();
-      _controller = null;
-    }
+    _syncPulse();
   }
 
   @override

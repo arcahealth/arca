@@ -11,4 +11,5 @@ export 'arca_scaffold.dart';
 export 'arca_segmented_control.dart';
 export 'arca_sliver_header.dart';
 export 'arca_stepper.dart';
+export 'arca_switch.dart';
 export 'arca_text_field.dart';

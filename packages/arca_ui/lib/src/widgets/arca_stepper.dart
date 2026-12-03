@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
@@ -55,7 +54,7 @@ class _ArcaStepperState extends State<ArcaStepper> {
               enabled: canDecrement,
               semanticsLabel: 'Decrease ${widget.semanticsLabel ?? 'value'}',
               onTap: () {
-                HapticFeedback.selectionClick();
+                ArcaUIControls.selectionHaptic();
                 widget.onChanged?.call(
                   (widget.value - widget.step).clamp(widget.min, widget.max),
                 );
@@ -78,7 +77,10 @@ class _ArcaStepperState extends State<ArcaStepper> {
                   children: [
                     ClipRect(
                       child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 240),
+                        duration: ArcaUIControls.resolveDuration(
+                          const Duration(milliseconds: 240),
+                          context,
+                        ),
                         switchInCurve: Curves.easeOutCubic,
                         switchOutCurve: Curves.easeInCubic,
                         transitionBuilder: (child, animation) {
@@ -129,7 +131,7 @@ class _ArcaStepperState extends State<ArcaStepper> {
               enabled: canIncrement,
               semanticsLabel: 'Increase ${widget.semanticsLabel ?? 'value'}',
               onTap: () {
-                HapticFeedback.selectionClick();
+                ArcaUIControls.selectionHaptic();
                 widget.onChanged?.call(
                   (widget.value + widget.step).clamp(widget.min, widget.max),
                 );
@@ -177,10 +179,16 @@ class _StepperActionState extends State<_StepperAction> {
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
           child: AnimatedScale(
-            duration: const Duration(milliseconds: 90),
-            scale: widget.enabled && _isPressed ? 0.90 : 1.0,
+            duration: ArcaUIControls.resolveDuration(
+              const Duration(milliseconds: 90),
+              context,
+            ),
+            scale: widget.enabled && _isPressed ? ArcaUIControls.resolveScale(0.90, context) : 1.0,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 100),
+              duration: ArcaUIControls.resolveDuration(
+                const Duration(milliseconds: 100),
+                context,
+              ),
               width: 48.0,
               height: 48.0,
               decoration: BoxDecoration(

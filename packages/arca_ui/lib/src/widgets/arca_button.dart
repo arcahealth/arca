@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
@@ -137,7 +136,7 @@ class _ArcaButtonState extends State<ArcaButton> {
 
   void _handleTapDown(TapDownDetails _) {
     if (!_isEnabled) return;
-    HapticFeedback.lightImpact();
+    ArcaUIControls.lightImpactHaptic();
     setState(() => _isPressed = true);
   }
 
@@ -195,9 +194,12 @@ class _ArcaButtonState extends State<ArcaButton> {
             if (effectiveTrailing != null) ...[
               const SizedBox(width: ArcaSpacing.xs),
               AnimatedSlide(
-                duration: const Duration(milliseconds: 140),
+                duration: ArcaUIControls.resolveDuration(
+                  const Duration(milliseconds: 140),
+                  context,
+                ),
                 curve: Curves.easeOutCubic,
-                offset: _isHovered ? const Offset(0.12, 0.0) : Offset.zero,
+                offset: _isHovered && ArcaUIControls.animationsEnabled(context) ? const Offset(0.12, 0.0) : Offset.zero,
                 child: effectiveTrailing,
               ),
             ],
@@ -223,11 +225,17 @@ class _ArcaButtonState extends State<ArcaButton> {
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
           child: AnimatedScale(
-            duration: const Duration(milliseconds: 120),
+            duration: ArcaUIControls.resolveDuration(
+              const Duration(milliseconds: 120),
+              context,
+            ),
             curve: Curves.easeOutCubic,
-            scale: _isEnabled && _isPressed ? 0.97 : 1.0,
+            scale: _isEnabled && _isPressed ? ArcaUIControls.resolveScale(0.97, context) : 1.0,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
+              duration: ArcaUIControls.resolveDuration(
+                const Duration(milliseconds: 140),
+                context,
+              ),
               curve: Curves.easeOutCubic,
               constraints: BoxConstraints(
                 minHeight: _minHeight,
@@ -244,7 +252,10 @@ class _ArcaButtonState extends State<ArcaButton> {
                 widthFactor: 1.0,
                 heightFactor: 1.0,
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 180),
+                  duration: ArcaUIControls.resolveDuration(
+                    const Duration(milliseconds: 180),
+                    context,
+                  ),
                   switchInCurve: Curves.easeOutCubic,
                   child: content,
                 ),
@@ -306,7 +317,17 @@ class _ButtonSpinnerState extends State<_ButtonSpinner> with SingleTickerProvide
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
-  )..repeat();
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ArcaUIControls.animationsEnabled(context)) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller.stop();
+    }
+  }
 
   @override
   void dispose() {

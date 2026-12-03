@@ -214,6 +214,12 @@ Widget previewArcaTextField() => const SizedBox(
   child: _PreviewTextField(),
 );
 
+@Preview(name: 'Switch', group: 'Controls', wrapper: arcaPreviewWrapper)
+Widget previewArcaSwitch() => const SizedBox(
+  width: 320,
+  child: _PreviewSwitch(),
+);
+
 @Preview(
   name: 'Bottom Bar',
   group: 'Layout',
@@ -353,19 +359,75 @@ class _PreviewTextField extends StatefulWidget {
 
 class _PreviewTextFieldState extends State<_PreviewTextField> {
   final _controller = TextEditingController(text: 'Avery');
+  final _errorController = TextEditingController(text: 'Invalid');
 
   @override
   void dispose() {
     _controller.dispose();
+    _errorController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ArcaTextField(
-      controller: _controller,
-      label: 'PATIENT NAME',
-      hintText: 'Enter full name',
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        ArcaTextField(
+          controller: _controller,
+          label: 'PATIENT NAME',
+          hintText: 'Enter full name',
+          helperText: 'Stored encrypted on-device',
+        ),
+        const SizedBox(height: ArcaSpacing.md),
+        ArcaTextField(
+          controller: _errorController,
+          label: 'DATE OF BIRTH',
+          errorText: 'Use YYYY-MM-DD format',
+        ),
+      ],
+    );
+  }
+}
+
+class _PreviewSwitch extends StatefulWidget {
+  const _PreviewSwitch();
+
+  @override
+  State<_PreviewSwitch> createState() => _PreviewSwitchState();
+}
+
+class _PreviewSwitchState extends State<_PreviewSwitch> {
+  bool _enabled = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return ArcaCard(
+      child: Row(
+        mainAxisAlignment: .spaceBetween,
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: .start,
+              mainAxisSize: .min,
+              children: [
+                Text('Biometric Lock', style: ArcaTypography.titleMedium),
+                SizedBox(height: ArcaSpacing.xxs),
+                Text(
+                  'Require Face ID to open vault',
+                  style: ArcaTypography.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+          ArcaSwitch(
+            value: _enabled,
+            semanticsLabel: 'Biometric Lock',
+            onChanged: (v) => setState(() => _enabled = v),
+          ),
+        ],
+      ),
     );
   }
 }

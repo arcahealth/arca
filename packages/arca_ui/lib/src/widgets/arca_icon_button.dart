@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
@@ -92,7 +91,7 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
           onTap: _isEnabled ? widget.onPressed : null,
           onTapDown: _isEnabled
               ? (_) {
-                  HapticFeedback.lightImpact();
+                  ArcaUIControls.lightImpactHaptic();
                   setState(() => _isPressed = true);
                 }
               : null,
@@ -100,11 +99,17 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
           child: AnimatedScale(
-            duration: const Duration(milliseconds: 120),
+            duration: ArcaUIControls.resolveDuration(
+              const Duration(milliseconds: 120),
+              context,
+            ),
             curve: Curves.easeOutCubic,
-            scale: _isEnabled && _isPressed ? 0.94 : 1.0,
+            scale: _isEnabled && _isPressed ? ArcaUIControls.resolveScale(0.94, context) : 1.0,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
+              duration: ArcaUIControls.resolveDuration(
+                const Duration(milliseconds: 140),
+                context,
+              ),
               curve: Curves.easeOutCubic,
               constraints: const BoxConstraints(minWidth: 48.0, minHeight: 48.0),
               decoration: BoxDecoration(

@@ -106,7 +106,10 @@ class _NavigationTabState extends State<_NavigationTab> {
                 mainAxisAlignment: .center,
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
+                    duration: ArcaUIControls.resolveDuration(
+                      const Duration(milliseconds: 140),
+                      context,
+                    ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: ArcaSpacing.md,
                       vertical: ArcaSpacing.xxs,
