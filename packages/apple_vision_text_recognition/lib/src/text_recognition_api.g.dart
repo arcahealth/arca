@@ -9,14 +9,15 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, internal, protected, visibleForTesting;
+
 import './text_recognition_api.g.dart'
     if (dart.library.ffi) './text_recognition_api.native_interop.g.dart'
     as pigeon_native;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -49,9 +50,7 @@ bool _deepEquals(Object? a, Object? b) {
     return a == b;
   }
   if (a is List && b is List) {
-    return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+    return a.length == b.length && a.indexed.every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -100,7 +99,6 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 class OcrNormalizedRect {
   OcrNormalizedRect({
     required this.left,
@@ -127,7 +125,8 @@ class OcrNormalizedRect {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static OcrNormalizedRect decode(Object result) {
     result as List<Object?>;
@@ -148,7 +147,10 @@ class OcrNormalizedRect {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(left, other.left) && _deepEquals(top, other.top) && _deepEquals(width, other.width) && _deepEquals(height, other.height);
+    return _deepEquals(left, other.left) &&
+        _deepEquals(top, other.top) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height);
   }
 
   @override
@@ -183,7 +185,8 @@ class OcrTextBlock {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static OcrTextBlock decode(Object result) {
     result as List<Object?>;
@@ -203,7 +206,9 @@ class OcrTextBlock {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(text, other.text) && _deepEquals(confidence, other.confidence) && _deepEquals(boundingBox, other.boundingBox);
+    return _deepEquals(text, other.text) &&
+        _deepEquals(confidence, other.confidence) &&
+        _deepEquals(boundingBox, other.boundingBox);
   }
 
   @override
@@ -234,7 +239,8 @@ class OcrResult {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static OcrResult decode(Object result) {
     result as List<Object?>;
@@ -266,7 +272,6 @@ class OcrResult {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -274,13 +279,13 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is OcrNormalizedRect) {
+    } else if (value is OcrNormalizedRect) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    }    else if (value is OcrTextBlock) {
+    } else if (value is OcrTextBlock) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    }    else if (value is OcrResult) {
+    } else if (value is OcrResult) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
@@ -316,17 +321,36 @@ AppleVisionTextRecognitionHostApiForNativeInterop? pigeon_getInstance_AppleVisio
   );
 }
 
-
 abstract class AppleVisionTextRecognitionHostApiForNativeInterop {
   /// Returns instance of AppleVisionTextRecognitionHostApiForNativeInterop with specified [channelName] if one has been registered.
   static AppleVisionTextRecognitionHostApiForNativeInterop? getInstance({String channelName = defaultInstanceName}) =>
       pigeon_native.pigeon_getInstance_AppleVisionTextRecognitionHostApi(channelName: channelName);
 
-  Future<OcrResult> recognizeFromFile(String filePath, List<String> languages, bool accurate, bool usesLanguageCorrection);
+  Future<OcrResult> recognizeFromFile(
+    String filePath,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  );
 
-  Future<OcrResult> recognizeFromBytes(Uint8List bytes, List<String> languages, bool accurate, bool usesLanguageCorrection);
+  Future<OcrResult> recognizeFromBytes(
+    Uint8List bytes,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  );
 
-  Future<OcrResult> recognizeFromCameraFrame(Uint8List bytes, int width, int height, int bytesPerRow, int pixelFormat, int cgImageOrientation, List<String> languages, bool accurate, bool usesLanguageCorrection);
+  Future<OcrResult> recognizeFromCameraFrame(
+    Uint8List bytes,
+    int width,
+    int height,
+    int bytesPerRow,
+    int pixelFormat,
+    int cgImageOrientation,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  );
 }
 
 class AppleVisionTextRecognitionHostApi {
@@ -334,14 +358,12 @@ class AppleVisionTextRecognitionHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   AppleVisionTextRecognitionHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      AppleVisionTextRecognitionHostApiForNativeInterop? nativeInteropApi,
-  })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
-  _nativeInteropApi = nativeInteropApi;
-
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+    AppleVisionTextRecognitionHostApiForNativeInterop? nativeInteropApi,
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
+       _nativeInteropApi = nativeInteropApi;
 
   /// Creates an instance of [AppleVisionTextRecognitionHostApi] that requests an instance of
   /// [AppleVisionTextRecognitionHostApiForNativeInterop] from the host platform with a matching instance name
@@ -359,8 +381,8 @@ class AppleVisionTextRecognitionHostApi {
     }
     final AppleVisionTextRecognitionHostApiForNativeInterop? nativeInteropApi =
         AppleVisionTextRecognitionHostApiForNativeInterop.getInstance(
-      channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
-    );
+          channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
+        );
     if (nativeInteropApi == null) {
       throw ArgumentError(
         'No AppleVisionTextRecognitionHostApi instance with ${messageChannelSuffix.isEmpty ? 'no ' : ''}instance name ${messageChannelSuffix.isNotEmpty ? '"$messageChannelSuffix" ' : ''}found.',
@@ -380,66 +402,116 @@ class AppleVisionTextRecognitionHostApi {
 
   final AppleVisionTextRecognitionHostApiForNativeInterop? _nativeInteropApi;
 
-  Future<OcrResult> recognizeFromFile(String filePath, List<String> languages, bool accurate, bool usesLanguageCorrection) async {
+  Future<OcrResult> recognizeFromFile(
+    String filePath,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  ) async {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.recognizeFromFile(filePath, languages, accurate, usesLanguageCorrection);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.apple_vision_text_recognition.AppleVisionTextRecognitionHostApi.recognizeFromFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.apple_vision_text_recognition.AppleVisionTextRecognitionHostApi.recognizeFromFile$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[filePath, languages, accurate, usesLanguageCorrection]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      filePath,
+      languages,
+      accurate,
+      usesLanguageCorrection,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as OcrResult;
   }
 
-  Future<OcrResult> recognizeFromBytes(Uint8List bytes, List<String> languages, bool accurate, bool usesLanguageCorrection) async {
+  Future<OcrResult> recognizeFromBytes(
+    Uint8List bytes,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  ) async {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.recognizeFromBytes(bytes, languages, accurate, usesLanguageCorrection);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.apple_vision_text_recognition.AppleVisionTextRecognitionHostApi.recognizeFromBytes$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.apple_vision_text_recognition.AppleVisionTextRecognitionHostApi.recognizeFromBytes$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[bytes, languages, accurate, usesLanguageCorrection]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      bytes,
+      languages,
+      accurate,
+      usesLanguageCorrection,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as OcrResult;
   }
 
-  Future<OcrResult> recognizeFromCameraFrame(Uint8List bytes, int width, int height, int bytesPerRow, int pixelFormat, int cgImageOrientation, List<String> languages, bool accurate, bool usesLanguageCorrection) async {
+  Future<OcrResult> recognizeFromCameraFrame(
+    Uint8List bytes,
+    int width,
+    int height,
+    int bytesPerRow,
+    int pixelFormat,
+    int cgImageOrientation,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  ) async {
     if (_nativeInteropApi != null) {
-      return _nativeInteropApi.recognizeFromCameraFrame(bytes, width, height, bytesPerRow, pixelFormat, cgImageOrientation, languages, accurate, usesLanguageCorrection);
+      return _nativeInteropApi.recognizeFromCameraFrame(
+        bytes,
+        width,
+        height,
+        bytesPerRow,
+        pixelFormat,
+        cgImageOrientation,
+        languages,
+        accurate,
+        usesLanguageCorrection,
+      );
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.apple_vision_text_recognition.AppleVisionTextRecognitionHostApi.recognizeFromCameraFrame$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.apple_vision_text_recognition.AppleVisionTextRecognitionHostApi.recognizeFromCameraFrame$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[bytes, width, height, bytesPerRow, pixelFormat, cgImageOrientation, languages, accurate, usesLanguageCorrection]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      bytes,
+      width,
+      height,
+      bytesPerRow,
+      pixelFormat,
+      cgImageOrientation,
+      languages,
+      accurate,
+      usesLanguageCorrection,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as OcrResult;
   }
 }

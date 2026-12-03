@@ -12,6 +12,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:objective_c/objective_c.dart';
+
 import './text_recognition_api.g.dart';
 import './text_recognition_api.g.ffi.dart' as ffi_bridge;
 
@@ -31,7 +32,6 @@ class _PigeonFfiCodec {
       } else if (type == bool) {
         return numValue.boolValue;
       }
-      
 
       return numValue.longValue;
     } else if (NSString.isA(value)) {
@@ -56,15 +56,14 @@ class _PigeonFfiCodec {
       return res;
     } else if (ffi_bridge.TextRecognitionApiNumberWrapper.isA(value)) {
       return _convertNumberWrapperToDart(ffi_bridge.TextRecognitionApiNumberWrapper.as(value));
-          } else if (ffi_bridge.OcrNormalizedRectBridge.isA(value)) {
-        return PigeonInternalOcrNormalizedRectNativeInterop.fromFfi(ffi_bridge.OcrNormalizedRectBridge.as(value));
-              } else if (ffi_bridge.OcrTextBlockBridge.isA(value)) {
-        return PigeonInternalOcrTextBlockNativeInterop.fromFfi(ffi_bridge.OcrTextBlockBridge.as(value));
-              } else if (ffi_bridge.OcrResultBridge.isA(value)) {
-        return PigeonInternalOcrResultNativeInterop.fromFfi(ffi_bridge.OcrResultBridge.as(value));
-        
+    } else if (ffi_bridge.OcrNormalizedRectBridge.isA(value)) {
+      return PigeonInternalOcrNormalizedRectNativeInterop.fromFfi(ffi_bridge.OcrNormalizedRectBridge.as(value));
+    } else if (ffi_bridge.OcrTextBlockBridge.isA(value)) {
+      return PigeonInternalOcrTextBlockNativeInterop.fromFfi(ffi_bridge.OcrTextBlockBridge.as(value));
+    } else if (ffi_bridge.OcrResultBridge.isA(value)) {
+      return PigeonInternalOcrResultNativeInterop.fromFfi(ffi_bridge.OcrResultBridge.as(value));
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 
@@ -79,63 +78,55 @@ class _PigeonFfiCodec {
       return null as T;
     }
     if (value is bool) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value ? 1 : 0)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value ? 1 : 0)) as T;
     } else if (value is double) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithDouble(value)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithDouble(value)) as T;
       // ignore: avoid_double_and_int_checks
     } else if (value is int) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value)) as T;
     } else if (value is Enum) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value.index)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value.index)) as T;
     } else if (value is String) {
       return NSString(value) as T;
     } else if (value is TypedData) {
       return _toPigeonTypedData(value) as T;
-        } else if (value is List<String> && _isTypeOrNullableType<NSMutableArray>(T)) {
+    } else if (value is List<String> && _isTypeOrNullableType<NSMutableArray>(T)) {
       final NSMutableArray res = NSMutableArray();
       for (final String entry in value) {
         res.addObject(writeValue<NSString>(entry, generic: true));
       }
       return res as T;
-            } else if (value is List<OcrTextBlock> && _isTypeOrNullableType<NSMutableArray>(T)) {
+    } else if (value is List<OcrTextBlock> && _isTypeOrNullableType<NSMutableArray>(T)) {
       final NSMutableArray res = NSMutableArray();
       for (final OcrTextBlock entry in value) {
         res.addObject(writeValue<ffi_bridge.OcrTextBlockBridge>(entry, generic: true));
       }
       return res as T;
-        
     } else if (value is List) {
       final NSMutableArray res = NSMutableArray();
       for (final Object? entry in value) {
-        res.addObject(entry == null
-            ? ffi_bridge.TextRecognitionApiPigeonInternalNull()
-            : writeValue(entry, generic: true));
+        res.addObject(
+          entry == null ? ffi_bridge.TextRecognitionApiPigeonInternalNull() : writeValue(entry, generic: true),
+        );
       }
       return res as T;
-    
     } else if (value is Map) {
       final NSMutableDictionary res = NSMutableDictionary();
       for (final MapEntry<Object?, Object?> entry in value.entries) {
-        res.setObject(writeValue(entry.value, generic: true), forKey: NSCopying.as(writeValue(entry.key, generic: true)));
+        res.setObject(
+          writeValue(entry.value, generic: true),
+          forKey: NSCopying.as(writeValue(entry.key, generic: true)),
+        );
       }
       return res as T;
-          } else if (value is OcrNormalizedRect) {
-        return value.toFfi() as T;
-              } else if (value is OcrTextBlock) {
-        return value.toFfi() as T;
-              } else if (value is OcrResult) {
-        return value.toFfi() as T;
-        
+    } else if (value is OcrNormalizedRect) {
+      return value.toFfi() as T;
+    } else if (value is OcrTextBlock) {
+      return value.toFfi() as T;
+    } else if (value is OcrResult) {
+      return value.toFfi() as T;
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 }
@@ -145,9 +136,7 @@ NSData _typedDataToNSData(TypedData value) {
   final int lengthInBytes = value.lengthInBytes;
   // `malloc(0)` may return null, which `NSData` can't own.
   final Pointer<Uint8> bytes = malloc<Uint8>(lengthInBytes == 0 ? 1 : lengthInBytes);
-  bytes
-      .asTypedList(lengthInBytes)
-      .setAll(0, value.buffer.asUint8List(value.offsetInBytes, lengthInBytes));
+  bytes.asTypedList(lengthInBytes).setAll(0, value.buffer.asUint8List(value.offsetInBytes, lengthInBytes));
   return NSData.dataWithBytesNoCopy$1(
     bytes.cast<Void>(),
     length: lengthInBytes,
@@ -169,8 +158,6 @@ ffi_bridge.TextRecognitionApiPigeonTypedData _toPigeonTypedData(TypedData value)
     type: type,
   );
 }
-
-
 
 Object? _getValueFromPigeonTypedData(ffi_bridge.TextRecognitionApiPigeonTypedData value) {
   final NSData data = value.data;
@@ -208,7 +195,6 @@ Object? _getValueFromPigeonTypedData(ffi_bridge.TextRecognitionApiPigeonTypedDat
     dataRef.release();
   }
 }
-    
 
 // ignore: unused_element
 class _PigeonFfiBuffers {
@@ -243,7 +229,6 @@ class _PigeonFfiBuffers {
   }
 }
 
-
 Object? _convertNumberWrapperToDart(ffi_bridge.TextRecognitionApiNumberWrapper value) {
   switch (value.type) {
     case 1:
@@ -256,18 +241,29 @@ Object? _convertNumberWrapperToDart(ffi_bridge.TextRecognitionApiNumberWrapper v
       throw ArgumentError.value(value);
   }
 }
+
 ffi_bridge.TextRecognitionApiNumberWrapper _convertToFfiNumberWrapper(Object value) {
   switch (value) {
     case int _:
-      return ffi_bridge.TextRecognitionApiNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithLong(value), type: 1);
+      return ffi_bridge.TextRecognitionApiNumberWrapper.alloc().initWithNumber(
+        NSNumber.alloc().initWithLong(value),
+        type: 1,
+      );
     case double _:
-      return ffi_bridge.TextRecognitionApiNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithDouble(value), type: 2);
+      return ffi_bridge.TextRecognitionApiNumberWrapper.alloc().initWithNumber(
+        NSNumber.alloc().initWithDouble(value),
+        type: 2,
+      );
     case bool _:
-      return ffi_bridge.TextRecognitionApiNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithLong(value ? 1 : 0), type: 3);
+      return ffi_bridge.TextRecognitionApiNumberWrapper.alloc().initWithNumber(
+        NSNumber.alloc().initWithLong(value ? 1 : 0),
+        type: 3,
+      );
     default:
       throw ArgumentError.value(value);
   }
 }
+
 bool _isType<T>(Type t) => T == t;
 bool _isTypeOrNullableType<T>(Type t) => _isType<T>(t) || _isType<T?>(t);
 
@@ -296,14 +292,11 @@ void _throwIfFfiError(ffi_bridge.VisionOcrPigeonError error) {
   }
 }
 
-PlatformException _wrapFfiError(ffi_bridge.VisionOcrPigeonError error) =>
-    PlatformException(
-      code: error.code!.toDartString(),
-      message: error.message?.toDartString(),
-      details: NSString.isA(error.details)
-          ? error.details!.toDartString()
-          : error.details,
-    );
+PlatformException _wrapFfiError(ffi_bridge.VisionOcrPigeonError error) => PlatformException(
+  code: error.code!.toDartString(),
+  message: error.message?.toDartString(),
+  details: NSString.isA(error.details) ? error.details!.toDartString() : error.details,
+);
 
 void _reportFfiError(ffi_bridge.VisionOcrPigeonError errorOut, Object e) {
   if (e is PlatformException) {
@@ -317,8 +310,6 @@ void _reportFfiError(ffi_bridge.VisionOcrPigeonError errorOut, Object e) {
   }
 }
 
-
-
 extension PigeonInternalOcrNormalizedRectNativeInterop on OcrNormalizedRect {
   ffi_bridge.OcrNormalizedRectBridge toFfi() {
     return ffi_bridge.OcrNormalizedRectBridge.alloc().initWithLeft(
@@ -330,12 +321,14 @@ extension PigeonInternalOcrNormalizedRectNativeInterop on OcrNormalizedRect {
   }
 
   static OcrNormalizedRect? fromFfi(ffi_bridge.OcrNormalizedRectBridge? ffiClass) {
-    return ffiClass == null ? null : OcrNormalizedRect(
-      left: ffiClass.left,
-      top: ffiClass.top,
-      width: ffiClass.width,
-      height: ffiClass.height,
-    );
+    return ffiClass == null
+        ? null
+        : OcrNormalizedRect(
+            left: ffiClass.left,
+            top: ffiClass.top,
+            width: ffiClass.width,
+            height: ffiClass.height,
+          );
   }
 }
 
@@ -349,11 +342,13 @@ extension PigeonInternalOcrTextBlockNativeInterop on OcrTextBlock {
   }
 
   static OcrTextBlock? fromFfi(ffi_bridge.OcrTextBlockBridge? ffiClass) {
-    return ffiClass == null ? null : OcrTextBlock(
-      text: ffiClass.text.toDartString(),
-      confidence: ffiClass.confidence,
-      boundingBox: PigeonInternalOcrNormalizedRectNativeInterop.fromFfi(ffiClass.boundingBox)!,
-    );
+    return ffiClass == null
+        ? null
+        : OcrTextBlock(
+            text: ffiClass.text.toDartString(),
+            confidence: ffiClass.confidence,
+            boundingBox: PigeonInternalOcrNormalizedRectNativeInterop.fromFfi(ffiClass.boundingBox)!,
+          );
   }
 }
 
@@ -366,10 +361,12 @@ extension PigeonInternalOcrResultNativeInterop on OcrResult {
   }
 
   static OcrResult? fromFfi(ffi_bridge.OcrResultBridge? ffiClass) {
-    return ffiClass == null ? null : OcrResult(
-      fullText: ffiClass.fullText.toDartString(),
-      blocks: (_PigeonFfiCodec.readValue(ffiClass.blocks)! as List<Object?>).cast<OcrTextBlock>(),
-    );
+    return ffiClass == null
+        ? null
+        : OcrResult(
+            fullText: ffiClass.fullText.toDartString(),
+            blocks: (_PigeonFfiCodec.readValue(ffiClass.blocks)! as List<Object?>).cast<OcrTextBlock>(),
+          );
   }
 }
 
@@ -377,22 +374,24 @@ AppleVisionTextRecognitionHostApiForNativeInterop? pigeon_getInstance_AppleVisio
   String channelName = defaultInstanceName,
 }) => _AppleVisionTextRecognitionHostApiForNativeInterop.getInstance(channelName: channelName);
 
-
 class _AppleVisionTextRecognitionHostApiForNativeInterop implements AppleVisionTextRecognitionHostApiForNativeInterop {
-  _AppleVisionTextRecognitionHostApiForNativeInterop._withRegistrar({ffi_bridge.AppleVisionTextRecognitionHostApiSetup? ffiApi}) : _ffiApi = ffiApi;
+  _AppleVisionTextRecognitionHostApiForNativeInterop._withRegistrar({
+    ffi_bridge.AppleVisionTextRecognitionHostApiSetup? ffiApi,
+  }) : _ffiApi = ffiApi;
 
   /// Returns instance of AppleVisionTextRecognitionHostApiForNativeInterop with specified [channelName] if one has been registered.
   ///
   /// Returns the instance registered by this isolate's engine when it is known,
   /// and otherwise the most recent registration.
   static AppleVisionTextRecognitionHostApiForNativeInterop? getInstance({String channelName = defaultInstanceName}) {
- if (Platform.isIOS || Platform.isMacOS) {
+    if (Platform.isIOS || Platform.isMacOS) {
       final int? engineId = PlatformDispatcher.instance.engineId;
-      final ffi_bridge.AppleVisionTextRecognitionHostApiSetup? link = ffi_bridge.AppleVisionTextRecognitionHostApiSetup.pigeonResolveInstanceWithEngineId(
-        engineId ?? _pigeonNoEngineKey,
-        affinityKey: _pigeonEngineAffinity ?? _pigeonNoEngineKey,
-        name: NSString(channelName),
-      );
+      final ffi_bridge.AppleVisionTextRecognitionHostApiSetup? link =
+          ffi_bridge.AppleVisionTextRecognitionHostApiSetup.pigeonResolveInstanceWithEngineId(
+            engineId ?? _pigeonNoEngineKey,
+            affinityKey: _pigeonEngineAffinity ?? _pigeonNoEngineKey,
+            name: NSString(channelName),
+          );
       if (link == null) {
         _throwNoInstanceError(channelName);
       }
@@ -404,25 +403,39 @@ class _AppleVisionTextRecognitionHostApiForNativeInterop implements AppleVisionT
       }
       return _AppleVisionTextRecognitionHostApiForNativeInterop._withRegistrar(ffiApi: link);
     } else {
-      throw UnsupportedError('Native Interop is not supported on this platform. Use AppleVisionTextRecognitionHostApi instead.');
+      throw UnsupportedError(
+        'Native Interop is not supported on this platform. Use AppleVisionTextRecognitionHostApi instead.',
+      );
     }
   }
 
   late final ffi_bridge.AppleVisionTextRecognitionHostApiSetup? _ffiApi;
 
   @override
-  Future<OcrResult> recognizeFromFile(String filePath, List<String> languages, bool accurate, bool usesLanguageCorrection) async {
- if (_ffiApi != null) {
+  Future<OcrResult> recognizeFromFile(
+    String filePath,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  ) async {
+    if (_ffiApi != null) {
       final pigeonVar_error = ffi_bridge.VisionOcrPigeonError();
       final NSData pigeonVar_args = _PigeonFfiBuffers.encode(<Object?>[languages]);
       final Completer<OcrResult> pigeonVar_completer = Completer<OcrResult>();
-      _ffiApi.recognizeFromFileWithFilePath(NSString(filePath), accurate: accurate, usesLanguageCorrection: usesLanguageCorrection, pigeonVar_args: pigeonVar_args, wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
-        if (pigeonVar_error.code != null) {
-          pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-        } else {
-          pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as OcrResult);
-        }
-      }));
+      _ffiApi.recognizeFromFileWithFilePath(
+        NSString(filePath),
+        accurate: accurate,
+        usesLanguageCorrection: usesLanguageCorrection,
+        pigeonVar_args: pigeonVar_args,
+        wrappedError: pigeonVar_error,
+        completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
+          if (pigeonVar_error.code != null) {
+            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+          } else {
+            pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as OcrResult);
+          }
+        }),
+      );
       return pigeonVar_completer.future;
     } else {
       throw Exception('No JNI or FFI api available');
@@ -430,18 +443,30 @@ class _AppleVisionTextRecognitionHostApiForNativeInterop implements AppleVisionT
   }
 
   @override
-  Future<OcrResult> recognizeFromBytes(Uint8List bytes, List<String> languages, bool accurate, bool usesLanguageCorrection) async {
- if (_ffiApi != null) {
+  Future<OcrResult> recognizeFromBytes(
+    Uint8List bytes,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  ) async {
+    if (_ffiApi != null) {
       final pigeonVar_error = ffi_bridge.VisionOcrPigeonError();
       final NSData pigeonVar_args = _PigeonFfiBuffers.encode(<Object?>[languages]);
       final Completer<OcrResult> pigeonVar_completer = Completer<OcrResult>();
-      _ffiApi.recognizeFromBytesWithBytes(_typedDataToNSData(bytes), accurate: accurate, usesLanguageCorrection: usesLanguageCorrection, pigeonVar_args: pigeonVar_args, wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
-        if (pigeonVar_error.code != null) {
-          pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-        } else {
-          pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as OcrResult);
-        }
-      }));
+      _ffiApi.recognizeFromBytesWithBytes(
+        _typedDataToNSData(bytes),
+        accurate: accurate,
+        usesLanguageCorrection: usesLanguageCorrection,
+        pigeonVar_args: pigeonVar_args,
+        wrappedError: pigeonVar_error,
+        completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
+          if (pigeonVar_error.code != null) {
+            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+          } else {
+            pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as OcrResult);
+          }
+        }),
+      );
       return pigeonVar_completer.future;
     } else {
       throw Exception('No JNI or FFI api available');
@@ -449,22 +474,43 @@ class _AppleVisionTextRecognitionHostApiForNativeInterop implements AppleVisionT
   }
 
   @override
-  Future<OcrResult> recognizeFromCameraFrame(Uint8List bytes, int width, int height, int bytesPerRow, int pixelFormat, int cgImageOrientation, List<String> languages, bool accurate, bool usesLanguageCorrection) async {
- if (_ffiApi != null) {
+  Future<OcrResult> recognizeFromCameraFrame(
+    Uint8List bytes,
+    int width,
+    int height,
+    int bytesPerRow,
+    int pixelFormat,
+    int cgImageOrientation,
+    List<String> languages,
+    bool accurate,
+    bool usesLanguageCorrection,
+  ) async {
+    if (_ffiApi != null) {
       final pigeonVar_error = ffi_bridge.VisionOcrPigeonError();
       final NSData pigeonVar_args = _PigeonFfiBuffers.encode(<Object?>[languages]);
       final Completer<OcrResult> pigeonVar_completer = Completer<OcrResult>();
-      _ffiApi.recognizeFromCameraFrameWithBytes(_typedDataToNSData(bytes), width: width, height: height, bytesPerRow: bytesPerRow, pixelFormat: pixelFormat, cgImageOrientation: cgImageOrientation, accurate: accurate, usesLanguageCorrection: usesLanguageCorrection, pigeonVar_args: pigeonVar_args, wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
-        if (pigeonVar_error.code != null) {
-          pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-        } else {
-          pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as OcrResult);
-        }
-      }));
+      _ffiApi.recognizeFromCameraFrameWithBytes(
+        _typedDataToNSData(bytes),
+        width: width,
+        height: height,
+        bytesPerRow: bytesPerRow,
+        pixelFormat: pixelFormat,
+        cgImageOrientation: cgImageOrientation,
+        accurate: accurate,
+        usesLanguageCorrection: usesLanguageCorrection,
+        pigeonVar_args: pigeonVar_args,
+        wrappedError: pigeonVar_error,
+        completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
+          if (pigeonVar_error.code != null) {
+            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+          } else {
+            pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as OcrResult);
+          }
+        }),
+      );
       return pigeonVar_completer.future;
     } else {
       throw Exception('No JNI or FFI api available');
     }
   }
-
 }

@@ -128,7 +128,10 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Reset Onboarding'), 100);
       await tester.tap(find.text('Reset Onboarding'));
-      await tester.pumpAndSettle();
+      // SettingsResetSuccess keeps the button in a loading spinner state until
+      // the parent navigates away, so pump frames instead of pumpAndSettle.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
 
       expect(store.data.containsKey(AppStorageKeys.initialOnboardingCompleted), isFalse);
       expect(resetSucceeded, isTrue);

@@ -13,6 +13,7 @@ import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:jni/jni.dart';
 import 'package:objective_c/objective_c.dart';
+
 import './pdf_renderer_api.g.dart';
 import './pdf_renderer_api.g.ffi.dart' as ffi_bridge;
 import './pdf_renderer_api.g.jni.dart' as jni_bridge;
@@ -99,9 +100,7 @@ class _PigeonJniCodec {
   static JObject get _kotlinUnit {
     final JClass unitClass = JClass.forName('kotlin/Unit');
     try {
-      return unitClass
-          .staticFieldId('INSTANCE', 'Lkotlin/Unit;')
-          .get(unitClass, JObject.type);
+      return unitClass.staticFieldId('INSTANCE', 'Lkotlin/Unit;').get(unitClass, JObject.type);
     } finally {
       unitClass.release();
     }
@@ -161,12 +160,10 @@ class _PigeonJniCodec {
         entryValue?.release();
       }
       return res;
-          } else if (value.isInstanceOf(_classWirePdfRenderedPage)) {
+    } else if (value.isInstanceOf(_classWirePdfRenderedPage)) {
       return PigeonInternalWirePdfRenderedPageNativeInterop.fromJni(value as jni_bridge.WirePdfRenderedPage);
-        
-    
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 
@@ -191,36 +188,27 @@ class _PigeonJniCodec {
       return _int64ListToJni(value) as T;
     } else if (value is Float64List) {
       return _float64ListToJni(value) as T;
-    
     } else if (value is List<Object>) {
       return value.map<JObject>((e) => writeValue<JObject>(e)).toJList() as T;
     } else if (value is List) {
       return value.map<JObject?>((e) => writeValue<JObject?>(e)).toJList() as T;
-    
     } else if (value is Map<Object, Object>) {
-      return value
-          .map<JObject, JObject>((k, v) =>
-              MapEntry(writeValue<JObject>(k), writeValue<JObject>(v)))
-          .toJMap() as T;
+      return value.map<JObject, JObject>((k, v) => MapEntry(writeValue<JObject>(k), writeValue<JObject>(v))).toJMap()
+          as T;
     } else if (value is Map<Object, Object?>) {
-      return value
-          .map<JObject, JObject?>((k, v) =>
-              MapEntry(writeValue<JObject>(k), writeValue<JObject?>(v)))
-          .toJMap() as T;
+      return value.map<JObject, JObject?>((k, v) => MapEntry(writeValue<JObject>(k), writeValue<JObject?>(v))).toJMap()
+          as T;
     } else if (value is Map) {
       return value
-          .map<JObject?, JObject?>((k, v) =>
-              MapEntry(writeValue<JObject?>(k), writeValue<JObject?>(v)))
-          .toJMap() as T;
-          } else if (value is WirePdfRenderedPage) {
-        return value.toJni() as T;
-        
-    
+              .map<JObject?, JObject?>((k, v) => MapEntry(writeValue<JObject?>(k), writeValue<JObject?>(v)))
+              .toJMap()
+          as T;
+    } else if (value is WirePdfRenderedPage) {
+      return value.toJni() as T;
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
-    
 }
 
 // ignore: unused_element
@@ -242,7 +230,6 @@ class _PigeonJniBuffers {
   }
 }
 
-
 // ignore: unused_element
 class _PigeonFfiCodec {
   static Object? readTypedData(ffi_bridge.PdfRendererApiPigeonTypedData? value) {
@@ -259,7 +246,6 @@ class _PigeonFfiCodec {
       } else if (type == bool) {
         return numValue.boolValue;
       }
-      
 
       return numValue.longValue;
     } else if (NSString.isA(value)) {
@@ -284,11 +270,10 @@ class _PigeonFfiCodec {
       return res;
     } else if (ffi_bridge.PdfRendererApiNumberWrapper.isA(value)) {
       return _convertNumberWrapperToDart(ffi_bridge.PdfRendererApiNumberWrapper.as(value));
-          } else if (ffi_bridge.WirePdfRenderedPageBridge.isA(value)) {
-        return PigeonInternalWirePdfRenderedPageNativeInterop.fromFfi(ffi_bridge.WirePdfRenderedPageBridge.as(value));
-        
+    } else if (ffi_bridge.WirePdfRenderedPageBridge.isA(value)) {
+      return PigeonInternalWirePdfRenderedPageNativeInterop.fromFfi(ffi_bridge.WirePdfRenderedPageBridge.as(value));
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 
@@ -303,47 +288,37 @@ class _PigeonFfiCodec {
       return null as T;
     }
     if (value is bool) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value ? 1 : 0)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value ? 1 : 0)) as T;
     } else if (value is double) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithDouble(value)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithDouble(value)) as T;
       // ignore: avoid_double_and_int_checks
     } else if (value is int) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value)) as T;
     } else if (value is Enum) {
-      return (generic
-          ? _convertToFfiNumberWrapper(value)
-          : NSNumber.alloc().initWithLong(value.index)) as T;
+      return (generic ? _convertToFfiNumberWrapper(value) : NSNumber.alloc().initWithLong(value.index)) as T;
     } else if (value is String) {
       return NSString(value) as T;
     } else if (value is TypedData) {
       return _toPigeonTypedData(value) as T;
-    
     } else if (value is List) {
       final NSMutableArray res = NSMutableArray();
       for (final Object? entry in value) {
-        res.addObject(entry == null
-            ? ffi_bridge.PdfRendererApiPigeonInternalNull()
-            : writeValue(entry, generic: true));
+        res.addObject(entry == null ? ffi_bridge.PdfRendererApiPigeonInternalNull() : writeValue(entry, generic: true));
       }
       return res as T;
-    
     } else if (value is Map) {
       final NSMutableDictionary res = NSMutableDictionary();
       for (final MapEntry<Object?, Object?> entry in value.entries) {
-        res.setObject(writeValue(entry.value, generic: true), forKey: NSCopying.as(writeValue(entry.key, generic: true)));
+        res.setObject(
+          writeValue(entry.value, generic: true),
+          forKey: NSCopying.as(writeValue(entry.key, generic: true)),
+        );
       }
       return res as T;
-          } else if (value is WirePdfRenderedPage) {
-        return value.toFfi() as T;
-        
+    } else if (value is WirePdfRenderedPage) {
+      return value.toFfi() as T;
     } else {
-    throw ArgumentError.value(value);
+      throw ArgumentError.value(value);
     }
   }
 }
@@ -353,9 +328,7 @@ NSData _typedDataToNSData(TypedData value) {
   final int lengthInBytes = value.lengthInBytes;
   // `malloc(0)` may return null, which `NSData` can't own.
   final Pointer<Uint8> bytes = malloc<Uint8>(lengthInBytes == 0 ? 1 : lengthInBytes);
-  bytes
-      .asTypedList(lengthInBytes)
-      .setAll(0, value.buffer.asUint8List(value.offsetInBytes, lengthInBytes));
+  bytes.asTypedList(lengthInBytes).setAll(0, value.buffer.asUint8List(value.offsetInBytes, lengthInBytes));
   return NSData.dataWithBytesNoCopy$1(
     bytes.cast<Void>(),
     length: lengthInBytes,
@@ -377,8 +350,6 @@ ffi_bridge.PdfRendererApiPigeonTypedData _toPigeonTypedData(TypedData value) {
     type: type,
   );
 }
-
-
 
 Object? _getValueFromPigeonTypedData(ffi_bridge.PdfRendererApiPigeonTypedData value) {
   final NSData data = value.data;
@@ -416,7 +387,6 @@ Object? _getValueFromPigeonTypedData(ffi_bridge.PdfRendererApiPigeonTypedData va
     dataRef.release();
   }
 }
-    
 
 // ignore: unused_element
 class _PigeonFfiBuffers {
@@ -451,7 +421,6 @@ class _PigeonFfiBuffers {
   }
 }
 
-
 Object? _convertNumberWrapperToDart(ffi_bridge.PdfRendererApiNumberWrapper value) {
   switch (value.type) {
     case 1:
@@ -464,18 +433,29 @@ Object? _convertNumberWrapperToDart(ffi_bridge.PdfRendererApiNumberWrapper value
       throw ArgumentError.value(value);
   }
 }
+
 ffi_bridge.PdfRendererApiNumberWrapper _convertToFfiNumberWrapper(Object value) {
   switch (value) {
     case int _:
-      return ffi_bridge.PdfRendererApiNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithLong(value), type: 1);
+      return ffi_bridge.PdfRendererApiNumberWrapper.alloc().initWithNumber(
+        NSNumber.alloc().initWithLong(value),
+        type: 1,
+      );
     case double _:
-      return ffi_bridge.PdfRendererApiNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithDouble(value), type: 2);
+      return ffi_bridge.PdfRendererApiNumberWrapper.alloc().initWithNumber(
+        NSNumber.alloc().initWithDouble(value),
+        type: 2,
+      );
     case bool _:
-      return ffi_bridge.PdfRendererApiNumberWrapper.alloc().initWithNumber(NSNumber.alloc().initWithLong(value ? 1 : 0), type: 3);
+      return ffi_bridge.PdfRendererApiNumberWrapper.alloc().initWithNumber(
+        NSNumber.alloc().initWithLong(value ? 1 : 0),
+        type: 3,
+      );
     default:
       throw ArgumentError.value(value);
   }
 }
+
 bool _isType<T>(Type t) => T == t;
 bool _isTypeOrNullableType<T>(Type t) => _isType<T>(t) || _isType<T?>(t);
 
@@ -504,14 +484,11 @@ void _throwIfFfiError(ffi_bridge.NativePdfRendererPigeonError error) {
   }
 }
 
-PlatformException _wrapFfiError(ffi_bridge.NativePdfRendererPigeonError error) =>
-    PlatformException(
-      code: error.code!.toDartString(),
-      message: error.message?.toDartString(),
-      details: NSString.isA(error.details)
-          ? error.details!.toDartString()
-          : error.details,
-    );
+PlatformException _wrapFfiError(ffi_bridge.NativePdfRendererPigeonError error) => PlatformException(
+  code: error.code!.toDartString(),
+  message: error.message?.toDartString(),
+  details: NSString.isA(error.details) ? error.details!.toDartString() : error.details,
+);
 
 void _reportFfiError(ffi_bridge.NativePdfRendererPigeonError errorOut, Object e) {
   if (e is PlatformException) {
@@ -543,11 +520,9 @@ PlatformException _wrapJniException(JThrowable e) {
   );
 }
 
-
-
 extension PigeonInternalWirePdfRenderedPageNativeInterop on WirePdfRenderedPage {
   jni_bridge.WirePdfRenderedPage toJni() {
-    return jni_bridge.WirePdfRenderedPage (
+    return jni_bridge.WirePdfRenderedPage(
       pageIndex,
       width,
       height,
@@ -556,12 +531,14 @@ extension PigeonInternalWirePdfRenderedPageNativeInterop on WirePdfRenderedPage 
   }
 
   static WirePdfRenderedPage? fromJni(jni_bridge.WirePdfRenderedPage? jniClass) {
-    return jniClass == null ? null : WirePdfRenderedPage(
-      pageIndex: jniClass.pageIndex,
-      width: jniClass.width,
-      height: jniClass.height,
-      pngBytes: _jByteArrayToDart(jniClass.pngBytes, release: true)!,
-    );
+    return jniClass == null
+        ? null
+        : WirePdfRenderedPage(
+            pageIndex: jniClass.pageIndex,
+            width: jniClass.width,
+            height: jniClass.height,
+            pngBytes: _jByteArrayToDart(jniClass.pngBytes, release: true)!,
+          );
   }
 
   ffi_bridge.WirePdfRenderedPageBridge toFfi() {
@@ -574,12 +551,14 @@ extension PigeonInternalWirePdfRenderedPageNativeInterop on WirePdfRenderedPage 
   }
 
   static WirePdfRenderedPage? fromFfi(ffi_bridge.WirePdfRenderedPageBridge? ffiClass) {
-    return ffiClass == null ? null : WirePdfRenderedPage(
-      pageIndex: ffiClass.pageIndex,
-      width: ffiClass.width,
-      height: ffiClass.height,
-      pngBytes: _PigeonFfiCodec.readTypedData(ffiClass.pngBytes)! as Uint8List,
-    );
+    return ffiClass == null
+        ? null
+        : WirePdfRenderedPage(
+            pageIndex: ffiClass.pageIndex,
+            width: ffiClass.width,
+            height: ffiClass.height,
+            pngBytes: _PigeonFfiCodec.readTypedData(ffiClass.pngBytes)! as Uint8List,
+          );
   }
 }
 
@@ -587,9 +566,12 @@ NativePdfRendererHostApiForNativeInterop? pigeon_getInstance_NativePdfRendererHo
   String channelName = defaultInstanceName,
 }) => _NativePdfRendererHostApiForNativeInterop.getInstance(channelName: channelName);
 
-
 class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHostApiForNativeInterop {
-  _NativePdfRendererHostApiForNativeInterop._withRegistrar({jni_bridge.NativePdfRendererHostApiRegistrar? jniApi, ffi_bridge.NativePdfRendererHostApiSetup? ffiApi}) : _jniApi = jniApi, _ffiApi = ffiApi;
+  _NativePdfRendererHostApiForNativeInterop._withRegistrar({
+    jni_bridge.NativePdfRendererHostApiRegistrar? jniApi,
+    ffi_bridge.NativePdfRendererHostApiSetup? ffiApi,
+  }) : _jniApi = jniApi,
+       _ffiApi = ffiApi;
 
   /// Returns instance of NativePdfRendererHostApiForNativeInterop with specified [channelName] if one has been registered.
   ///
@@ -621,11 +603,12 @@ class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHost
       return _NativePdfRendererHostApiForNativeInterop._withRegistrar(jniApi: link);
     } else if (Platform.isIOS || Platform.isMacOS) {
       final int? engineId = PlatformDispatcher.instance.engineId;
-      final ffi_bridge.NativePdfRendererHostApiSetup? link = ffi_bridge.NativePdfRendererHostApiSetup.pigeonResolveInstanceWithEngineId(
-        engineId ?? _pigeonNoEngineKey,
-        affinityKey: _pigeonEngineAffinity ?? _pigeonNoEngineKey,
-        name: NSString(channelName),
-      );
+      final ffi_bridge.NativePdfRendererHostApiSetup? link =
+          ffi_bridge.NativePdfRendererHostApiSetup.pigeonResolveInstanceWithEngineId(
+            engineId ?? _pigeonNoEngineKey,
+            affinityKey: _pigeonEngineAffinity ?? _pigeonNoEngineKey,
+            name: NSString(channelName),
+          );
       if (link == null) {
         _throwNoInstanceError(channelName);
       }
@@ -658,13 +641,17 @@ class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHost
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.NativePdfRendererPigeonError();
         final Completer<int> pigeonVar_completer = Completer<int>();
-        _ffiApi.openFileWithPdfPath(NSString(pdfPath), wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete(pigeonVar_res!.longValue);
-          }
-        }));
+        _ffiApi.openFileWithPdfPath(
+          NSString(pdfPath),
+          wrappedError: pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete(pigeonVar_res!.longValue);
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -688,13 +675,17 @@ class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHost
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.NativePdfRendererPigeonError();
         final Completer<int> pigeonVar_completer = Completer<int>();
-        _ffiApi.openBytesWithPdfBytes(_typedDataToNSData(pdfBytes), wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete(pigeonVar_res!.longValue);
-          }
-        }));
+        _ffiApi.openBytesWithPdfBytes(
+          _typedDataToNSData(pdfBytes),
+          wrappedError: pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete(pigeonVar_res!.longValue);
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -713,13 +704,17 @@ class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHost
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.NativePdfRendererPigeonError();
         final Completer<int> pigeonVar_completer = Completer<int>();
-        _ffiApi.getPageCountWithDocumentId(documentId, wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete(pigeonVar_res!.longValue);
-          }
-        }));
+        _ffiApi.getPageCountWithDocumentId(
+          documentId,
+          wrappedError: pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSNumber.listener((NSNumber? pigeonVar_res) {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete(pigeonVar_res!.longValue);
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -738,13 +733,19 @@ class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHost
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.NativePdfRendererPigeonError();
         final Completer<WirePdfRenderedPage> pigeonVar_completer = Completer<WirePdfRenderedPage>();
-        _ffiApi.renderPageWithDocumentId(documentId, pageIndex: pageIndex, renderScale: renderScale, wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as WirePdfRenderedPage);
-          }
-        }));
+        _ffiApi.renderPageWithDocumentId(
+          documentId,
+          pageIndex: pageIndex,
+          renderScale: renderScale,
+          wrappedError: pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid_NSData.listener((NSData? pigeonVar_res) {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete(_PigeonFfiBuffers.decode(pigeonVar_res)! as WirePdfRenderedPage);
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -763,13 +764,17 @@ class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHost
       } else if (_ffiApi != null) {
         final pigeonVar_error = ffi_bridge.NativePdfRendererPigeonError();
         final Completer<void> pigeonVar_completer = Completer<void>();
-        _ffiApi.closeDocumentWithDocumentId(documentId, wrappedError: pigeonVar_error, completionHandler: ffi_bridge.ObjCBlock_ffiVoid.listener(() {
-          if (pigeonVar_error.code != null) {
-            pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
-          } else {
-            pigeonVar_completer.complete();
-          }
-        }));
+        _ffiApi.closeDocumentWithDocumentId(
+          documentId,
+          wrappedError: pigeonVar_error,
+          completionHandler: ffi_bridge.ObjCBlock_ffiVoid.listener(() {
+            if (pigeonVar_error.code != null) {
+              pigeonVar_completer.completeError(_wrapFfiError(pigeonVar_error));
+            } else {
+              pigeonVar_completer.complete();
+            }
+          }),
+        );
         return await pigeonVar_completer.future;
       } else {
         throw Exception('No JNI or FFI api available');
@@ -778,5 +783,4 @@ class _NativePdfRendererHostApiForNativeInterop implements NativePdfRendererHost
       throw _wrapJniException(e);
     }
   }
-
 }

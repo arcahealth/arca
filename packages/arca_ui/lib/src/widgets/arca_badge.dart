@@ -10,7 +10,7 @@ class const ArcaBadge({
   super.key,
   final ArcaBadgeVariant variant = .neutral,
   final bool showDot = true,
-  final bool pulse = true,
+  final bool pulse = false,
   final Widget? leadingIcon,
   final String? semanticsLabel,
 }) extends StatelessWidget {

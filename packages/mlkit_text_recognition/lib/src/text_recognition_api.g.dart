@@ -9,14 +9,15 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, internal, protected, visibleForTesting;
+
 import './text_recognition_api.g.dart'
     if (dart.library.ffi) './text_recognition_api.native_interop.g.dart'
     as pigeon_native;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -49,9 +50,7 @@ bool _deepEquals(Object? a, Object? b) {
     return a == b;
   }
   if (a is List && b is List) {
-    return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+    return a.length == b.length && a.indexed.every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -100,7 +99,6 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 class WireMlkitRect {
   WireMlkitRect({
     required this.left,
@@ -127,7 +125,8 @@ class WireMlkitRect {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static WireMlkitRect decode(Object result) {
     result as List<Object?>;
@@ -148,7 +147,10 @@ class WireMlkitRect {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(left, other.left) && _deepEquals(top, other.top) && _deepEquals(right, other.right) && _deepEquals(bottom, other.bottom);
+    return _deepEquals(left, other.left) &&
+        _deepEquals(top, other.top) &&
+        _deepEquals(right, other.right) &&
+        _deepEquals(bottom, other.bottom);
   }
 
   @override
@@ -187,7 +189,8 @@ class WireMlkitTextElement {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static WireMlkitTextElement decode(Object result) {
     result as List<Object?>;
@@ -208,7 +211,10 @@ class WireMlkitTextElement {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(text, other.text) && _deepEquals(boundingBox, other.boundingBox) && _deepEquals(confidence, other.confidence) && _deepEquals(recognizedLanguage, other.recognizedLanguage);
+    return _deepEquals(text, other.text) &&
+        _deepEquals(boundingBox, other.boundingBox) &&
+        _deepEquals(confidence, other.confidence) &&
+        _deepEquals(recognizedLanguage, other.recognizedLanguage);
   }
 
   @override
@@ -251,7 +257,8 @@ class WireMlkitTextLine {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static WireMlkitTextLine decode(Object result) {
     result as List<Object?>;
@@ -273,7 +280,11 @@ class WireMlkitTextLine {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(text, other.text) && _deepEquals(boundingBox, other.boundingBox) && _deepEquals(confidence, other.confidence) && _deepEquals(recognizedLanguage, other.recognizedLanguage) && _deepEquals(elements, other.elements);
+    return _deepEquals(text, other.text) &&
+        _deepEquals(boundingBox, other.boundingBox) &&
+        _deepEquals(confidence, other.confidence) &&
+        _deepEquals(recognizedLanguage, other.recognizedLanguage) &&
+        _deepEquals(elements, other.elements);
   }
 
   @override
@@ -312,7 +323,8 @@ class WireMlkitTextBlock {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static WireMlkitTextBlock decode(Object result) {
     result as List<Object?>;
@@ -333,7 +345,10 @@ class WireMlkitTextBlock {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(text, other.text) && _deepEquals(boundingBox, other.boundingBox) && _deepEquals(recognizedLanguage, other.recognizedLanguage) && _deepEquals(lines, other.lines);
+    return _deepEquals(text, other.text) &&
+        _deepEquals(boundingBox, other.boundingBox) &&
+        _deepEquals(recognizedLanguage, other.recognizedLanguage) &&
+        _deepEquals(lines, other.lines);
   }
 
   @override
@@ -364,7 +379,8 @@ class WireMlkitOcrResult {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static WireMlkitOcrResult decode(Object result) {
     result as List<Object?>;
@@ -396,7 +412,6 @@ class WireMlkitOcrResult {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -404,19 +419,19 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is WireMlkitRect) {
+    } else if (value is WireMlkitRect) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    }    else if (value is WireMlkitTextElement) {
+    } else if (value is WireMlkitTextElement) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    }    else if (value is WireMlkitTextLine) {
+    } else if (value is WireMlkitTextLine) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    }    else if (value is WireMlkitTextBlock) {
+    } else if (value is WireMlkitTextBlock) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    }    else if (value is WireMlkitOcrResult) {
+    } else if (value is WireMlkitOcrResult) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
     } else {
@@ -456,7 +471,6 @@ MlkitTextRecognitionHostApiForNativeInterop? pigeon_getInstance_MlkitTextRecogni
   );
 }
 
-
 abstract class MlkitTextRecognitionHostApiForNativeInterop {
   /// Returns instance of MlkitTextRecognitionHostApiForNativeInterop with specified [channelName] if one has been registered.
   static MlkitTextRecognitionHostApiForNativeInterop? getInstance({String channelName = defaultInstanceName}) =>
@@ -466,7 +480,13 @@ abstract class MlkitTextRecognitionHostApiForNativeInterop {
 
   Future<WireMlkitOcrResult> recognizeFromBytes(Uint8List imageBytes);
 
-  Future<WireMlkitOcrResult> recognizeFromCameraFrame(Uint8List bytes, int width, int height, int rotationDegrees, int imageFormat);
+  Future<WireMlkitOcrResult> recognizeFromCameraFrame(
+    Uint8List bytes,
+    int width,
+    int height,
+    int rotationDegrees,
+    int imageFormat,
+  );
 }
 
 class MlkitTextRecognitionHostApi {
@@ -474,14 +494,12 @@ class MlkitTextRecognitionHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   MlkitTextRecognitionHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      MlkitTextRecognitionHostApiForNativeInterop? nativeInteropApi,
-  })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
-  _nativeInteropApi = nativeInteropApi;
-
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+    MlkitTextRecognitionHostApiForNativeInterop? nativeInteropApi,
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
+       _nativeInteropApi = nativeInteropApi;
 
   /// Creates an instance of [MlkitTextRecognitionHostApi] that requests an instance of
   /// [MlkitTextRecognitionHostApiForNativeInterop] from the host platform with a matching instance name
@@ -499,8 +517,8 @@ class MlkitTextRecognitionHostApi {
     }
     final MlkitTextRecognitionHostApiForNativeInterop? nativeInteropApi =
         MlkitTextRecognitionHostApiForNativeInterop.getInstance(
-      channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
-    );
+          channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
+        );
     if (nativeInteropApi == null) {
       throw ArgumentError(
         'No MlkitTextRecognitionHostApi instance with ${messageChannelSuffix.isEmpty ? 'no ' : ''}instance name ${messageChannelSuffix.isNotEmpty ? '"$messageChannelSuffix" ' : ''}found.',
@@ -524,7 +542,8 @@ class MlkitTextRecognitionHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.recognizeFromFile(filePath);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.mlkit_text_recognition.MlkitTextRecognitionHostApi.recognizeFromFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.mlkit_text_recognition.MlkitTextRecognitionHostApi.recognizeFromFile$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -533,11 +552,10 @@ class MlkitTextRecognitionHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[filePath]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as WireMlkitOcrResult;
   }
 
@@ -545,7 +563,8 @@ class MlkitTextRecognitionHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.recognizeFromBytes(imageBytes);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.mlkit_text_recognition.MlkitTextRecognitionHostApi.recognizeFromBytes$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.mlkit_text_recognition.MlkitTextRecognitionHostApi.recognizeFromBytes$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -554,32 +573,43 @@ class MlkitTextRecognitionHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[imageBytes]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as WireMlkitOcrResult;
   }
 
-  Future<WireMlkitOcrResult> recognizeFromCameraFrame(Uint8List bytes, int width, int height, int rotationDegrees, int imageFormat) async {
+  Future<WireMlkitOcrResult> recognizeFromCameraFrame(
+    Uint8List bytes,
+    int width,
+    int height,
+    int rotationDegrees,
+    int imageFormat,
+  ) async {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.recognizeFromCameraFrame(bytes, width, height, rotationDegrees, imageFormat);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.mlkit_text_recognition.MlkitTextRecognitionHostApi.recognizeFromCameraFrame$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.mlkit_text_recognition.MlkitTextRecognitionHostApi.recognizeFromCameraFrame$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[bytes, width, height, rotationDegrees, imageFormat]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      bytes,
+      width,
+      height,
+      rotationDegrees,
+      imageFormat,
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as WireMlkitOcrResult;
   }
 }

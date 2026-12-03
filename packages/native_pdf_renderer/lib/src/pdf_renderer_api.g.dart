@@ -9,14 +9,13 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, internal, protected, visibleForTesting;
-import './pdf_renderer_api.g.dart'
-    if (dart.library.ffi) './pdf_renderer_api.native_interop.g.dart'
-    as pigeon_native;
+
+import './pdf_renderer_api.g.dart' if (dart.library.ffi) './pdf_renderer_api.native_interop.g.dart' as pigeon_native;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -49,9 +48,7 @@ bool _deepEquals(Object? a, Object? b) {
     return a == b;
   }
   if (a is List && b is List) {
-    return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+    return a.length == b.length && a.indexed.every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -100,7 +97,6 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 class WirePdfRenderedPage {
   WirePdfRenderedPage({
     required this.pageIndex,
@@ -127,7 +123,8 @@ class WirePdfRenderedPage {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static WirePdfRenderedPage decode(Object result) {
     result as List<Object?>;
@@ -148,7 +145,10 @@ class WirePdfRenderedPage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(pageIndex, other.pageIndex) && _deepEquals(width, other.width) && _deepEquals(height, other.height) && _deepEquals(pngBytes, other.pngBytes);
+    return _deepEquals(pageIndex, other.pageIndex) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height) &&
+        _deepEquals(pngBytes, other.pngBytes);
   }
 
   @override
@@ -161,7 +161,6 @@ class WirePdfRenderedPage {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -169,7 +168,7 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is WirePdfRenderedPage) {
+    } else if (value is WirePdfRenderedPage) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
     } else {
@@ -201,7 +200,6 @@ NativePdfRendererHostApiForNativeInterop? pigeon_getInstance_NativePdfRendererHo
   );
 }
 
-
 abstract class NativePdfRendererHostApiForNativeInterop {
   /// Returns instance of NativePdfRendererHostApiForNativeInterop with specified [channelName] if one has been registered.
   static NativePdfRendererHostApiForNativeInterop? getInstance({String channelName = defaultInstanceName}) =>
@@ -223,14 +221,12 @@ class NativePdfRendererHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   NativePdfRendererHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      NativePdfRendererHostApiForNativeInterop? nativeInteropApi,
-  })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
-  _nativeInteropApi = nativeInteropApi;
-
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+    NativePdfRendererHostApiForNativeInterop? nativeInteropApi,
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '',
+       _nativeInteropApi = nativeInteropApi;
 
   /// Creates an instance of [NativePdfRendererHostApi] that requests an instance of
   /// [NativePdfRendererHostApiForNativeInterop] from the host platform with a matching instance name
@@ -248,8 +244,8 @@ class NativePdfRendererHostApi {
     }
     final NativePdfRendererHostApiForNativeInterop? nativeInteropApi =
         NativePdfRendererHostApiForNativeInterop.getInstance(
-      channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
-    );
+          channelName: messageChannelSuffix.isEmpty ? defaultInstanceName : messageChannelSuffix,
+        );
     if (nativeInteropApi == null) {
       throw ArgumentError(
         'No NativePdfRendererHostApi instance with ${messageChannelSuffix.isEmpty ? 'no ' : ''}instance name ${messageChannelSuffix.isNotEmpty ? '"$messageChannelSuffix" ' : ''}found.',
@@ -273,7 +269,8 @@ class NativePdfRendererHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.openFile(pdfPath);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.openFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.openFile$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -282,11 +279,10 @@ class NativePdfRendererHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[pdfPath]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as int;
   }
 
@@ -294,7 +290,8 @@ class NativePdfRendererHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.openBytes(pdfBytes);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.openBytes$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.openBytes$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -303,11 +300,10 @@ class NativePdfRendererHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[pdfBytes]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as int;
   }
 
@@ -315,7 +311,8 @@ class NativePdfRendererHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.getPageCount(documentId);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.getPageCount$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.getPageCount$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -324,11 +321,10 @@ class NativePdfRendererHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[documentId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as int;
   }
 
@@ -336,7 +332,8 @@ class NativePdfRendererHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.renderPage(documentId, pageIndex, renderScale);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.renderPage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.renderPage$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -345,11 +342,10 @@ class NativePdfRendererHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[documentId, pageIndex, renderScale]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as WirePdfRenderedPage;
   }
 
@@ -357,7 +353,8 @@ class NativePdfRendererHostApi {
     if (_nativeInteropApi != null) {
       return _nativeInteropApi.closeDocument(documentId);
     }
-    final pigeonVar_channelName = 'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.closeDocument$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.native_pdf_renderer.NativePdfRendererHostApi.closeDocument$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -366,10 +363,9 @@ class NativePdfRendererHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[documentId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }
