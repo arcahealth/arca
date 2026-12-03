@@ -37,7 +37,9 @@ class _ArcaSwitchState extends State<ArcaSwitch> {
     final trackBorder = widget.value
         ? (_isEnabled ? colors.primary : colors.primary.withValues(alpha: 0.45))
         : colors.border;
-    final thumbColor = widget.value ? colors.onPrimary : colors.surfaceElevated;
+    final thumbColor = widget.value
+        ? colors.onPrimary
+        : (colors.brightness == .dark ? colors.textPrimary : colors.surfaceElevated);
 
     return Semantics(
       toggled: widget.value,
@@ -69,10 +71,7 @@ class _ArcaSwitchState extends State<ArcaSwitch> {
               widthFactor: 1.0,
               heightFactor: 1.0,
               child: AnimatedContainer(
-                duration: ArcaUIControls.resolveDuration(
-                  const Duration(milliseconds: 180),
-                  context,
-                ),
+                duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 200)),
                 curve: Curves.easeOutCubic,
                 width: 48.0,
                 height: 28.0,
@@ -95,17 +94,11 @@ class _ArcaSwitchState extends State<ArcaSwitch> {
                       : null,
                 ),
                 child: AnimatedAlign(
-                  duration: ArcaUIControls.resolveDuration(
-                    const Duration(milliseconds: 180),
-                    context,
-                  ),
+                  duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 200)),
                   curve: Curves.easeOutCubic,
                   alignment: widget.value ? .centerRight : .centerLeft,
                   child: AnimatedContainer(
-                    duration: ArcaUIControls.resolveDuration(
-                      const Duration(milliseconds: 120),
-                      context,
-                    ),
+                    duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
                     width: _isPressed ? 24.0 : 20.0,
                     height: 20.0,
                     decoration: BoxDecoration(

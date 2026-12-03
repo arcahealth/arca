@@ -42,10 +42,7 @@ class _ArcaProgressBarState extends State<ArcaProgressBar> with SingleTickerProv
     final nextValue = widget.value?.clamp(0.0, 1.0);
     final prevValue = oldWidget.value?.clamp(0.0, 1.0);
     if (nextValue != null && nextValue != prevValue) {
-      final duration = ArcaUIControls.resolveDuration(
-        const Duration(milliseconds: 600),
-        context,
-      );
+      final duration = ArcaUIControls.resolveDuration(const Duration(milliseconds: 600));
       if (duration == Duration.zero) {
         _controller.stop();
         _animation = AlwaysStoppedAnimation(nextValue);
@@ -252,7 +249,7 @@ class _IndeterminateTrackState extends State<_IndeterminateTrack> with SingleTic
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (ArcaUIControls.animationsEnabled(context)) {
+    if (ArcaUIControls.motionsEnabled) {
       if (!_controller.isAnimating) _controller.repeat();
     } else {
       _controller.stop();

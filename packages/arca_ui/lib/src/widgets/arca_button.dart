@@ -36,15 +36,28 @@ class _ArcaButtonState extends State<ArcaButton> {
 
   bool get _isEnabled => widget.onPressed != null && !widget.isLoading && !widget.isSuccess;
 
-  double get _minHeight => switch (widget.size) {
-    .compact || .regular => 48.0,
-    .large => 54.0,
+  double get _visualMinHeight => switch (widget.size) {
+    .compact => 36.0,
+    .regular => 48.0,
+    .large => 56.0,
+  };
+
+  TextStyle _textStyle(Color fgColor) => switch (widget.size) {
+    .compact => ArcaTypography.label.copyWith(
+      color: fgColor,
+      fontWeight: .w600,
+    ),
+    .regular => ArcaTypography.button.copyWith(color: fgColor),
+    .large => ArcaTypography.button.copyWith(
+      color: fgColor,
+      fontSize: 16.0,
+    ),
   };
 
   EdgeInsets get _padding => switch (widget.size) {
     .compact => const EdgeInsets.symmetric(
-      horizontal: ArcaSpacing.md,
-      vertical: ArcaSpacing.xs,
+      horizontal: ArcaSpacing.sm,
+      vertical: 6.0,
     ),
     .regular => const EdgeInsets.symmetric(
       horizontal: ArcaSpacing.lg,
@@ -165,7 +178,7 @@ class _ArcaButtonState extends State<ArcaButton> {
           const SizedBox(width: ArcaSpacing.xs),
           Text(
             widget.label,
-            style: ArcaTypography.button.copyWith(color: fgColor),
+            style: _textStyle(fgColor),
             maxLines: 1,
             overflow: .ellipsis,
           ),
@@ -186,7 +199,7 @@ class _ArcaButtonState extends State<ArcaButton> {
             Flexible(
               child: Text(
                 widget.label,
-                style: ArcaTypography.button.copyWith(color: fgColor),
+                style: _textStyle(fgColor),
                 maxLines: 1,
                 overflow: .ellipsis,
               ),
@@ -194,12 +207,9 @@ class _ArcaButtonState extends State<ArcaButton> {
             if (effectiveTrailing != null) ...[
               const SizedBox(width: ArcaSpacing.xs),
               AnimatedSlide(
-                duration: ArcaUIControls.resolveDuration(
-                  const Duration(milliseconds: 140),
-                  context,
-                ),
+                duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
                 curve: Curves.easeOutCubic,
-                offset: _isHovered && ArcaUIControls.animationsEnabled(context) ? const Offset(0.12, 0.0) : Offset.zero,
+                offset: _isHovered && ArcaUIControls.motionsEnabled ? const Offset(0.12, 0.0) : Offset.zero,
                 child: effectiveTrailing,
               ),
             ],
@@ -224,40 +234,38 @@ class _ArcaButtonState extends State<ArcaButton> {
           onTapUp: _isEnabled ? (_) => setState(() => _isPressed = false) : null,
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
-          child: AnimatedScale(
-            duration: ArcaUIControls.resolveDuration(
-              const Duration(milliseconds: 120),
-              context,
-            ),
-            curve: Curves.easeOutCubic,
-            scale: _isEnabled && _isPressed ? ArcaUIControls.resolveScale(0.97, context) : 1.0,
-            child: AnimatedContainer(
-              duration: ArcaUIControls.resolveDuration(
-                const Duration(milliseconds: 140),
-                context,
-              ),
-              curve: Curves.easeOutCubic,
-              constraints: BoxConstraints(
-                minHeight: _minHeight,
-                minWidth: 48.0,
-              ),
-              padding: _padding,
-              decoration: BoxDecoration(
-                color: _backgroundColor(colors),
-                borderRadius: ArcaRadii.md,
-                border: _border(colors),
-                boxShadow: _shadows(colors),
-              ),
-              child: Center(
-                widthFactor: 1.0,
-                heightFactor: 1.0,
-                child: AnimatedSwitcher(
-                  duration: ArcaUIControls.resolveDuration(
-                    const Duration(milliseconds: 180),
-                    context,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48.0, minHeight: 48.0),
+            child: Center(
+              widthFactor: 1.0,
+              heightFactor: 1.0,
+              child: AnimatedScale(
+                duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
+                curve: Curves.easeOutCubic,
+                scale: _isEnabled && _isPressed ? ArcaUIControls.resolveScale(0.97) : 1.0,
+                child: AnimatedContainer(
+                  duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
+                  curve: Curves.easeOutCubic,
+                  constraints: BoxConstraints(
+                    minHeight: _visualMinHeight,
+                    minWidth: 48.0,
                   ),
-                  switchInCurve: Curves.easeOutCubic,
-                  child: content,
+                  padding: _padding,
+                  decoration: BoxDecoration(
+                    color: _backgroundColor(colors),
+                    borderRadius: ArcaRadii.md,
+                    border: _border(colors),
+                    boxShadow: _shadows(colors),
+                  ),
+                  child: Center(
+                    widthFactor: 1.0,
+                    heightFactor: 1.0,
+                    child: AnimatedSwitcher(
+                      duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 200)),
+                      switchInCurve: Curves.easeOutCubic,
+                      child: content,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -322,7 +330,7 @@ class _ButtonSpinnerState extends State<_ButtonSpinner> with SingleTickerProvide
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (ArcaUIControls.animationsEnabled(context)) {
+    if (ArcaUIControls.motionsEnabled) {
       if (!_controller.isAnimating) _controller.repeat();
     } else {
       _controller.stop();

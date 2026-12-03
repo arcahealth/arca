@@ -6,3 +6,4 @@ formatter:
 analyzer:
   exclude:
     - build/**
+    - .widget_preview/**

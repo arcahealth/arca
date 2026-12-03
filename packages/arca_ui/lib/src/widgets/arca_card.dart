@@ -40,10 +40,7 @@ class _ArcaCardState extends State<ArcaCard> {
     final effectiveRadius = widget.borderRadius ?? ArcaRadii.md;
 
     final cardContent = AnimatedContainer(
-      duration: ArcaUIControls.resolveDuration(
-        const Duration(milliseconds: 120),
-        context,
-      ),
+      duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
       curve: Curves.easeOut,
       padding: widget.padding,
       decoration: BoxDecoration(
@@ -84,11 +81,8 @@ class _ArcaCardState extends State<ArcaCard> {
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
           child: AnimatedScale(
-            scale: _isPressed ? ArcaUIControls.resolveScale(0.99, context) : 1.0,
-            duration: ArcaUIControls.resolveDuration(
-              const Duration(milliseconds: 100),
-              context,
-            ),
+            scale: _isPressed ? ArcaUIControls.resolveScale(0.99) : 1.0,
+            duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
             curve: Curves.easeOut,
             child: cardContent,
           ),

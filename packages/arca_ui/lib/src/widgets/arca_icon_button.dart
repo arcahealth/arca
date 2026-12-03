@@ -99,19 +99,15 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
           child: AnimatedScale(
-            duration: ArcaUIControls.resolveDuration(
-              const Duration(milliseconds: 120),
-              context,
-            ),
+            duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
             curve: Curves.easeOutCubic,
-            scale: _isEnabled && _isPressed ? ArcaUIControls.resolveScale(0.94, context) : 1.0,
+            scale: _isEnabled && _isPressed ? ArcaUIControls.resolveScale(0.94) : 1.0,
             child: AnimatedContainer(
-              duration: ArcaUIControls.resolveDuration(
-                const Duration(milliseconds: 140),
-                context,
-              ),
+              duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minWidth: 48.0, minHeight: 48.0),
+              width: 48.0,
+              height: 48.0,
+              alignment: .center,
               decoration: BoxDecoration(
                 color: _backgroundColor(colors),
                 borderRadius: ArcaRadii.md,
@@ -119,15 +115,26 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
               ),
               child: Stack(
                 alignment: .center,
+                fit: .expand,
                 children: [
-                  IconTheme.merge(
-                    data: IconThemeData(color: fgColor, size: 20.0),
-                    child: widget.icon,
+                  Center(
+                    child: IconTheme.merge(
+                      data: IconThemeData(color: fgColor, size: 22.0),
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          color: fgColor,
+                          fontSize: 22.0,
+                          height: 1.0,
+                          fontWeight: .w500,
+                        ),
+                        child: widget.icon,
+                      ),
+                    ),
                   ),
                   if (widget.showBadge)
                     Positioned(
-                      top: 10.0,
-                      right: 10.0,
+                      top: 9.0,
+                      right: 9.0,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: colors.danger,

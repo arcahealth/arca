@@ -57,10 +57,7 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
   }
 
   void _animateTo(double target) {
-    final duration = ArcaUIControls.resolveDuration(
-      const Duration(milliseconds: 240),
-      context,
-    );
+    final duration = ArcaUIControls.resolveDuration(const Duration(milliseconds: 200));
     if (duration == Duration.zero) {
       _controller.stop();
       setState(() {
@@ -148,12 +145,9 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
                       bottom: 0.0,
                       width: segmentWidth,
                       child: AnimatedScale(
-                        duration: ArcaUIControls.resolveDuration(
-                          const Duration(milliseconds: 120),
-                          context,
-                        ),
+                        duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
                         curve: Curves.easeOutCubic,
-                        scale: _isDragging ? ArcaUIControls.resolveScale(0.97, context) : 1.0,
+                        scale: _isDragging ? ArcaUIControls.resolveScale(0.97) : 1.0,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: thumbColor,
@@ -239,10 +233,7 @@ class const _SegmentButton<T>({
                     ],
                     Flexible(
                       child: AnimatedDefaultTextStyle(
-                        duration: ArcaUIControls.resolveDuration(
-                          const Duration(milliseconds: 180),
-                          context,
-                        ),
+                        duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 200)),
                         style: ArcaTypography.label.copyWith(
                           color: fgColor,
                           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,

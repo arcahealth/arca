@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import '../tokens/tokens.dart';
+import 'package:arca_ui/src/tokens/tokens.dart';
 
 enum ArcaBadgeVariant { normal, warning, critical, info, neutral }
 
@@ -10,7 +10,7 @@ class const ArcaBadge({
   super.key,
   final ArcaBadgeVariant variant = .neutral,
   final bool showDot = true,
-  final bool pulse = false,
+  final bool pulse = true,
   final Widget? leadingIcon,
   final String? semanticsLabel,
 }) extends StatelessWidget {
@@ -94,86 +94,54 @@ class const ArcaBadge({
   }
 }
 
-class const _StatusDot({
+final class const _StatusDot({
   required final Color color,
   required final bool pulse,
-}) extends StatefulWidget {
-  @override
-  State<_StatusDot> createState() => _StatusDotState();
-}
-
-class _StatusDotState extends State<_StatusDot> with SingleTickerProviderStateMixin {
-  AnimationController? _controller;
-
-  void _syncPulse() {
-    final shouldPulse = widget.pulse && ArcaUIControls.resolveMotionIntensity(context) == .full;
-    if (shouldPulse && _controller == null) {
-      _controller = AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 1400),
-      )..repeat();
-    } else if (!shouldPulse && _controller != null) {
-      _controller?.dispose();
-      _controller = null;
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncPulse();
-  }
-
-  @override
-  void didUpdateWidget(_StatusDot oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncPulse();
-  }
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
-
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final decoration = BoxDecoration(color: color, borderRadius: ArcaRadii.pill);
+
     final coreDot = DecoratedBox(
-      decoration: BoxDecoration(color: widget.color, borderRadius: ArcaRadii.pill),
+      decoration: decoration,
       child: const SizedBox(width: 6.0, height: 6.0),
     );
 
-    final controller = _controller;
-    if (controller == null) return coreDot;
+    return switch (pulse) {
+      false => coreDot,
+      _ => SizedBox(
+        width: 10.0,
+        height: 10.0,
+        child: Stack(
+          alignment: .center,
+          children: [
+            RepeatingAnimationBuilder(
+              animatable: Tween<double>(begin: 0.0, end: 1.0).chain(
+                CurveTween(curve: Curves.easeOut),
+              ),
+              duration: ArcaDurations.pulsingAnimation,
+              repeatMode: .restart,
+              paused: !(ArcaUIControls.enableAnimations && ArcaUIControls.motionIntensity.pulseEnabled),
+              builder: (context, value, child) {
+                final scale = 0.7 + value * 1.1;
+                final opacity = (1.0 - value) * 0.55;
 
-    return SizedBox(
-      width: 10.0,
-      height: 10.0,
-      child: Stack(
-        alignment: .center,
-        children: [
-          AnimatedBuilder(
-            animation: controller,
-            builder: (context, _) {
-              final t = Curves.easeOut.transform(controller.value);
-              return Transform.scale(
-                scale: 0.7 + t * 1.1,
-                child: Opacity(
-                  opacity: (1.0 - t) * 0.55,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: widget.color,
-                      borderRadius: ArcaRadii.pill,
+                return Transform.scale(
+                  scale: scale,
+                  child: Opacity(
+                    opacity: opacity,
+                    child: DecoratedBox(
+                      decoration: decoration,
+                      child: const SizedBox(width: 8.0, height: 8.0),
                     ),
-                    child: const SizedBox(width: 8.0, height: 8.0),
                   ),
-                ),
-              );
-            },
-          ),
-          coreDot,
-        ],
+                );
+              },
+            ),
+            coreDot,
+          ],
+        ),
       ),
-    );
+    };
   }
 }

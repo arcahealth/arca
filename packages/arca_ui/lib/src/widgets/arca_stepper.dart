@@ -77,10 +77,7 @@ class _ArcaStepperState extends State<ArcaStepper> {
                   children: [
                     ClipRect(
                       child: AnimatedSwitcher(
-                        duration: ArcaUIControls.resolveDuration(
-                          const Duration(milliseconds: 240),
-                          context,
-                        ),
+                        duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 200)),
                         switchInCurve: Curves.easeOutCubic,
                         switchOutCurve: Curves.easeInCubic,
                         transitionBuilder: (child, animation) {
@@ -179,16 +176,10 @@ class _StepperActionState extends State<_StepperAction> {
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
           child: AnimatedScale(
-            duration: ArcaUIControls.resolveDuration(
-              const Duration(milliseconds: 90),
-              context,
-            ),
-            scale: widget.enabled && _isPressed ? ArcaUIControls.resolveScale(0.90, context) : 1.0,
+            duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
+            scale: widget.enabled && _isPressed ? ArcaUIControls.resolveScale(0.90) : 1.0,
             child: AnimatedContainer(
-              duration: ArcaUIControls.resolveDuration(
-                const Duration(milliseconds: 100),
-                context,
-              ),
+              duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
               width: 48.0,
               height: 48.0,
               decoration: BoxDecoration(

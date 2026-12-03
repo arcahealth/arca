@@ -7,50 +7,31 @@ void main() {
   tearDown(ArcaUIControls.reset);
 
   group('ArcaUIControls', () {
-    test('resolves duration and scale according to motion intensity', () {
+    test('resolves duration, scale, and motionsEnabled from flags', () {
       const base = Duration(milliseconds: 200);
 
-      expect(ArcaUIControls.resolveMotionIntensity(), ArcaMotionIntensity.full);
+      expect(ArcaUIControls.motionsEnabled, isTrue);
       expect(ArcaUIControls.resolveDuration(base), base);
       expect(ArcaUIControls.resolveScale(0.90), 0.90);
 
-      ArcaUIControls.animationIntensity = .reduced;
-      expect(
-        ArcaUIControls.resolveMotionIntensity(),
-        ArcaMotionIntensity.reduced,
-      );
+      ArcaUIControls.motionIntensity = .reduced;
+      expect(ArcaUIControls.motionsEnabled, isTrue);
       expect(
         ArcaUIControls.resolveDuration(base),
         const Duration(milliseconds: 100),
       );
       expect(ArcaUIControls.resolveScale(0.90), closeTo(0.95, 1e-6));
 
-      ArcaUIControls.animationIntensity = .off;
-      expect(ArcaUIControls.resolveMotionIntensity(), ArcaMotionIntensity.off);
+      ArcaUIControls.motionIntensity = .off;
+      expect(ArcaUIControls.motionsEnabled, isFalse);
       expect(ArcaUIControls.resolveDuration(base), Duration.zero);
       expect(ArcaUIControls.resolveScale(0.90), 1.0);
 
-      ArcaUIControls.animationIntensity = .full;
+      ArcaUIControls.motionIntensity = .full;
       ArcaUIControls.enableAnimations = false;
-      expect(ArcaUIControls.animationsEnabled(), isFalse);
+      expect(ArcaUIControls.motionsEnabled, isFalse);
       expect(ArcaUIControls.resolveDuration(base), Duration.zero);
-    });
-
-    testWidgets('respects MediaQuery disableAnimations', (tester) async {
-      late ArcaMotionIntensity resolved;
-
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: Builder(
-            builder: (context) {
-              resolved = ArcaUIControls.resolveMotionIntensity(context);
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-      );
-      expect(resolved, ArcaMotionIntensity.off);
+      expect(ArcaUIControls.resolveScale(0.90), 1.0);
     });
 
     testWidgets('gates HapticFeedback calls via enableHapticFeedback', (

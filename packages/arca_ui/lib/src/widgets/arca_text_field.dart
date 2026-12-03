@@ -119,10 +119,7 @@ class _ArcaTextFieldState extends State<ArcaTextField> {
               onTap: widget.enabled ? () => _effectiveFocusNode.requestFocus() : null,
               behavior: .opaque,
               child: AnimatedContainer(
-                duration: ArcaUIControls.resolveDuration(
-                  const Duration(milliseconds: 140),
-                  context,
-                ),
+                duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
                 curve: Curves.easeOut,
                 constraints: const BoxConstraints(minHeight: 48.0),
                 padding: const EdgeInsets.symmetric(

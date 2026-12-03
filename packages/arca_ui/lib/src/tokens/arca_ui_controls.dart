@@ -1,7 +1,4 @@
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 
 /// Controls how much motion `arca_ui` widgets apply.
 enum ArcaMotionIntensity {
@@ -12,7 +9,10 @@ enum ArcaMotionIntensity {
   reduced,
 
   /// Full design-system motion, transitions, and ambient indicators.
-  full,
+  full;
+
+  /// Convenience getter for checking whether pulse animations should be shown.
+  bool get pulseEnabled => this == .full;
 }
 
 /// Global runtime UI controls for `arca_ui` motion and haptic feedback.
@@ -28,50 +28,33 @@ abstract final class ArcaUIControls {
   static bool enableAnimations = true;
 
   /// Motion intensity when [enableAnimations] is `true`.
-  static ArcaMotionIntensity animationIntensity = .full;
+  static ArcaMotionIntensity motionIntensity = .full;
 
   /// Resets all control flags to their default values.
   static void reset() {
     enableHapticFeedback = true;
     enableAnimations = true;
-    animationIntensity = .full;
+    motionIntensity = .full;
   }
 
-  /// Whether the host OS currently requests reduced or disabled animations.
-  static bool isSystemReducedMotion([BuildContext? context]) {
-    if (context != null) {
-      final mediaDisable = MediaQuery.maybeDisableAnimationsOf(context);
-      if (mediaDisable != null) return mediaDisable;
-    }
-    return PlatformDispatcher.instance.accessibilityFeatures.disableAnimations;
-  }
+  /// Whether motions are effectively enabled.
+  ///
+  /// Convenience getter for inferring whether to
+  /// display animations based on [enableAnimations] & [motionIntensity]
+  static bool get motionsEnabled => (enableAnimations && motionIntensity != .off);
 
-  /// Resolves the effective [ArcaMotionIntensity] for [context].
-  static ArcaMotionIntensity resolveMotionIntensity([BuildContext? context]) {
-    if (!enableAnimations || animationIntensity == .off) {
-      return .off;
-    }
-    if (isSystemReducedMotion(context)) {
-      return .off;
-    }
-    return animationIntensity;
-  }
-
-  /// Whether animations are effectively enabled for [context].
-  static bool animationsEnabled([BuildContext? context]) => resolveMotionIntensity(context) != .off;
-
-  /// Scales [base] duration according to the effective motion intensity.
-  static Duration resolveDuration(Duration base, [BuildContext? context]) => switch (resolveMotionIntensity(context)) {
-    .off => Duration.zero,
-    .reduced => Duration(microseconds: (base.inMicroseconds * 0.5).round()),
-    .full => base,
+  /// Scales [base] duration according to the effective [motionIntensity].
+  static Duration resolveDuration(Duration base) => switch ((enableAnimations, motionIntensity)) {
+    (true, .full) => base,
+    (true, .reduced) => .new(microseconds: (base.inMicroseconds * 0.5).round()),
+    _ => .zero,
   };
 
-  /// Scales a target press/hover [scale] factor toward `1.0` when motion is reduced or off.
-  static double resolveScale(double scale, [BuildContext? context]) => switch (resolveMotionIntensity(context)) {
-    .off => 1.0,
-    .reduced => 1.0 + (scale - 1.0) * 0.5,
-    .full => scale,
+  /// Scales a target press/hover [scale] factor toward `1.0` when [motionIntensity] is reduced or off.
+  static double resolveScale(double scale) => switch ((enableAnimations, motionIntensity)) {
+    (true, .full) => scale,
+    (true, .reduced) => 1.0 + (scale - 1.0) * 0.5,
+    _ => 1.0,
   };
 
   /// Triggers [HapticFeedback.selectionClick] when [enableHapticFeedback] is `true`.
