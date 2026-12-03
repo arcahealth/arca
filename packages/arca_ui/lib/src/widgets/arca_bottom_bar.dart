@@ -2,40 +2,34 @@ import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
 
-/// Bottom action and navigation bar for Arca screens.
+/// Bottom or inline action bar for Arca screens.
 ///
-/// Anchors navigation actions (back, continue, proceed) comfortably
-/// within thumb reach at the bottom of the screen. When both [leading]
-/// and [trailing] are provided, they are evenly spaced side-by-side.
-class ArcaBottomBar extends StatelessWidget {
-  const ArcaBottomBar({
-    super.key,
-    this.leading,
-    this.trailing,
-    this.child,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: ArcaSpacing.lg,
-      vertical: ArcaSpacing.md,
-    ),
-    this.showTopDivider = true,
-  });
-
-  final Widget? leading;
-  final Widget? trailing;
-  final Widget? child;
-  final EdgeInsetsGeometry padding;
-  final bool showTopDivider;
-
+/// Anchors primary and secondary actions within thumb reach at the bottom of
+/// a screen, or renders inline inside scrollable content when [inline] is true.
+/// When both [leading] and [trailing] are provided, they are evenly spaced.
+class const ArcaBottomBar({
+  super.key,
+  final Widget? leading,
+  final Widget? trailing,
+  final Widget? child,
+  final EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
+    horizontal: ArcaSpacing.md,
+    vertical: ArcaSpacing.sm,
+  ),
+  final bool showTopDivider = true,
+  final bool inline = false,
+  final Color? backgroundColor,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    Widget content;
+    final Widget content;
     if (child != null) {
       content = child!;
     } else if (leading != null && trailing != null) {
       content = Row(
         children: [
           Expanded(child: leading!),
-          const SizedBox(width: ArcaSpacing.md),
+          const SizedBox(width: ArcaSpacing.sm),
           Expanded(child: trailing!),
         ],
       );
@@ -47,17 +41,32 @@ class ArcaBottomBar extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      decoration: showTopDivider
-          ? const BoxDecoration(
-              color: ArcaColors.background,
-              border: Border(
-                top: BorderSide(color: ArcaColors.borderSubtle, width: 1.0),
-              ),
-            )
-          : const BoxDecoration(color: ArcaColors.background),
-      padding: padding,
-      child: content,
+    if (inline) {
+      return Padding(
+        padding: padding,
+        child: content,
+      );
+    }
+
+    final colors = ArcaTheme.of(context);
+    final effectiveBackground = backgroundColor ?? colors.surface;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: effectiveBackground,
+        border: showTopDivider
+            ? Border(
+                top: BorderSide(color: colors.borderSubtle, width: 1.0),
+              )
+            : null,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: padding,
+          child: content,
+        ),
+      ),
     );
   }
 }

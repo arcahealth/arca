@@ -4,28 +4,69 @@ import '../tokens/tokens.dart';
 
 /// Top-level layout container for Arca screens.
 ///
-/// Provides a consistent background surface, safe area insets handling,
-/// and optional header pinning without dependencies on Material Scaffold.
+/// Supports both sliver-based scrollable layouts ([slivers], including
+/// [ArcaSliverHeader]) and standard [body] layouts, with optional pinned
+/// [header], [bottomBar], and top-level [navigationBar].
 class const ArcaScaffold({
-  required final Widget body,
   super.key,
+  final Widget? body,
+  final List<Widget>? slivers,
   final Widget? header,
-  final Color backgroundColor = ArcaColors.background,
   final Widget? bottomBar,
+  final Widget? navigationBar,
+  final Color? backgroundColor,
+  final ScrollController? scrollController,
 }) extends StatelessWidget {
+  this
+    : assert(
+        body != null || slivers != null,
+        'ArcaScaffold requires either body or slivers.',
+      );
+
   @override
   Widget build(BuildContext context) {
+    final colors = ArcaTheme.of(context);
+    final effectiveBackground = backgroundColor ?? colors.background;
+    final hasBottomChrome = bottomBar != null || navigationBar != null;
+
+    final Widget mainContent;
+    if (slivers != null) {
+      mainContent = CustomScrollView(
+        controller: scrollController,
+        slivers: [
+          ...slivers!,
+          if (!hasBottomChrome)
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: MediaQuery.paddingOf(context).bottom + ArcaSpacing.md,
+              ),
+            ),
+        ],
+      );
+    } else {
+      mainContent = body!;
+    }
+
     return ColoredBox(
-      color: backgroundColor,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            ?header,
-            Expanded(child: body),
-            ?bottomBar,
-          ],
-        ),
+      color: effectiveBackground,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Expanded(
+            child: SafeArea(
+              bottom: !hasBottomChrome,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  ?header,
+                  Expanded(child: mainContent),
+                ],
+              ),
+            ),
+          ),
+          ?bottomBar,
+          ?navigationBar,
+        ],
       ),
     );
   }

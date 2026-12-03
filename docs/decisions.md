@@ -95,6 +95,6 @@ Superseded by 2026-11-15: Flutter Bridge (CircuitProvider and CircuitState) for 
 
 ## 2026-12-02: System-Adaptive Soft-Modern Design System (`arca_ui` v2)
 - **Status:** agreed
-- **Choice:** Replace the pitch-black `0px` boxy Swiss/Neo-brutalist system and rigid 3-part Header/Content/Footer chrome with a system-adaptive (light & dark) soft-modern clinical design system: humanist sans (`Plus Jakarta Sans` + tabular numerals), tonal slate/paper surfaces, `8–12 px` cards/inputs with pill/capsule actions and badges, and scrollable content with compact collapsing headers and inline/floating actions.
+- **Choice:** Replace the pitch-black `0px` boxy Swiss/Neo-brutalist system and rigid 3-part Header/Content/Footer chrome with a system-adaptive (light & dark) soft-modern clinical design system: humanist sans (`Plus Jakarta Sans` + tabular numerals), tonal slate/paper surfaces, `8–12 px` cards/inputs/actions with pill badges, and scrollable content with compact collapsing headers and inline actions.
 - **Reason:** Reduces vertical chrome overhead so content has room to breathe, avoids boxy composition, and balances modern appeal with high-legibility, low-step UX for all ages.
 - **Alternative rejected:** Keeping pure-black `0px`-radius Neo-brutalist surfaces and fixed Header/Body/Footer scaffolds.

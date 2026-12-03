@@ -1,24 +1,29 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
 
-enum ArcaButtonVariant { primary, secondary, ghost }
+enum ArcaButtonVariant { primary, secondary, tonal, ghost, destructive }
 
-/// Accessible, foundation-first button widget for Arca.
+enum ArcaButtonSize { compact, regular, large }
+
+/// Tactile, system-adaptive button for Arca.
 ///
-/// Complies with mobile accessibility guidelines: enforces a minimum 48x48 dp
-/// tap target, supports keyboard focus, and embeds accessibility semantics.
-/// Follows Swiss / Typographic Minimalist design: stark flat surfaces,
-/// 1px architectural lines, zero faux drop-shadows, and automatic icon color inheritance.
+/// Features haptic feedback, keyboard focus ring, loading/success state
+/// transitions, and a minimum 48x48 dp hit target.
 class const ArcaButton({
   required final String label,
   required final VoidCallback? onPressed,
   super.key,
   final ArcaButtonVariant variant = .primary,
+  final ArcaButtonSize size = .regular,
   final Widget? leadingIcon,
   final Widget? trailingIcon,
   final Widget? icon,
   final bool isLoading = false,
+  final bool isSuccess = false,
   final String? semanticsLabel,
 }) extends StatefulWidget {
   @override
@@ -28,57 +33,178 @@ class const ArcaButton({
 class _ArcaButtonState extends State<ArcaButton> {
   bool _isPressed = false;
   bool _isHovered = false;
+  bool _isFocused = false;
 
-  bool get _isEnabled => widget.onPressed != null && !widget.isLoading;
+  bool get _isEnabled => widget.onPressed != null && !widget.isLoading && !widget.isSuccess;
 
-  Color get _backgroundColor {
-    if (!_isEnabled) return ArcaColors.surfaceSubtle;
-    switch (widget.variant) {
-      case .primary:
-        if (_isPressed) return const Color(0xFFD4D4D4);
-        if (_isHovered) return ArcaColors.primaryHover;
-        return ArcaColors.primary;
-      case .secondary:
-        if (_isPressed) return ArcaColors.surfaceElevated;
-        if (_isHovered) return ArcaColors.surfaceElevated;
-        return ArcaColors.surface;
-      case .ghost:
-        if (_isPressed || _isHovered) return ArcaColors.surfaceSubtle;
-        return const Color(0x00000000);
+  double get _minHeight => switch (widget.size) {
+    .compact || .regular => 48.0,
+    .large => 54.0,
+  };
+
+  EdgeInsets get _padding => switch (widget.size) {
+    .compact => const EdgeInsets.symmetric(
+      horizontal: ArcaSpacing.md,
+      vertical: ArcaSpacing.xs,
+    ),
+    .regular => const EdgeInsets.symmetric(
+      horizontal: ArcaSpacing.lg,
+      vertical: ArcaSpacing.sm,
+    ),
+    .large => const EdgeInsets.symmetric(
+      horizontal: ArcaSpacing.xl,
+      vertical: ArcaSpacing.md,
+    ),
+  };
+
+  Color _backgroundColor(ArcaColorScheme colors) {
+    if (widget.isSuccess) return colors.success;
+    if (!_isEnabled && !widget.isLoading) {
+      return widget.variant == .ghost ? const Color(0x00000000) : colors.surfaceSubtle;
     }
+    return switch (widget.variant) {
+      .primary => _isPressed || _isHovered ? colors.primaryHover : colors.primary,
+      .secondary => (_isPressed || _isHovered) ? colors.surfaceSubtle : colors.surfaceElevated,
+      .tonal =>
+        (_isPressed || _isHovered)
+            ? colors.primary.withValues(
+                alpha: colors.brightness == .dark ? 0.24 : 0.16,
+              )
+            : colors.primarySubtle,
+      .ghost => (_isPressed || _isHovered) ? colors.surfaceSubtle : const Color(0x00000000),
+      .destructive => _isPressed || _isHovered ? Color.lerp(colors.danger, colors.textPrimary, 0.14)! : colors.danger,
+    };
   }
 
-  Color get _textColor {
-    if (!_isEnabled) return ArcaColors.textMuted;
-    switch (widget.variant) {
-      case .primary:
-        return ArcaColors.textInverse;
-      case .secondary:
-      case .ghost:
-        return ArcaColors.textPrimary;
-    }
+  Color _foregroundColor(ArcaColorScheme colors) {
+    if (widget.isSuccess) return colors.onPrimary;
+    if (!_isEnabled && !widget.isLoading) return colors.textMuted;
+    return switch (widget.variant) {
+      .primary || .destructive => colors.onPrimary,
+      .tonal => colors.primary,
+      .secondary || .ghost => colors.textPrimary,
+    };
   }
 
-  Border? get _border {
-    if (!_isEnabled) {
-      return widget.variant == .secondary ? Border.all(color: ArcaColors.borderSubtle, width: 1.0) : null;
+  Border? _border(ArcaColorScheme colors) {
+    if (_isFocused && _isEnabled) {
+      return Border.all(color: colors.primary, width: 2.0);
     }
-    switch (widget.variant) {
-      case .primary:
-        return null;
-      case .secondary:
-        final borderColor = _isHovered ? ArcaColors.border : ArcaColors.borderSubtle;
-        return Border.all(color: borderColor, width: 1.0);
-      case .ghost:
-        return null;
+    return switch (widget.variant) {
+      .primary || .destructive => Border.all(
+        color: colors.onPrimary.withValues(alpha: 0.14),
+        width: 1.0,
+      ),
+      .tonal => Border.all(
+        color: colors.primary.withValues(
+          alpha: colors.brightness == .dark ? 0.30 : 0.18,
+        ),
+        width: 1.0,
+      ),
+      .secondary => Border.all(
+        color: _isEnabled && _isHovered ? colors.border : colors.borderSubtle,
+        width: 1.0,
+      ),
+      .ghost => null,
+    };
+  }
+
+  List<BoxShadow>? _shadows(ArcaColorScheme colors) {
+    if (!_isEnabled || _isPressed || widget.variant == .ghost) return null;
+    if (widget.variant == .primary || widget.variant == .destructive) {
+      final shadowColor = widget.variant == .destructive ? colors.danger : colors.primary;
+      return [
+        BoxShadow(
+          color: shadowColor.withValues(
+            alpha: colors.brightness == .dark ? 0.28 : 0.22,
+          ),
+          blurRadius: _isHovered ? 14.0 : 8.0,
+          offset: const Offset(0.0, 3.0),
+        ),
+      ];
     }
+    if (widget.variant == .secondary && colors.brightness == .light) {
+      return const [
+        BoxShadow(
+          color: Color(0x0D1C1917),
+          blurRadius: 4.0,
+          offset: Offset(0.0, 1.5),
+        ),
+      ];
+    }
+    return null;
+  }
+
+  void _handleTapDown(TapDownDetails _) {
+    if (!_isEnabled) return;
+    HapticFeedback.lightImpact();
+    setState(() => _isPressed = true);
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = ArcaTheme.of(context);
+    final fgColor = _foregroundColor(colors);
     final effectiveLabel = widget.semanticsLabel ?? widget.label;
     final effectiveLeading = widget.leadingIcon;
     final effectiveTrailing = widget.trailingIcon ?? widget.icon;
+
+    final Widget content;
+    if (widget.isLoading) {
+      content = _ButtonSpinner(
+        key: const ValueKey('loading'),
+        color: fgColor,
+        size: 18.0,
+      );
+    } else if (widget.isSuccess) {
+      content = Row(
+        key: const ValueKey('success'),
+        mainAxisSize: .min,
+        mainAxisAlignment: .center,
+        children: [
+          _CheckMarkIcon(color: fgColor, size: 16.0),
+          const SizedBox(width: ArcaSpacing.xs),
+          Text(
+            widget.label,
+            style: ArcaTypography.button.copyWith(color: fgColor),
+            maxLines: 1,
+            overflow: .ellipsis,
+          ),
+        ],
+      );
+    } else {
+      content = IconTheme.merge(
+        key: const ValueKey('idle'),
+        data: IconThemeData(color: fgColor, size: 18.0),
+        child: Row(
+          mainAxisSize: .min,
+          mainAxisAlignment: .center,
+          children: [
+            if (effectiveLeading != null) ...[
+              effectiveLeading,
+              const SizedBox(width: ArcaSpacing.xs),
+            ],
+            Flexible(
+              child: Text(
+                widget.label,
+                style: ArcaTypography.button.copyWith(color: fgColor),
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ),
+            if (effectiveTrailing != null) ...[
+              const SizedBox(width: ArcaSpacing.xs),
+              AnimatedSlide(
+                duration: const Duration(milliseconds: 140),
+                curve: Curves.easeOutCubic,
+                offset: _isHovered ? const Offset(0.12, 0.0) : Offset.zero,
+                child: effectiveTrailing,
+              ),
+            ],
+          ],
+        ),
+      );
+    }
 
     return Semantics(
       button: true,
@@ -89,66 +215,39 @@ class _ArcaButtonState extends State<ArcaButton> {
       child: FocusableActionDetector(
         enabled: _isEnabled,
         onShowHoverHighlight: (hovered) => setState(() => _isHovered = hovered),
+        onShowFocusHighlight: (focused) => setState(() => _isFocused = focused),
         child: GestureDetector(
           onTap: _isEnabled ? widget.onPressed : null,
-          onTapDown: _isEnabled ? (_) => setState(() => _isPressed = true) : null,
+          onTapDown: _handleTapDown,
           onTapUp: _isEnabled ? (_) => setState(() => _isPressed = false) : null,
           onTapCancel: () => setState(() => _isPressed = false),
           behavior: .opaque,
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 80),
-            opacity: _isEnabled && _isPressed ? 0.8 : 1.0,
+          child: AnimatedScale(
+            duration: const Duration(milliseconds: 120),
+            curve: Curves.easeOutCubic,
+            scale: _isEnabled && _isPressed ? 0.97 : 1.0,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 100),
-              constraints: const BoxConstraints(
-                minHeight: 48.0,
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOutCubic,
+              constraints: BoxConstraints(
+                minHeight: _minHeight,
                 minWidth: 48.0,
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: ArcaSpacing.md,
-                vertical: ArcaSpacing.sm,
-              ),
+              padding: _padding,
               decoration: BoxDecoration(
-                color: _backgroundColor,
-                borderRadius: ArcaRadii.none,
-                border: _border,
+                color: _backgroundColor(colors),
+                borderRadius: ArcaRadii.md,
+                border: _border(colors),
+                boxShadow: _shadows(colors),
               ),
               child: Center(
                 widthFactor: 1.0,
                 heightFactor: 1.0,
-                child: widget.isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: Text('...', style: ArcaTypography.button),
-                      )
-                    : IconTheme.merge(
-                        data: IconThemeData(color: _textColor, size: 18.0),
-                        child: Row(
-                          mainAxisSize: .min,
-                          mainAxisAlignment: .center,
-                          children: [
-                            if (effectiveLeading != null) ...[
-                              effectiveLeading,
-                              const SizedBox(width: ArcaSpacing.xs),
-                            ],
-                            Flexible(
-                              child: Text(
-                                widget.label,
-                                style: ArcaTypography.button.copyWith(
-                                  color: _textColor,
-                                ),
-                                maxLines: 1,
-                                overflow: .ellipsis,
-                              ),
-                            ),
-                            if (effectiveTrailing != null) ...[
-                              const SizedBox(width: ArcaSpacing.xs),
-                              effectiveTrailing,
-                            ],
-                          ],
-                        ),
-                      ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOutCubic,
+                  child: content,
+                ),
               ),
             ),
           ),
@@ -156,4 +255,113 @@ class _ArcaButtonState extends State<ArcaButton> {
       ),
     );
   }
+}
+
+class const _CheckMarkIcon({
+  required final Color color,
+  required final double size,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _CheckPainter(color: color),
+  );
+}
+
+class _CheckPainter extends CustomPainter {
+  const _CheckPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = .stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = .round
+      ..strokeJoin = .round;
+
+    final path = Path()
+      ..moveTo(size.width * 0.18, size.height * 0.52)
+      ..lineTo(size.width * 0.42, size.height * 0.76)
+      ..lineTo(size.width * 0.84, size.height * 0.26);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_CheckPainter oldDelegate) => oldDelegate.color != color;
+}
+
+class const _ButtonSpinner({
+  required final Color color,
+  required final double size,
+  super.key,
+}) extends StatefulWidget {
+  @override
+  State<_ButtonSpinner> createState() => _ButtonSpinnerState();
+}
+
+class _ButtonSpinnerState extends State<_ButtonSpinner> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => Transform.rotate(
+        angle: _controller.value * 2.0 * math.pi,
+        child: CustomPaint(
+          size: Size.square(widget.size),
+          painter: _SpinnerPainter(color: widget.color),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpinnerPainter extends CustomPainter {
+  const _SpinnerPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const strokeWidth = 2.0;
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = .stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = .round;
+
+    paint.color = color.withValues(alpha: 0.2);
+    canvas.drawArc(
+      rect.deflate(strokeWidth / 2),
+      0.0,
+      2.0 * math.pi,
+      false,
+      paint,
+    );
+
+    paint.color = color;
+    canvas.drawArc(
+      rect.deflate(strokeWidth / 2),
+      0.0,
+      1.35 * math.pi,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SpinnerPainter oldDelegate) => oldDelegate.color != color;
 }

@@ -103,33 +103,44 @@ Widget previewArcaRadii() => Row(
   ],
 );
 
-@Preview(name: 'Badges', group: 'Indicators', wrapper: arcaPreviewWrapper)
-Widget previewArcaBadges() => const Wrap(
-  spacing: ArcaSpacing.xs,
-  runSpacing: ArcaSpacing.xs,
-  children: [
-    ArcaBadge(label: 'NORMAL', variant: .normal),
-    ArcaBadge(label: 'WARNING', variant: .warning),
-    ArcaBadge(label: 'CRITICAL', variant: .critical),
-    ArcaBadge(label: 'INFO', variant: .info),
-    ArcaBadge(label: 'NEUTRAL', variant: .neutral),
-  ],
+@Preview(name: 'Badges', group: 'Indicators')
+Widget previewArcaBadges() => const Directionality(
+  textDirection: .ltr,
+  child: Row(
+    mainAxisSize: .min,
+    crossAxisAlignment: .start,
+    children: [
+      _LightDarkBadgeShowcase(title: 'Light', scheme: ArcaColorScheme.light),
+      SizedBox(width: ArcaSpacing.md),
+      _LightDarkBadgeShowcase(title: 'Dark', scheme: ArcaColorScheme.dark),
+    ],
+  ),
 );
 
-@Preview(name: 'Buttons', group: 'Actions', wrapper: arcaPreviewWrapper)
-Widget previewArcaButtons() => SizedBox(
-  width: 280,
-  child: Column(
+@Preview(name: 'Buttons', group: 'Actions')
+Widget previewArcaButtons() => const Directionality(
+  textDirection: .ltr,
+  child: Row(
     mainAxisSize: .min,
-    crossAxisAlignment: .stretch,
+    crossAxisAlignment: .start,
     children: [
-      ArcaButton(label: 'Primary Action', onPressed: () {}),
-      const SizedBox(height: ArcaSpacing.sm),
-      ArcaButton(label: 'Secondary Action', variant: .secondary, onPressed: () {}),
-      const SizedBox(height: ArcaSpacing.sm),
-      ArcaButton(label: 'Ghost Action', variant: .ghost, onPressed: () {}),
-      const SizedBox(height: ArcaSpacing.sm),
-      const ArcaButton(label: 'Disabled Action', onPressed: null),
+      _LightDarkButtonShowcase(title: 'Light', scheme: ArcaColorScheme.light),
+      SizedBox(width: ArcaSpacing.md),
+      _LightDarkButtonShowcase(title: 'Dark', scheme: ArcaColorScheme.dark),
+    ],
+  ),
+);
+
+@Preview(name: 'Segmented & Stepper', group: 'Actions')
+Widget previewArcaSegmentedAndStepper() => const Directionality(
+  textDirection: .ltr,
+  child: Row(
+    mainAxisSize: .min,
+    crossAxisAlignment: .start,
+    children: [
+      _LightDarkControlsShowcase(title: 'Light', scheme: ArcaColorScheme.light),
+      SizedBox(width: ArcaSpacing.md),
+      _LightDarkControlsShowcase(title: 'Dark', scheme: ArcaColorScheme.dark),
     ],
   ),
 );
@@ -183,17 +194,16 @@ Widget previewArcaHeader() => ArcaHeader(
   trailing: ArcaButton(label: 'Add', variant: .secondary, onPressed: () {}),
 );
 
-@Preview(name: 'Progress Bar', group: 'Indicators', wrapper: arcaPreviewWrapper)
-Widget previewArcaProgressBar() => const SizedBox(
-  width: 280,
-  child: Column(
+@Preview(name: 'Progress Bar', group: 'Indicators')
+Widget previewArcaProgressBar() => const Directionality(
+  textDirection: .ltr,
+  child: Row(
     mainAxisSize: .min,
+    crossAxisAlignment: .start,
     children: [
-      ArcaProgressBar(value: 0.25),
-      SizedBox(height: ArcaSpacing.md),
-      ArcaProgressBar(value: 0.65),
-      SizedBox(height: ArcaSpacing.md),
-      ArcaProgressBar(value: 1.0, progressColor: ArcaColors.success),
+      _LightDarkProgressShowcase(title: 'Light', scheme: ArcaColorScheme.light),
+      SizedBox(width: ArcaSpacing.md),
+      _LightDarkProgressShowcase(title: 'Dark', scheme: ArcaColorScheme.dark),
     ],
   ),
 );
@@ -225,7 +235,7 @@ Widget previewArcaScaffold() => Directionality(
   child: ArcaScaffold(
     header: const ArcaHeader(
       title: 'Arca Design System',
-      subtitle: 'Swiss typographic minimalism',
+      subtitle: 'Adaptive soft-modern clinical UI',
     ),
     body: Padding(
       padding: const EdgeInsets.all(ArcaSpacing.lg),
@@ -254,6 +264,85 @@ Widget previewArcaScaffold() => Directionality(
     ),
   ),
 );
+
+@Preview(
+  name: 'Navigation Bar',
+  group: 'Layout',
+  size: PreviewSizes.bar,
+  wrapper: arcaPreviewWrapper,
+)
+Widget previewArcaNavigationBar() => ArcaNavigationBar(
+  selectedIndex: 0,
+  onSelected: (_) {},
+  items: const [
+    ArcaNavigationItem(label: 'Vault', icon: _PreviewGlyph('V')),
+    ArcaNavigationItem(label: 'Records', icon: _PreviewGlyph('R'), showBadge: true),
+    ArcaNavigationItem(label: 'Settings', icon: _PreviewGlyph('S')),
+  ],
+);
+
+@Preview(
+  name: 'Scrollable Scaffold',
+  group: 'Layout',
+  size: PreviewSizes.scaffold,
+)
+Widget previewArcaScrollableScaffold() => Directionality(
+  textDirection: .ltr,
+  child: ArcaScaffold(
+    slivers: [
+      ArcaSliverHeader(
+        title: 'Health Vault',
+        subtitle: 'Encrypted on-device clinical records',
+        trailing: ArcaButton(
+          label: 'Add',
+          variant: .secondary,
+          onPressed: () {},
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.all(ArcaSpacing.md),
+        sliver: SliverList.separated(
+          itemCount: 4,
+          separatorBuilder: (_, _) => const SizedBox(height: ArcaSpacing.sm),
+          itemBuilder: (context, index) => ArcaCard(
+            child: Text(
+              'Clinical Record #${index + 1}',
+              style: ArcaTypography.body,
+            ),
+          ),
+        ),
+      ),
+    ],
+    navigationBar: ArcaNavigationBar(
+      selectedIndex: 0,
+      onSelected: (_) {},
+      items: const [
+        ArcaNavigationItem(label: 'Vault', icon: _PreviewGlyph('V')),
+        ArcaNavigationItem(label: 'Records', icon: _PreviewGlyph('R')),
+        ArcaNavigationItem(label: 'Settings', icon: _PreviewGlyph('S')),
+      ],
+    ),
+  ),
+);
+
+class const _PreviewGlyph(final String glyph) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final iconTheme = IconTheme.of(context);
+    return SizedBox.square(
+      dimension: iconTheme.size ?? 20.0,
+      child: Center(
+        child: Text(
+          glyph,
+          style: ArcaTypography.label.copyWith(
+            color: iconTheme.color,
+            height: 1.0,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _PreviewTextField extends StatefulWidget {
   const _PreviewTextField();
@@ -364,6 +453,277 @@ class _RadiusSample extends StatelessWidget {
         border: Border.all(color: colors.border),
       ),
       child: Text(label, style: ArcaTypography.caption),
+    );
+  }
+}
+
+class const _LightDarkBadgeShowcase({
+  required final String title,
+  required final ArcaColorScheme scheme,
+}) extends StatefulWidget {
+  @override
+  State<_LightDarkBadgeShowcase> createState() => _LightDarkBadgeShowcaseState();
+}
+
+class _LightDarkBadgeShowcaseState extends State<_LightDarkBadgeShowcase> {
+  @override
+  Widget build(BuildContext context) {
+    return ArcaTheme(
+      colors: widget.scheme,
+      child: Container(
+        width: 270,
+        padding: const EdgeInsets.all(ArcaSpacing.md),
+        decoration: BoxDecoration(
+          color: widget.scheme.background,
+          borderRadius: ArcaRadii.md,
+          border: Border.all(color: widget.scheme.borderSubtle),
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            Text(
+              widget.title,
+              style: ArcaTypography.label.copyWith(
+                color: widget.scheme.textMuted,
+              ),
+            ),
+            const SizedBox(height: ArcaSpacing.sm),
+            const Wrap(
+              spacing: ArcaSpacing.xs,
+              runSpacing: ArcaSpacing.xs,
+              children: [
+                ArcaBadge(label: 'Normal', variant: .normal),
+                ArcaBadge(label: 'Borderline', variant: .warning),
+                ArcaBadge(label: 'Critical', variant: .critical),
+                ArcaBadge(label: 'On-Device', variant: .info),
+                ArcaBadge(label: 'Archived', variant: .neutral),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _LightDarkButtonShowcase({
+  required final String title,
+  required final ArcaColorScheme scheme,
+}) extends StatefulWidget {
+  @override
+  State<_LightDarkButtonShowcase> createState() => _LightDarkButtonShowcaseState();
+}
+
+class _LightDarkButtonShowcaseState extends State<_LightDarkButtonShowcase> {
+  int _phase = 0; // 0 = idle, 1 = loading, 2 = success
+
+  Future<void> _cycleSaveState() async {
+    if (_phase != 0) return;
+    setState(() => _phase = 1);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+    setState(() => _phase = 2);
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    if (!mounted) return;
+    setState(() => _phase = 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ArcaTheme(
+      colors: widget.scheme,
+      child: Container(
+        width: 270,
+        padding: const EdgeInsets.all(ArcaSpacing.md),
+        decoration: BoxDecoration(
+          color: widget.scheme.background,
+          borderRadius: ArcaRadii.md,
+          border: Border.all(color: widget.scheme.borderSubtle),
+        ),
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .stretch,
+          children: [
+            Text(
+              widget.title,
+              style: ArcaTypography.label.copyWith(
+                color: widget.scheme.textMuted,
+              ),
+            ),
+            const SizedBox(height: ArcaSpacing.sm),
+            ArcaButton(
+              label: _phase == 2 ? 'Saved to Vault' : 'Save Record',
+              isLoading: _phase == 1,
+              isSuccess: _phase == 2,
+              onPressed: _cycleSaveState,
+            ),
+            const SizedBox(height: ArcaSpacing.xs),
+            ArcaButton(
+              label: 'Scan Document',
+              variant: .tonal,
+              onPressed: () {},
+            ),
+            const SizedBox(height: ArcaSpacing.xs),
+            ArcaButton(
+              label: 'Export Summary',
+              variant: .secondary,
+              onPressed: () {},
+            ),
+            const SizedBox(height: ArcaSpacing.xs),
+            Row(
+              children: [
+                Expanded(
+                  child: ArcaButton(
+                    label: 'Delete',
+                    variant: .destructive,
+                    onPressed: () {},
+                  ),
+                ),
+                const SizedBox(width: ArcaSpacing.xs),
+                ArcaIconButton(
+                  icon: const _PreviewGlyph('+'),
+                  semanticsLabel: 'Add item',
+                  variant: .secondary,
+                  onPressed: () {},
+                ),
+              ],
+            ),
+            const SizedBox(height: ArcaSpacing.xs),
+            ArcaButton(
+              label: 'Cancel',
+              variant: .ghost,
+              onPressed: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _LightDarkControlsShowcase({
+  required final String title,
+  required final ArcaColorScheme scheme,
+}) extends StatefulWidget {
+  @override
+  State<_LightDarkControlsShowcase> createState() => _LightDarkControlsShowcaseState();
+}
+
+class _LightDarkControlsShowcaseState extends State<_LightDarkControlsShowcase> {
+  String _unit = 'mg/dL';
+  int _dosage = 50;
+
+  @override
+  Widget build(BuildContext context) {
+    return ArcaTheme(
+      colors: widget.scheme,
+      child: Container(
+        width: 280,
+        padding: const EdgeInsets.all(ArcaSpacing.md),
+        decoration: BoxDecoration(
+          color: widget.scheme.background,
+          borderRadius: ArcaRadii.md,
+          border: Border.all(color: widget.scheme.borderSubtle),
+        ),
+        child: Column(
+          crossAxisAlignment: .start,
+          mainAxisSize: .min,
+          children: [
+            Text(
+              widget.title,
+              style: ArcaTypography.label.copyWith(
+                color: widget.scheme.textMuted,
+              ),
+            ),
+            const SizedBox(height: ArcaSpacing.sm),
+            ArcaSegmentedControl<String>(
+              selectedValue: _unit,
+              onChanged: (value) => setState(() => _unit = value),
+              segments: const [
+                ArcaSegment(value: 'mg/dL', label: 'mg/dL'),
+                ArcaSegment(value: 'mmol/L', label: 'mmol/L'),
+              ],
+            ),
+            const SizedBox(height: ArcaSpacing.md),
+            ArcaStepper(
+              value: _dosage,
+              min: 10,
+              max: 200,
+              step: 10,
+              unit: 'mg',
+              semanticsLabel: 'Dosage',
+              onChanged: (value) => setState(() => _dosage = value),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _LightDarkProgressShowcase({
+  required final String title,
+  required final ArcaColorScheme scheme,
+}) extends StatefulWidget {
+  @override
+  State<_LightDarkProgressShowcase> createState() => _LightDarkProgressShowcaseState();
+}
+
+class _LightDarkProgressShowcaseState extends State<_LightDarkProgressShowcase> {
+  double _progress = 0.5;
+
+  @override
+  Widget build(BuildContext context) {
+    return ArcaTheme(
+      colors: widget.scheme,
+      child: Container(
+        width: 270,
+        padding: const EdgeInsets.all(ArcaSpacing.md),
+        decoration: BoxDecoration(
+          color: widget.scheme.background,
+          borderRadius: ArcaRadii.md,
+          border: Border.all(color: widget.scheme.borderSubtle),
+        ),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          mainAxisSize: .min,
+          children: [
+            Text(
+              widget.title,
+              style: ArcaTypography.label.copyWith(
+                color: widget.scheme.textMuted,
+              ),
+            ),
+            const SizedBox(height: ArcaSpacing.sm),
+            ArcaProgressBar(
+              value: _progress,
+              label: 'Vault Encryption',
+              showPercentage: true,
+            ),
+            const SizedBox(height: ArcaSpacing.md),
+            ArcaProgressBar(
+              value: _progress,
+              segments: 4,
+              label: 'Onboarding Steps',
+            ),
+            const SizedBox(height: ArcaSpacing.md),
+            const ArcaProgressBar(
+              value: null,
+              label: 'Scanning Document',
+            ),
+            const SizedBox(height: ArcaSpacing.md),
+            ArcaButton(
+              label: 'Advance +25%',
+              variant: .tonal,
+              size: .compact,
+              onPressed: () => setState(() {
+                _progress = _progress >= 1.0 ? 0.25 : (_progress + 0.25);
+              }),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

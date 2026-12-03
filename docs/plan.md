@@ -1,6 +1,7 @@
 # Plan
 
 ## Done this release
+- Rebuild `packages/arca_ui` Step 2 (Layout & Chrome: scrollable `ArcaScaffold` with sliver support, compact `ArcaHeader`, collapsing `ArcaSliverHeader`, `ArcaNavigationBar`, inline/bottom `ArcaBottomBar`, and `ArcaTypography.labelSmall`).
 - Implement Settings v1 (`lib/features/settings/`): persisted measurement units (`kg`/`lb`, `°C`/`°F`, `mg/dL`/`mmol/L`) via `KeyValueStore`, `"100% On-Device"` privacy status and app version, and "Reset Onboarding" action wired via `SettingsMount` in `ArcaRouter`.
 - Migrate Arca to external `circuitry_flutter` package and decommission `lib/core/di/`.
 - Implement `CircuitProvider` and `CircuitState` Flutter bridge for Wire & Circuit DI.
@@ -11,7 +12,7 @@
 
 ## Active
 - Integrate `apple_vision_*` (iOS) and `mlkit_*` (Android) packages from `packages/` for on-device onboarding document OCR and profile extraction (`WelcomeScreen` -> `DocumentScanScreen` -> `ExtractedReviewScreen`).
-- Rebuild `packages/arca_ui` design system component-by-component (1: Foundations — Typography, Adaptive Light/Dark `ArcaTheme`, Radii, Spacing; 2: Layout & Chrome; 3: Core Components; 4: System Overlays — sheets, menus, nav bar).
+- Rebuild `packages/arca_ui` design system component-by-component (3: Core Components; 4: System Overlays — sheets, menus).
 
 ## Next
 

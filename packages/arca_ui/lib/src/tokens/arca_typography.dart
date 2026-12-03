@@ -95,6 +95,16 @@ abstract final class ArcaTypography {
     color: ArcaColors.textMuted,
   );
 
+  static const TextStyle labelSmall = TextStyle(
+    package: _package,
+    fontFamily: uiFontFamily,
+    fontSize: 11.0,
+    fontWeight: FontWeight.w600,
+    height: 1.25,
+    letterSpacing: 0.2,
+    color: ArcaColors.textSecondary,
+  );
+
   static const TextStyle button = TextStyle(
     package: _package,
     fontFamily: uiFontFamily,

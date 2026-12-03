@@ -32,6 +32,7 @@ void main() {
         previewArcaRadii(),
         previewArcaBadges(),
         previewArcaButtons(),
+        previewArcaSegmentedAndStepper(),
         previewArcaCard(),
         previewArcaDivider(),
         previewArcaProgressBar(),
@@ -95,6 +96,26 @@ void main() {
           child: SizedBox.fromSize(
             size: PreviewSizes.scaffold,
             child: previewArcaScaffold(),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        Center(
+          child: SizedBox.fromSize(
+            size: PreviewSizes.bar,
+            child: arcaPreviewWrapper(previewArcaNavigationBar()),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        Center(
+          child: SizedBox.fromSize(
+            size: PreviewSizes.scaffold,
+            child: previewArcaScrollableScaffold(),
           ),
         ),
       );
