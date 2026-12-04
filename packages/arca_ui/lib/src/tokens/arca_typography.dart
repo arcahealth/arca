@@ -4,23 +4,22 @@ import 'package:flutter/widgets.dart' show FontWeight, TextStyle;
 
 import 'arca_colors.dart';
 
-/// Editorial serif display (`Lora`) + humanist sans-serif UI (`PlusJakartaSans`)
-/// typography scale for Arca.
+/// Clean geometric-humanist sans-serif (`Figtree`) typography scale for Arca.
 ///
 /// Uses clear size and weight steps (`32 -> 24 -> 18 -> 15 -> 13 -> 12`)
-/// with natural line heights and tabular figures for clinical metrics.
+/// with tight display tracking and tabular figures for clinical metrics.
 abstract final class ArcaTypography {
   static const String _package = 'arca_ui';
-  static const String displayFontFamily = 'Lora';
-  static const String uiFontFamily = 'PlusJakartaSans';
+  static const String displayFontFamily = 'Figtree';
+  static const String uiFontFamily = 'Figtree';
 
   static const TextStyle display = TextStyle(
     package: _package,
     fontFamily: displayFontFamily,
     fontSize: 32.0,
     fontWeight: FontWeight.w700,
-    height: 1.15,
-    letterSpacing: -0.4,
+    height: 1.12,
+    letterSpacing: -0.6,
     color: ArcaColors.textPrimary,
   );
 
@@ -28,9 +27,9 @@ abstract final class ArcaTypography {
     package: _package,
     fontFamily: displayFontFamily,
     fontSize: 24.0,
-    fontWeight: FontWeight.w600,
-    height: 1.2,
-    letterSpacing: -0.2,
+    fontWeight: FontWeight.w700,
+    height: 1.18,
+    letterSpacing: -0.4,
     color: ArcaColors.textPrimary,
   );
 
@@ -41,7 +40,8 @@ abstract final class ArcaTypography {
     fontFamily: uiFontFamily,
     fontSize: 18.0,
     fontWeight: FontWeight.w600,
-    height: 1.3,
+    height: 1.25,
+    letterSpacing: -0.2,
     color: ArcaColors.textPrimary,
   );
 

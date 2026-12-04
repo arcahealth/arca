@@ -7,6 +7,16 @@ void main() {
 
 enum _GalleryTab { foundations, actions, controls, status, layout }
 
+enum _ThemePreset {
+  obsidian('Obsidian'),
+  sage('Sage'),
+  indigo('Indigo'),
+  teal('Teal');
+
+  const _ThemePreset(this.label);
+  final String label;
+}
+
 class ArcaUIGalleryApp extends StatefulWidget {
   const ArcaUIGalleryApp({super.key});
 
@@ -16,10 +26,20 @@ class ArcaUIGalleryApp extends StatefulWidget {
 
 class _ArcaUIGalleryAppState extends State<ArcaUIGalleryApp> {
   bool _isDark = false;
+  _ThemePreset _themePreset = .obsidian;
   ArcaMotionIntensity _motionIntensity = ArcaUIControls.motionIntensity;
   _GalleryTab _activeTab = .foundations;
 
-  ArcaColorScheme get _colors => _isDark ? ArcaColorScheme.dark : ArcaColorScheme.light;
+  ArcaColorScheme get _colors => switch ((_themePreset, _isDark)) {
+    (.obsidian, false) => ArcaColorScheme.light,
+    (.obsidian, true) => ArcaColorScheme.dark,
+    (.sage, false) => ArcaColorScheme.sageLight,
+    (.sage, true) => ArcaColorScheme.sageDark,
+    (.indigo, false) => ArcaColorScheme.indigoLight,
+    (.indigo, true) => ArcaColorScheme.indigoDark,
+    (.teal, false) => ArcaColorScheme.tealLight,
+    (.teal, true) => ArcaColorScheme.tealDark,
+  };
 
   void _setMotionIntensity(ArcaMotionIntensity intensity) {
     setState(() {
@@ -57,6 +77,30 @@ class _ArcaUIGalleryAppState extends State<ArcaUIGalleryApp> {
                       ArcaSegment(value: .reduced, label: 'Reduced'),
                       ArcaSegment(value: .full, label: 'Full'),
                     ],
+                  ),
+                ),
+                const SizedBox(width: ArcaSpacing.xs),
+                Builder(
+                  builder: (menuContext) => ArcaButton(
+                    label: '${_themePreset.label} ▾',
+                    variant: .secondary,
+                    size: .compact,
+                    semanticsLabel: 'Select color scheme',
+                    onPressed: () async {
+                      final box = menuContext.findRenderObject() as RenderBox?;
+                      final rect = box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+                      final selected = await showArcaMenu<_ThemePreset>(
+                        context: menuContext,
+                        anchorRect: rect,
+                        selectedValue: _themePreset,
+                        items: [
+                          for (final preset in _ThemePreset.values) ArcaMenuItem(value: preset, label: preset.label),
+                        ],
+                      );
+                      if (selected != null && mounted) {
+                        setState(() => _themePreset = selected);
+                      }
+                    },
                   ),
                 ),
                 const SizedBox(width: ArcaSpacing.xs),
@@ -315,6 +359,71 @@ class _ActionsTabState extends State<_ActionsTab> {
           ),
         ),
         _Section(
+          title: 'CAPSULE & EXPANDED CTAS',
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [
+              ArcaButton(
+                label: 'Get Started',
+                size: .large,
+                isExpanded: true,
+                trailingBadge: true,
+                trailingIcon: const Text('→'),
+                onPressed: () {},
+              ),
+              const SizedBox(height: ArcaSpacing.sm),
+              ArcaButton(
+                label: 'Get Username',
+                variant: .secondary,
+                size: .large,
+                isExpanded: true,
+                trailingBadge: true,
+                trailingIcon: const Text('→'),
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+        _Section(
+          title: 'SURFACE & BUTTON CHARACTER (ZERO BLUR)',
+          child: Column(
+            crossAxisAlignment: .stretch,
+            mainAxisSize: .min,
+            children: [
+              const _FabricShowcaseRow(
+                title: 'Pointer-Reactive Light',
+                subtitle: 'Hover or press/drag to move the soft GPU spotlight and edge glow.',
+                style: .reactive,
+              ),
+              const SizedBox(height: ArcaSpacing.md),
+              const _FabricShowcaseRow(
+                title: 'Atmospheric Silk Wash',
+                subtitle: 'Multi-pole radial silk gradient with subtle luminous depth.',
+                style: .atmospheric,
+              ),
+              const SizedBox(height: ArcaSpacing.md),
+              const _FabricShowcaseRow(
+                title: 'Aurora Mesh',
+                subtitle: 'Curved 3-tone wellness wash blending warm peach and lavender.',
+                style: .aurora,
+              ),
+              const SizedBox(height: ArcaSpacing.md),
+              const _FabricShowcaseRow(
+                title: 'Satin Ceramic',
+                subtitle: 'Ultra-smooth studio-lit pillowed contour with zero grain.',
+                style: .ceramic,
+              ),
+              const SizedBox(height: ArcaSpacing.md),
+              const _FabricShowcaseRow(
+                title: 'Edge-Lit Halo',
+                subtitle: 'Calm matte center with a soft chromatic corner aura.',
+                style: .halo,
+              ),
+            ],
+          ),
+        ),
+        _Section(
           title: 'ICON BUTTONS',
           child: Wrap(
             spacing: ArcaSpacing.sm,
@@ -323,11 +432,24 @@ class _ActionsTabState extends State<_ActionsTab> {
             children: [
               ArcaIconButton(
                 icon: const Text('+'),
+                size: .compact,
+                semanticsLabel: 'Compact add',
+                onPressed: () {},
+              ),
+              ArcaIconButton(
+                icon: const Text('+'),
                 semanticsLabel: 'Add record',
                 onPressed: () {},
               ),
               ArcaIconButton(
                 icon: const Text('+'),
+                variant: .primary,
+                size: .large,
+                semanticsLabel: 'Primary large add',
+                onPressed: () {},
+              ),
+              ArcaIconButton(
+                icon: const Text('🔔'),
                 semanticsLabel: 'Notifications',
                 showBadge: true,
                 onPressed: () {},
@@ -720,6 +842,77 @@ class _LayoutTab extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class const _FabricShowcaseRow({
+  required final String title,
+  required final String subtitle,
+  required final ArcaFabricStyle style,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = ArcaTheme.of(context);
+
+    return ArcaFabric(
+      style: style,
+      padding: const EdgeInsets.all(ArcaSpacing.md),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          Text(
+            title,
+            style: ArcaTypography.title.copyWith(color: colors.textPrimary),
+          ),
+          const SizedBox(height: ArcaSpacing.xxs),
+          Text(
+            subtitle,
+            style: ArcaTypography.bodyMedium.copyWith(color: colors.textSecondary),
+          ),
+          const SizedBox(height: ArcaSpacing.md),
+          Wrap(
+            spacing: ArcaSpacing.sm,
+            runSpacing: ArcaSpacing.sm,
+            crossAxisAlignment: .center,
+            children: [
+              ArcaButton(
+                label: title,
+                variant: .fabric,
+                fabricStyle: style,
+                onPressed: () {},
+              ),
+              ArcaIconButton(
+                icon: const Text('←'),
+                variant: .fabric,
+                fabricStyle: style,
+                semanticsLabel: '$title back',
+                onPressed: () {},
+              ),
+              ArcaIconButton(
+                icon: const Text('+'),
+                variant: .fabric,
+                fabricStyle: style,
+                size: .large,
+                semanticsLabel: '$title add',
+                onPressed: () {},
+              ),
+            ],
+          ),
+          const SizedBox(height: ArcaSpacing.sm),
+          ArcaButton(
+            label: 'Continue with $title',
+            variant: .fabric,
+            fabricStyle: style,
+            size: .large,
+            isExpanded: true,
+            trailingBadge: true,
+            trailingIcon: const Text('→'),
+            onPressed: () {},
+          ),
+        ],
+      ),
     );
   }
 }

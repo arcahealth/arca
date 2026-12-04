@@ -4,6 +4,7 @@ export 'arca_bottom_sheet.dart';
 export 'arca_button.dart';
 export 'arca_card.dart';
 export 'arca_divider.dart';
+export 'arca_fabric.dart';
 export 'arca_header.dart';
 export 'arca_icon_button.dart';
 export 'arca_menu.dart';

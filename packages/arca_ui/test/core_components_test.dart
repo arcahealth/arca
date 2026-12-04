@@ -151,5 +151,56 @@ void main() {
       final updatedSemantics = tester.getSemantics(find.byType(ArcaSwitch));
       expect(updatedSemantics.flagsCollection.isToggled, Tristate.isTrue);
     });
+
+    testWidgets('ArcaButton supports isExpanded, trailingBadge, and theme presets', (
+      tester,
+    ) async {
+      var tapped = false;
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: ArcaTheme(
+            colors: ArcaColorScheme.indigoLight,
+            child: Center(
+              child: SizedBox(
+                width: 300,
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    ArcaButton(
+                      label: 'Get Started',
+                      isExpanded: true,
+                      trailingBadge: true,
+                      trailingIcon: const Text('→'),
+                      onPressed: () => tapped = true,
+                    ),
+                    const SizedBox(height: ArcaSpacing.sm),
+                    ArcaIconButton(
+                      icon: const Text('+'),
+                      semanticsLabel: 'Add',
+                      size: .compact,
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final buttonSize = tester.getSize(find.byType(ArcaButton));
+      expect(buttonSize.width, 300.0);
+      expect(buttonSize.height, greaterThanOrEqualTo(48.0));
+
+      final iconButtonSize = tester.getSize(find.byType(ArcaIconButton));
+      expect(iconButtonSize.width, greaterThanOrEqualTo(48.0));
+      expect(iconButtonSize.height, greaterThanOrEqualTo(48.0));
+
+      await tester.tap(find.byType(ArcaButton));
+      await tester.pumpAndSettle();
+      expect(tapped, isTrue);
+    });
   });
 }

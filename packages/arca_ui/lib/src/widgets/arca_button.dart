@@ -3,8 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'arca_fabric.dart';
 
-enum ArcaButtonVariant { primary, secondary, tonal, ghost, destructive }
+enum ArcaButtonVariant { primary, secondary, tonal, ghost, destructive, fabric }
 
 enum ArcaButtonSize { compact, regular, large }
 
@@ -17,10 +18,13 @@ class const ArcaButton({
   required final VoidCallback? onPressed,
   super.key,
   final ArcaButtonVariant variant = .primary,
+  final ArcaFabricStyle fabricStyle = .atmospheric,
   final ArcaButtonSize size = .regular,
   final Widget? leadingIcon,
   final Widget? trailingIcon,
   final Widget? icon,
+  final bool isExpanded = false,
+  final bool trailingBadge = false,
   final bool isLoading = false,
   final bool isSuccess = false,
   final String? semanticsLabel,
@@ -54,20 +58,35 @@ class _ArcaButtonState extends State<ArcaButton> {
     ),
   };
 
-  EdgeInsets get _padding => switch (widget.size) {
-    .compact => const EdgeInsets.symmetric(
-      horizontal: ArcaSpacing.sm,
-      vertical: 6.0,
-    ),
-    .regular => const EdgeInsets.symmetric(
-      horizontal: ArcaSpacing.lg,
-      vertical: ArcaSpacing.sm,
-    ),
-    .large => const EdgeInsets.symmetric(
-      horizontal: ArcaSpacing.xl,
-      vertical: ArcaSpacing.md,
-    ),
+  double get _badgeDiameter => switch (widget.size) {
+    .compact => 26.0,
+    .regular => 32.0,
+    .large => 38.0,
   };
+
+  EdgeInsets _padding(bool hasTrailingBadge) {
+    final base = switch (widget.size) {
+      .compact => const EdgeInsets.symmetric(
+        horizontal: ArcaSpacing.md,
+        vertical: 6.0,
+      ),
+      .regular => const EdgeInsets.symmetric(
+        horizontal: ArcaSpacing.lg,
+        vertical: ArcaSpacing.sm,
+      ),
+      .large => const EdgeInsets.symmetric(
+        horizontal: ArcaSpacing.xl,
+        vertical: ArcaSpacing.md,
+      ),
+    };
+    if (!hasTrailingBadge) return base;
+    return EdgeInsets.only(
+      left: base.left,
+      right: ArcaSpacing.xs,
+      top: ArcaSpacing.xs,
+      bottom: ArcaSpacing.xs,
+    );
+  }
 
   Color _backgroundColor(ArcaColorScheme colors) {
     if (widget.isSuccess) return colors.success;
@@ -76,15 +95,19 @@ class _ArcaButtonState extends State<ArcaButton> {
     }
     return switch (widget.variant) {
       .primary => _isPressed || _isHovered ? colors.primaryHover : colors.primary,
-      .secondary => (_isPressed || _isHovered) ? colors.surfaceSubtle : colors.surfaceElevated,
+      .secondary => (_isPressed || _isHovered) ? colors.surfaceSubtle : colors.surface,
       .tonal =>
         (_isPressed || _isHovered)
             ? colors.primary.withValues(
-                alpha: colors.brightness == .dark ? 0.24 : 0.16,
+                alpha: colors.brightness == .dark ? 0.24 : 0.12,
               )
             : colors.primarySubtle,
       .ghost => (_isPressed || _isHovered) ? colors.surfaceSubtle : const Color(0x00000000),
       .destructive => _isPressed || _isHovered ? Color.lerp(colors.danger, colors.textPrimary, 0.14)! : colors.danger,
+      .fabric =>
+        (_isPressed || _isHovered)
+            ? colors.surfaceSubtle
+            : (colors.brightness == .dark ? colors.surfaceElevated : colors.surface),
     };
   }
 
@@ -94,7 +117,7 @@ class _ArcaButtonState extends State<ArcaButton> {
     return switch (widget.variant) {
       .primary || .destructive => colors.onPrimary,
       .tonal => colors.primary,
-      .secondary || .ghost => colors.textPrimary,
+      .secondary || .ghost || .fabric => colors.textPrimary,
     };
   }
 
@@ -117,18 +140,30 @@ class _ArcaButtonState extends State<ArcaButton> {
         color: _isEnabled && _isHovered ? colors.border : colors.borderSubtle,
         width: 1.0,
       ),
+      .fabric => Border.all(
+        color: _isEnabled && _isHovered ? colors.border : colors.borderSubtle,
+        width: 1.0,
+      ),
       .ghost => null,
     };
   }
 
   List<BoxShadow>? _shadows(ArcaColorScheme colors) {
     if (!_isEnabled || _isPressed || widget.variant == .ghost) return null;
-    if (widget.variant == .primary || widget.variant == .destructive) {
-      final shadowColor = widget.variant == .destructive ? colors.danger : colors.primary;
+    if (widget.variant == .primary && colors.brightness == .light) {
       return [
         BoxShadow(
-          color: shadowColor.withValues(
-            alpha: colors.brightness == .dark ? 0.28 : 0.22,
+          color: const Color(0x14161312),
+          blurRadius: _isHovered ? 12.0 : 8.0,
+          offset: const Offset(0.0, 3.0),
+        ),
+      ];
+    }
+    if (widget.variant == .destructive) {
+      return [
+        BoxShadow(
+          color: colors.danger.withValues(
+            alpha: colors.brightness == .dark ? 0.28 : 0.20,
           ),
           blurRadius: _isHovered ? 14.0 : 8.0,
           offset: const Offset(0.0, 3.0),
@@ -138,9 +173,9 @@ class _ArcaButtonState extends State<ArcaButton> {
     if (widget.variant == .secondary && colors.brightness == .light) {
       return const [
         BoxShadow(
-          color: Color(0x0D1C1917),
-          blurRadius: 4.0,
-          offset: Offset(0.0, 1.5),
+          color: Color(0x0A161312),
+          blurRadius: 6.0,
+          offset: Offset(0.0, 2.0),
         ),
       ];
     }
@@ -160,6 +195,34 @@ class _ArcaButtonState extends State<ArcaButton> {
     final effectiveLabel = widget.semanticsLabel ?? widget.label;
     final effectiveLeading = widget.leadingIcon;
     final effectiveTrailing = widget.trailingIcon ?? widget.icon;
+    final hasTrailingBadge = widget.trailingBadge && effectiveTrailing != null;
+
+    Widget buildTrailing(Widget trailing) {
+      final slid = AnimatedSlide(
+        duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
+        curve: Curves.easeOutCubic,
+        offset: _isHovered && ArcaUIControls.motionsEnabled ? const Offset(0.12, 0.0) : Offset.zero,
+        child: trailing,
+      );
+      if (!hasTrailingBadge) return slid;
+
+      final isFilled = widget.variant == .primary || widget.variant == .destructive;
+      final badgeBg = isFilled ? colors.onPrimary.withValues(alpha: 0.18) : colors.primary;
+      final badgeFg = isFilled ? fgColor : colors.onPrimary;
+      return Container(
+        width: _badgeDiameter,
+        height: _badgeDiameter,
+        alignment: .center,
+        decoration: BoxDecoration(
+          color: badgeBg,
+          borderRadius: ArcaRadii.pill,
+        ),
+        child: IconTheme.merge(
+          data: IconThemeData(color: badgeFg, size: 16.0),
+          child: slid,
+        ),
+      );
+    }
 
     final Widget content;
     if (widget.isLoading) {
@@ -171,7 +234,7 @@ class _ArcaButtonState extends State<ArcaButton> {
     } else if (widget.isSuccess) {
       content = Row(
         key: const ValueKey('success'),
-        mainAxisSize: .min,
+        mainAxisSize: widget.isExpanded ? .max : .min,
         mainAxisAlignment: .center,
         children: [
           _CheckMarkIcon(color: fgColor, size: 16.0),
@@ -189,8 +252,8 @@ class _ArcaButtonState extends State<ArcaButton> {
         key: const ValueKey('idle'),
         data: IconThemeData(color: fgColor, size: 18.0),
         child: Row(
-          mainAxisSize: .min,
-          mainAxisAlignment: .center,
+          mainAxisSize: widget.isExpanded ? .max : .min,
+          mainAxisAlignment: widget.isExpanded && hasTrailingBadge ? .spaceBetween : .center,
           children: [
             if (effectiveLeading != null) ...[
               effectiveLeading,
@@ -205,18 +268,64 @@ class _ArcaButtonState extends State<ArcaButton> {
               ),
             ),
             if (effectiveTrailing != null) ...[
-              const SizedBox(width: ArcaSpacing.xs),
-              AnimatedSlide(
-                duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
-                curve: Curves.easeOutCubic,
-                offset: _isHovered && ArcaUIControls.motionsEnabled ? const Offset(0.12, 0.0) : Offset.zero,
-                child: effectiveTrailing,
-              ),
+              const SizedBox(width: ArcaSpacing.sm),
+              buildTrailing(effectiveTrailing),
             ],
           ],
         ),
       );
     }
+
+    final isFabric = widget.variant == .fabric && _isEnabled && !widget.isSuccess;
+    final buttonChild = Center(
+      widthFactor: widget.isExpanded ? null : 1.0,
+      heightFactor: 1.0,
+      child: AnimatedSwitcher(
+        duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 200)),
+        switchInCurve: Curves.easeOutCubic,
+        child: content,
+      ),
+    );
+
+    final Widget pillBody = isFabric
+        ? ArcaFabric(
+            style: widget.fabricStyle,
+            borderRadius: ArcaRadii.pill,
+            baseColor: _backgroundColor(colors),
+            borderColor: _isFocused
+                ? colors.primary
+                : _isHovered
+                ? colors.border
+                : colors.borderSubtle,
+            borderWidth: _isFocused ? 2.0 : 1.0,
+            boxShadow: _shadows(colors),
+            child: Container(
+              width: widget.isExpanded ? double.infinity : null,
+              constraints: BoxConstraints(
+                minHeight: _visualMinHeight,
+                minWidth: 48.0,
+              ),
+              padding: _padding(hasTrailingBadge),
+              child: buttonChild,
+            ),
+          )
+        : AnimatedContainer(
+            duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
+            curve: Curves.easeOutCubic,
+            width: widget.isExpanded ? double.infinity : null,
+            constraints: BoxConstraints(
+              minHeight: _visualMinHeight,
+              minWidth: 48.0,
+            ),
+            padding: _padding(hasTrailingBadge),
+            decoration: BoxDecoration(
+              color: _backgroundColor(colors),
+              borderRadius: ArcaRadii.pill,
+              border: _border(colors),
+              boxShadow: _shadows(colors),
+            ),
+            child: buttonChild,
+          );
 
     return Semantics(
       button: true,
@@ -237,36 +346,13 @@ class _ArcaButtonState extends State<ArcaButton> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 48.0, minHeight: 48.0),
             child: Center(
-              widthFactor: 1.0,
+              widthFactor: widget.isExpanded ? null : 1.0,
               heightFactor: 1.0,
               child: AnimatedScale(
                 duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
                 curve: Curves.easeOutCubic,
                 scale: _isEnabled && _isPressed ? ArcaUIControls.resolveScale(0.97) : 1.0,
-                child: AnimatedContainer(
-                  duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
-                  curve: Curves.easeOutCubic,
-                  constraints: BoxConstraints(
-                    minHeight: _visualMinHeight,
-                    minWidth: 48.0,
-                  ),
-                  padding: _padding,
-                  decoration: BoxDecoration(
-                    color: _backgroundColor(colors),
-                    borderRadius: ArcaRadii.md,
-                    border: _border(colors),
-                    boxShadow: _shadows(colors),
-                  ),
-                  child: Center(
-                    widthFactor: 1.0,
-                    heightFactor: 1.0,
-                    child: AnimatedSwitcher(
-                      duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 200)),
-                      switchInCurve: Curves.easeOutCubic,
-                      child: content,
-                    ),
-                  ),
-                ),
+                child: pillBody,
               ),
             ),
           ),
