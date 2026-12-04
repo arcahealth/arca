@@ -789,3 +789,56 @@ class _LightDarkProgressShowcaseState extends State<_LightDarkProgressShowcase> 
     );
   }
 }
+
+@Preview(
+  name: 'Bottom Sheet',
+  group: 'System Overlays',
+  wrapper: arcaPreviewWrapper,
+)
+Widget previewArcaBottomSheet() => SizedBox(
+  width: 340,
+  child: ArcaBottomSheet(
+    title: 'Record Options',
+    subtitle: 'Stored locally in your private vault.',
+    child: Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        ArcaButton(
+          label: 'Export PDF',
+          variant: .secondary,
+          onPressed: () {},
+        ),
+        const SizedBox(height: ArcaSpacing.xs),
+        ArcaButton(
+          label: 'Done',
+          onPressed: () {},
+        ),
+      ],
+    ),
+  ),
+);
+
+@Preview(
+  name: 'Menu',
+  group: 'System Overlays',
+  wrapper: arcaPreviewWrapper,
+)
+Widget previewArcaMenu() => ArcaMenu<String>(
+  selectedValue: 'edit',
+  onSelected: (_) {},
+  items: const [
+    ArcaMenuItem(value: 'edit', label: 'Edit Record'),
+    ArcaMenuItem(value: 'share', label: 'Export Summary'),
+    ArcaMenuItem(
+      value: 'archive',
+      label: 'Archive (Unavailable)',
+      enabled: false,
+    ),
+    ArcaMenuItem(
+      value: 'delete',
+      label: 'Delete Record',
+      isDestructive: true,
+    ),
+  ],
+);

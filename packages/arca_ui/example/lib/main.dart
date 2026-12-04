@@ -36,7 +36,11 @@ class _ArcaUIGalleryAppState extends State<ArcaUIGalleryApp> {
       child: WidgetsApp(
         color: _colors.primary,
         debugShowCheckedModeBanner: false,
-        builder: (context, _) => ArcaScaffold(
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+        home: ArcaScaffold(
           header: ArcaHeader(
             title: 'Arca UI Gallery',
             subtitle: 'Isolated component showcase',
@@ -552,7 +556,7 @@ class _LayoutTab extends StatelessWidget {
       mainAxisSize: .min,
       children: [
         _Section(
-          title: 'CARD & DIVIDER',
+          title: 'CARD',
           child: SizedBox(
             width: 380,
             child: ArcaCard(
@@ -578,7 +582,7 @@ class _LayoutTab extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const ArcaDivider(),
+                  const SizedBox(height: ArcaSpacing.sm),
                   Text(
                     'Cholesterol Total: 182 mg/dL',
                     style: ArcaTypography.bodyMedium.copyWith(
@@ -587,6 +591,35 @@ class _LayoutTab extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+        _Section(
+          title: 'DIVIDER',
+          child: SizedBox(
+            width: 380,
+            child: Column(
+              crossAxisAlignment: .start,
+              mainAxisSize: .min,
+              children: [
+                Text(
+                  'Default hairline (1px)',
+                  style: ArcaTypography.labelSmall.copyWith(
+                    color: colors.textMuted,
+                  ),
+                ),
+                const ArcaDivider(),
+                Text(
+                  'Custom thickness (2px) & border color',
+                  style: ArcaTypography.labelSmall.copyWith(
+                    color: colors.textMuted,
+                  ),
+                ),
+                ArcaDivider(
+                  thickness: 2.0,
+                  color: colors.border,
+                ),
+              ],
             ),
           ),
         ),
@@ -605,6 +638,85 @@ class _LayoutTab extends StatelessWidget {
                 onPressed: () {},
               ),
             ),
+          ),
+        ),
+        _Section(
+          title: 'SYSTEM OVERLAYS',
+          child: Column(
+            crossAxisAlignment: .start,
+            mainAxisSize: .min,
+            children: [
+              Wrap(
+                spacing: ArcaSpacing.sm,
+                runSpacing: ArcaSpacing.sm,
+                children: [
+                  ArcaButton(
+                    label: 'Open Bottom Sheet',
+                    variant: .secondary,
+                    onPressed: () => showArcaBottomSheet<void>(
+                      context: context,
+                      title: 'Lab Record Details',
+                      subtitle: 'Processed 100% on-device.',
+                      builder: (sheetContext) => Column(
+                        mainAxisSize: .min,
+                        crossAxisAlignment: .stretch,
+                        children: [
+                          Text(
+                            'Cholesterol Total: 182 mg/dL (Normal)',
+                            style: ArcaTypography.bodyMedium.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: ArcaSpacing.md),
+                          ArcaButton(
+                            label: 'Close',
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Builder(
+                    builder: (buttonContext) => ArcaButton(
+                      label: 'Open Menu',
+                      variant: .tonal,
+                      onPressed: () {
+                        final box = buttonContext.findRenderObject() as RenderBox?;
+                        final rect = box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+                        showArcaMenu<String>(
+                          context: buttonContext,
+                          anchorRect: rect,
+                          selectedValue: 'edit',
+                          items: const [
+                            ArcaMenuItem(value: 'edit', label: 'Edit Entry'),
+                            ArcaMenuItem(value: 'export', label: 'Export PDF'),
+                            ArcaMenuItem(
+                              value: 'delete',
+                              label: 'Delete Entry',
+                              isDestructive: true,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: ArcaSpacing.md),
+              ArcaMenu<String>(
+                selectedValue: 'edit',
+                onSelected: (_) {},
+                items: const [
+                  ArcaMenuItem(value: 'edit', label: 'Edit Entry'),
+                  ArcaMenuItem(value: 'export', label: 'Export PDF'),
+                  ArcaMenuItem(
+                    value: 'delete',
+                    label: 'Delete Entry',
+                    isDestructive: true,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ],

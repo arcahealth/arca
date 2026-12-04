@@ -23,6 +23,19 @@ void main() {
 
     await tester.tap(find.text('Layout'));
     await tester.pump();
-    expect(find.text('CARD & DIVIDER'), findsOneWidget);
+    expect(find.text('CARD'), findsOneWidget);
+    expect(find.text('DIVIDER'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Open Bottom Sheet'), 100);
+    await tester.tap(find.text('Open Bottom Sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lab Record Details'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lab Record Details'), findsNothing);
+
+    await tester.tap(find.text('Open Menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Entry'), findsNWidgets(2));
   });
 }

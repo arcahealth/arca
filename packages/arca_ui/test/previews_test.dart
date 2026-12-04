@@ -38,6 +38,8 @@ void main() {
         previewArcaProgressBar(),
         previewArcaTextField(),
         previewArcaSwitch(),
+        previewArcaBottomSheet(),
+        previewArcaMenu(),
       ];
 
       for (final preview in previews) {
