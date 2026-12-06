@@ -606,7 +606,7 @@ void main() {
       final fallthroughLeft = await sampleAt(.fallthrough, 20, 60);
       expect(fallthroughLeft.$3, greaterThanOrEqualTo(fallthroughLeft.$1));
 
-      // 3. Combined: both inner red and outer blue are active and converge at x = 8, y = 60.
+      // 3. Combined: outer blue and inner red blend in linear light into purple/magenta where they overlap.
       final combinedRight = await sampleAt(.combined, 158, 60);
       expect(combinedRight.$3, greaterThan(combinedRight.$1 + 10));
       final combinedInner = await sampleAt(.combined, 32, 60);

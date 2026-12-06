@@ -61,6 +61,7 @@ void main() {
 
   vec3 accumLight = vec3(0.0);
   float accumWeight = 0.0;
+  float maxWeight = 0.0;
   float rimScale = clamp(uRimIntensity, 0.0, 1.5);
   float defaultReach = max(uFalloffRadius, 1.0);
 
@@ -107,8 +108,8 @@ void main() {
       float t = clamp(1.0 - d / reach, 0.0, 1.0);
       float s = t * t * (3.0 - 2.0 * t);
       float radialWeight = pow(s, 1.35);
-      float edgeBoost = 1.0 + bevel * rimScale * 0.95;
-      w = radialWeight * edgeBoost;
+      float edgeBoost = 1.0 + bevel * rimScale * 0.35;
+      w = clamp(radialWeight * edgeBoost, 0.0, 1.0);
     } else {
       // Enclosing surrounding container:
       // Smooth separable edge union so corners round organically with zero 45-degree miter creases.
@@ -124,7 +125,7 @@ void main() {
       fB = fB * fB * (3.0 - 2.0 * fB);
       float edgeUnion = 1.0 - (1.0 - fL) * (1.0 - fR) * (1.0 - fT) * (1.0 - fB);
       float feather = pow(edgeUnion, 1.6);
-      float perimeterWeight = feather * (0.30 + 0.55 * rimScale);
+      float perimeterWeight = feather * clamp(0.45 + 0.55 * rimScale, 0.0, 1.0);
       w = outerContain * perimeterWeight;
     }
 
@@ -132,18 +133,19 @@ void main() {
     if (contrib > 0.0001) {
       accumLight += eLinear * contrib;
       accumWeight += contrib;
+      maxWeight = max(maxWeight, clamp(contrib, 0.0, 1.0));
     }
   }
 
   vec3 compositedLinear = baseLinear;
   if (accumWeight > 0.0001) {
     float refl = clamp(uReflectivity, 0.0, 1.0);
-    float coverage = 1.0 - exp(-accumWeight * 1.15);
+    float blendedCoverage = maxWeight;
     vec3 avgEmitterLinear = accumLight / accumWeight;
 
     if (isDarkBase) {
-      // Dark surface: physical linear-light lift + tint from nearby lanterns.
-      vec3 softLift = (accumLight / (1.0 + accumLight * 0.55)) * refl * 0.42;
+      // Dark surface: smooth non-stacking linear-light optical lift + blend.
+      vec3 softLift = avgEmitterLinear * blendedCoverage * refl * 0.48;
       vec3 candidate = baseLinear + softLift;
       float outLuma = luminance(candidate);
       float maxLuma = min(baseLuma + 0.15, 0.18);
@@ -153,11 +155,8 @@ void main() {
       }
       compositedLinear = candidate;
     } else {
-      // Light surface: compensate for sRGB gamma compression near 1.0 so the
-      // surrounding falloff radius and hue reflection match dark-mode visibility
-      // while preserving crisp dark-text contrast.
-      float lightCoverage = 1.0 - exp(-accumWeight * 1.85);
-      float perceptualCoverage = pow(clamp(lightCoverage, 0.0, 1.0), 0.72);
+      // Light surface: smooth non-stacking coverage with gamma compensation near 1.0.
+      float perceptualCoverage = pow(clamp(blendedCoverage, 0.0, 1.0), 0.72);
       float maxE = max(avgEmitterLinear.r, max(avgEmitterLinear.g, avgEmitterLinear.b));
       vec3 radiantHue = maxE > 0.001 ? mix(avgEmitterLinear, avgEmitterLinear / maxE, 0.45) : avgEmitterLinear;
 
