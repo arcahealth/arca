@@ -9,6 +9,23 @@ import '../tokens/tokens.dart';
 
 const int _kMaxEmitters = 8;
 
+/// Controls how [ChromaticBounce] collects and mixes light across container
+/// boundaries.
+enum ChromaticBounceMode {
+  /// Luminance from internal child emitters stays contained inside the
+  /// container, radiating outward up to the container boundary or `falloffRadius`.
+  contained,
+
+  /// Luminance from external surrounding, sibling, or enclosing emitters
+  /// bleeds inward across container boundaries from outside to inside.
+  fallthrough,
+
+  /// Combines [contained] and [fallthrough]: internal light radiates outward
+  /// while external light falls through from outside, converging smoothly
+  /// into a mixed color where they meet.
+  combined,
+}
+
 /// Scopes [ChromaticEmitter] light sources to descendant [ChromaticBounce]
 /// surfaces without triggering widget rebuilds when emitters move or scroll.
 ///
@@ -307,6 +324,7 @@ class const ChromaticBounce({
   required final Widget child,
   super.key,
   final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final ChromaticBounceMode mode = .combined,
   final BorderRadiusGeometry borderRadius = ArcaRadii.lg,
   final EdgeInsetsGeometry? padding,
   final Color? baseColor,
@@ -403,6 +421,7 @@ class _ChromaticBounceState extends State<ChromaticBounce> {
           localRegistry: _localRegistry,
           program: _program,
           material: effectiveMaterial,
+          mode: widget.mode,
           baseColor: effectiveBase,
           borderRadius: resolvedRadius,
           child: NotificationListener<ScrollNotification>(
@@ -427,6 +446,7 @@ class _ChromaticBounceRenderWidget extends SingleChildRenderObjectWidget {
     required this.localRegistry,
     required this.program,
     required this.material,
+    required this.mode,
     required this.baseColor,
     required this.borderRadius,
     required super.child,
@@ -436,6 +456,7 @@ class _ChromaticBounceRenderWidget extends SingleChildRenderObjectWidget {
   final _ChromaticLightRegistry localRegistry;
   final ui.FragmentProgram? program;
   final ArcaSurfaceMaterial material;
+  final ChromaticBounceMode mode;
   final Color baseColor;
   final BorderRadius borderRadius;
 
@@ -445,6 +466,7 @@ class _ChromaticBounceRenderWidget extends SingleChildRenderObjectWidget {
     localRegistry,
     program,
     material,
+    mode,
     baseColor,
     borderRadius,
   );
@@ -456,6 +478,7 @@ class _ChromaticBounceRenderWidget extends SingleChildRenderObjectWidget {
       ..localRegistry = localRegistry
       ..program = program
       ..material = material
+      ..mode = mode
       ..baseColor = baseColor
       ..borderRadius = borderRadius;
   }
@@ -478,6 +501,7 @@ class _RenderChromaticBounce extends RenderProxyBox {
     this._localRegistry,
     this._program,
     this._material,
+    this._mode,
     this._baseColor,
     this._borderRadius,
   );
@@ -487,6 +511,7 @@ class _RenderChromaticBounce extends RenderProxyBox {
   ui.FragmentProgram? _program;
   ui.FragmentShader? _shader;
   ArcaSurfaceMaterial _material;
+  ChromaticBounceMode _mode;
   Color _baseColor;
   BorderRadius _borderRadius;
 
@@ -525,6 +550,12 @@ class _RenderChromaticBounce extends RenderProxyBox {
   set material(ArcaSurfaceMaterial value) {
     if (_material == value) return;
     _material = value;
+    markNeedsPaint();
+  }
+
+  set mode(ChromaticBounceMode value) {
+    if (_mode == value) return;
+    _mode = value;
     markNeedsPaint();
   }
 
@@ -617,8 +648,15 @@ class _RenderChromaticBounce extends RenderProxyBox {
       }
     }
 
-    collectFrom(outerEmitters);
-    collectFrom(localEmitters);
+    switch (_mode) {
+      case .contained:
+        collectFrom(localEmitters);
+      case .fallthrough:
+        collectFrom(outerEmitters);
+      case .combined:
+        collectFrom(outerEmitters);
+        collectFrom(localEmitters);
+    }
 
     if (samples.length > _kMaxEmitters) {
       samples.sort((a, b) {

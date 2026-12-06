@@ -14,6 +14,7 @@ class const ArcaBadge({
   final bool pulse = true,
   final Widget? leadingIcon,
   final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final ChromaticBounceMode bounceMode = .contained,
   final String? semanticsLabel,
 }) extends StatelessWidget {
   (Color bg, Color fg, Color border) _resolveColors(ArcaColorScheme colors) {
@@ -57,6 +58,7 @@ class const ArcaBadge({
       excludeSemantics: true,
       child: ChromaticBounce(
         material: material,
+        mode: bounceMode,
         borderRadius: ArcaRadii.pill,
         baseColor: bg,
         borderColor: border,

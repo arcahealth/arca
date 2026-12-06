@@ -15,6 +15,7 @@ class const ArcaCard({
   final Color? borderColor,
   final BorderRadiusGeometry? borderRadius,
   final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final ChromaticBounceMode bounceMode = .combined,
   final VoidCallback? onTap,
   final String? semanticsLabel,
 }) extends StatefulWidget {
@@ -63,6 +64,7 @@ class _ArcaCardState extends State<ArcaCard> {
 
     final cardContent = ChromaticBounce(
       material: activeMaterial,
+      mode: widget.bounceMode,
       borderRadius: effectiveRadius,
       baseColor: effectiveBg,
       borderColor: effectiveBorder,

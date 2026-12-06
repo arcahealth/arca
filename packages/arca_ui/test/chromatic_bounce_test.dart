@@ -515,5 +515,105 @@ void main() {
       final insideButton = pixel(100, 60);
       expect(insideButton.$1, greaterThan(insideButton.$3 + 10));
     });
+
+    testWidgets('ChromaticBounceMode contained, fallthrough, and combined behave and converge as specified', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await ui.FragmentProgram.fromAsset('shaders/chromatic_bounce.frag');
+      });
+
+      Future<(int r, int g, int b)> sampleAt(ChromaticBounceMode mode, int x, int y) async {
+        final boundaryKey = GlobalKey();
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: .ltr,
+            child: ArcaTheme(
+              colors: ArcaColorScheme.light,
+              child: ChromaticLightScope(
+                child: Center(
+                  child: ChromaticEmitter(
+                    color: const Color(0xFF0066FF),
+                    borderRadius: ArcaRadii.lg,
+                    falloffRadius: 48.0,
+                    isEnclosing: true,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: RepaintBoundary(
+                        key: boundaryKey,
+                        child: SizedBox(
+                          width: 160.0,
+                          height: 120.0,
+                          child: ChromaticBounce(
+                            mode: mode,
+                            material: ArcaSurfaceMaterial.chromeBar.copyWith(
+                              falloffRadius: 48.0,
+                              reflectivity: 0.50,
+                              rimIntensity: 0.70,
+                            ),
+                            borderRadius: ArcaRadii.md,
+                            borderWidth: 0.0,
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  left: 10.0,
+                                  top: 50.0,
+                                  child: ChromaticEmitter(
+                                    color: const Color(0xFFFF2A2A),
+                                    borderRadius: ArcaRadii.pill,
+                                    child: const SizedBox(width: 20.0, height: 20.0),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        await tester.pump();
+
+        final bytes = await tester.runAsync(() async {
+          final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final img = await boundary.toImage(pixelRatio: 1.0);
+          final data = await img.toByteData(format: .rawRgba);
+          img.dispose();
+          return data;
+        });
+
+        final data = bytes!;
+        final idx = (y * 160 + x) * 4;
+        return (data.getUint8(idx), data.getUint8(idx + 1), data.getUint8(idx + 2));
+      }
+
+      // 1. Contained: outer blue does not enter right edge; inner red lights left side.
+      expect(await sampleAt(.contained, 158, 60), (255, 255, 255));
+      final containedLeft = await sampleAt(.contained, 20, 60);
+      expect(containedLeft.$1, greaterThan(containedLeft.$3 + 10));
+
+      // 2. Fallthrough: outer blue bleeds through right edge; inner red is ignored.
+      final fallthroughRight = await sampleAt(.fallthrough, 158, 60);
+      expect(fallthroughRight.$3, greaterThan(fallthroughRight.$1 + 10));
+      final fallthroughLeft = await sampleAt(.fallthrough, 20, 60);
+      expect(fallthroughLeft.$3, greaterThanOrEqualTo(fallthroughLeft.$1));
+
+      // 3. Combined: both inner red and outer blue are active and converge at x = 8, y = 60.
+      final combinedRight = await sampleAt(.combined, 158, 60);
+      expect(combinedRight.$3, greaterThan(combinedRight.$1 + 10));
+      final combinedInner = await sampleAt(.combined, 32, 60);
+      expect(combinedInner.$1, greaterThan(combinedInner.$3 + 8));
+      final converged = await sampleAt(.combined, 6, 60);
+      expect(converged.$1, greaterThan(converged.$2 + 8));
+      expect(converged.$3, greaterThan(converged.$2 + 8));
+    });
   });
 }

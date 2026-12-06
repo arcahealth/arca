@@ -15,6 +15,7 @@ class const ArcaIconButton({
   super.key,
   final ArcaButtonVariant variant = .secondary,
   final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final ChromaticBounceMode bounceMode = .contained,
   final ArcaButtonSize size = .regular,
   final bool showBadge = false,
 }) extends StatefulWidget {
@@ -169,6 +170,7 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
     final Widget visualCircle = usesBounce
         ? ChromaticBounce(
             material: activeMaterial,
+            mode: widget.bounceMode,
             borderRadius: ArcaRadii.pill,
             baseColor: _backgroundColor(colors),
             borderColor: _isFocused

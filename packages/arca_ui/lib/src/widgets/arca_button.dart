@@ -19,6 +19,7 @@ class const ArcaButton({
   super.key,
   final ArcaButtonVariant variant = .primary,
   final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final ChromaticBounceMode bounceMode = .contained,
   final ArcaButtonSize size = .regular,
   final Widget? leadingIcon,
   final Widget? trailingIcon,
@@ -289,6 +290,7 @@ class _ArcaButtonState extends State<ArcaButton> {
     final Widget pillBody = usesBounce
         ? ChromaticBounce(
             material: activeMaterial,
+            mode: widget.bounceMode,
             borderRadius: ArcaRadii.pill,
             baseColor: _backgroundColor(colors),
             borderColor: _isFocused

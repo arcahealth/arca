@@ -826,6 +826,7 @@ class _ChromaticBounceShowcaseState extends State<_ChromaticBounceShowcase> {
   double _bevelWidth = 10.0;
   Offset _lanternOffset = Offset.zero;
   int _lanternSwatchIndex = 0;
+  ChromaticBounceMode _bounceMode = .combined;
 
   static const _neighborSwatches = <(String label, Color color)>[
     ('Amber Pulse', Color(0xFFFF7A3D)),
@@ -907,7 +908,7 @@ class _ChromaticBounceShowcaseState extends State<_ChromaticBounceShowcase> {
         ),
         const SizedBox(height: ArcaSpacing.md),
 
-        // 1. 250x250 Square + Draggable 5 px Center Lantern (Thought Experiment)
+        // 1. 250x250 Square + Draggable 5 px Lantern + 3-Mode Selector (Contained / Fallthrough / Combined)
         ChromaticLightScope(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -937,9 +938,24 @@ class _ChromaticBounceShowcaseState extends State<_ChromaticBounceShowcase> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: ArcaSpacing.xxs),
+                  const SizedBox(height: ArcaSpacing.xs),
+                  ArcaSegmentedControl<ChromaticBounceMode>(
+                    selectedValue: _bounceMode,
+                    onChanged: (mode) => setState(() => _bounceMode = mode),
+                    segments: const [
+                      ArcaSegment(value: .contained, label: 'Contained'),
+                      ArcaSegment(value: .fallthrough, label: 'Fallthrough'),
+                      ArcaSegment(value: .combined, label: 'Combined'),
+                    ],
+                  ),
+                  const SizedBox(height: ArcaSpacing.xs),
                   Text(
-                    'Drag the 5 px lantern inside the 250×250 surface. Only the region within falloffRadius illuminates; distant edges and corners remain unlit.',
+                    switch (_bounceMode) {
+                      .contained => 'Contained: only the inner 5 px lantern radiates outward up to falloffRadius or the container boundary.',
+                      .fallthrough =>
+                        'Fallthrough: only the outer cyan ring bleeds inward across the container boundary.',
+                      .combined => 'Combined: inner lantern radiates outward while outer cyan light falls inward; where they meet, both colors converge.',
+                    },
                     style: ArcaTypography.bodyMedium.copyWith(color: colors.textSecondary),
                   ),
                   const SizedBox(height: ArcaSpacing.sm),
@@ -966,36 +982,53 @@ class _ChromaticBounceShowcaseState extends State<_ChromaticBounceShowcase> {
                   ),
                   const SizedBox(height: ArcaSpacing.md),
                   Center(
-                    child: GestureDetector(
-                      behavior: .opaque,
-                      onPanDown: (d) => _updateLanternFromLocal(d.localPosition),
-                      onPanUpdate: (d) => _updateLanternFromLocal(d.localPosition),
-                      child: SizedBox(
-                        width: 250.0,
-                        height: 250.0,
-                        child: ChromaticBounce(
-                          material: liveMaterial,
-                          borderRadius: ArcaRadii.md,
-                          child: Stack(
-                            clipBehavior: .none,
-                            children: [
-                              Positioned(
-                                left: 125.0 + _lanternOffset.dx - 2.5,
-                                top: 125.0 + _lanternOffset.dy - 2.5,
-                                child: ChromaticEmitter(
-                                  color: lanternColor,
-                                  borderRadius: ArcaRadii.pill,
-                                  intensity: 1.0,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: lanternColor,
-                                      borderRadius: ArcaRadii.pill,
+                    child: ChromaticEmitter(
+                      color: const Color(0xFF00C2D1),
+                      borderRadius: ArcaRadii.lg,
+                      falloffRadius: _falloffRadius,
+                      isEnclosing: true,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00C2D1).withValues(alpha: 0.18),
+                          borderRadius: ArcaRadii.lg,
+                          border: Border.all(color: const Color(0xFF00C2D1), width: 1.5),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: GestureDetector(
+                            behavior: .opaque,
+                            onPanDown: (d) => _updateLanternFromLocal(d.localPosition),
+                            onPanUpdate: (d) => _updateLanternFromLocal(d.localPosition),
+                            child: SizedBox(
+                              width: 250.0,
+                              height: 250.0,
+                              child: ChromaticBounce(
+                                material: liveMaterial,
+                                mode: _bounceMode,
+                                borderRadius: ArcaRadii.md,
+                                child: Stack(
+                                  clipBehavior: .none,
+                                  children: [
+                                    Positioned(
+                                      left: 125.0 + _lanternOffset.dx - 2.5,
+                                      top: 125.0 + _lanternOffset.dy - 2.5,
+                                      child: ChromaticEmitter(
+                                        color: lanternColor,
+                                        borderRadius: ArcaRadii.pill,
+                                        intensity: 1.0,
+                                        child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: lanternColor,
+                                            borderRadius: ArcaRadii.pill,
+                                          ),
+                                          child: const SizedBox(width: 5.0, height: 5.0),
+                                        ),
+                                      ),
                                     ),
-                                    child: const SizedBox(width: 5.0, height: 5.0),
-                                  ),
+                                  ],
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
