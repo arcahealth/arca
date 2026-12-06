@@ -1288,7 +1288,8 @@ class const _BounceMaterialCard({
           ),
           const SizedBox(height: ArcaSpacing.xs),
           ChromaticEmitter(
-            color: Color.lerp(leftSwatch, rightSwatch, 0.5)!,
+            color: leftSwatch,
+            secondaryColor: rightSwatch,
             borderRadius: ArcaRadii.lg,
             falloffRadius: material.falloffRadius,
             isEnclosing: true,
@@ -1305,7 +1306,7 @@ class const _BounceMaterialCard({
                 padding: const EdgeInsets.all(24.0),
                 child: ArcaCard(
                   material: material,
-                  borderColor: const Color(0x00000000),
+                  bounceMode: .fallthrough,
                   child: Column(
                     crossAxisAlignment: .stretch,
                     mainAxisSize: .min,

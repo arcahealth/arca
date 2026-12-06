@@ -26,6 +26,33 @@ enum ChromaticBounceMode {
   combined,
 }
 
+/// Subtree defaults for [ChromaticBounce] surfaces across a screen or section.
+///
+/// Allows an app or screen to tune [material], [mode], or disable radiosity
+/// ([enabled]) for a subtree while still allowing individual widgets to
+/// override any property locally.
+class ChromaticBounceTheme extends InheritedWidget {
+  const ChromaticBounceTheme({
+    required super.child,
+    super.key,
+    this.material,
+    this.mode,
+    this.enabled = true,
+  });
+
+  final ArcaSurfaceMaterial? material;
+  final ChromaticBounceMode? mode;
+  final bool enabled;
+
+  /// Returns the nearest [ChromaticBounceTheme] ancestor, or `null` if none.
+  static ChromaticBounceTheme? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ChromaticBounceTheme>();
+
+  @override
+  bool updateShouldNotify(ChromaticBounceTheme oldWidget) =>
+      material != oldWidget.material || mode != oldWidget.mode || enabled != oldWidget.enabled;
+}
+
 /// Scopes [ChromaticEmitter] light sources to descendant [ChromaticBounce]
 /// surfaces without triggering widget rebuilds when emitters move or scroll.
 ///
@@ -150,6 +177,7 @@ class const ChromaticEmitter({
   required final Color color,
   required final Widget child,
   super.key,
+  final Color? secondaryColor,
   final BorderRadiusGeometry borderRadius = .zero,
   final double? falloffRadius,
   final double intensity = 1.0,
@@ -163,6 +191,7 @@ class const ChromaticEmitter({
     return _ChromaticEmitterRenderWidget(
       registry: ChromaticLightScope._maybeRegistryOf(context),
       color: color,
+      secondaryColor: secondaryColor ?? color,
       cornerRadius: resolvedRadius.topLeft.x,
       falloffRadius: falloffRadius,
       intensity: intensity,
@@ -177,6 +206,7 @@ class _ChromaticEmitterRenderWidget extends SingleChildRenderObjectWidget {
   const _ChromaticEmitterRenderWidget({
     required this.registry,
     required this.color,
+    required this.secondaryColor,
     required this.cornerRadius,
     required this.falloffRadius,
     required this.intensity,
@@ -187,6 +217,7 @@ class _ChromaticEmitterRenderWidget extends SingleChildRenderObjectWidget {
 
   final _ChromaticLightRegistry? registry;
   final Color color;
+  final Color secondaryColor;
   final double cornerRadius;
   final double? falloffRadius;
   final double intensity;
@@ -197,6 +228,7 @@ class _ChromaticEmitterRenderWidget extends SingleChildRenderObjectWidget {
   _RenderChromaticEmitter createRenderObject(BuildContext context) => _RenderChromaticEmitter(
     registry,
     color,
+    secondaryColor,
     cornerRadius,
     falloffRadius,
     intensity,
@@ -209,6 +241,7 @@ class _ChromaticEmitterRenderWidget extends SingleChildRenderObjectWidget {
     renderObject.updateConfig(
       registry: registry,
       color: color,
+      secondaryColor: secondaryColor,
       cornerRadius: cornerRadius,
       falloffRadius: falloffRadius,
       intensity: intensity,
@@ -222,6 +255,7 @@ class _RenderChromaticEmitter extends RenderProxyBox {
   _RenderChromaticEmitter(
     this._registry,
     this.color,
+    this.secondaryColor,
     this.cornerRadius,
     this.falloffRadius,
     this.intensity,
@@ -231,6 +265,7 @@ class _RenderChromaticEmitter extends RenderProxyBox {
 
   _ChromaticLightRegistry? _registry;
   Color color;
+  Color secondaryColor;
   double cornerRadius;
   double? falloffRadius;
   double intensity;
@@ -243,6 +278,7 @@ class _RenderChromaticEmitter extends RenderProxyBox {
   void updateConfig({
     required _ChromaticLightRegistry? registry,
     required Color color,
+    required Color secondaryColor,
     required double cornerRadius,
     required double? falloffRadius,
     required double intensity,
@@ -262,6 +298,7 @@ class _RenderChromaticEmitter extends RenderProxyBox {
 
     final configChanged =
         this.color != color ||
+        this.secondaryColor != secondaryColor ||
         this.cornerRadius != cornerRadius ||
         this.falloffRadius != falloffRadius ||
         this.intensity != intensity ||
@@ -270,6 +307,7 @@ class _RenderChromaticEmitter extends RenderProxyBox {
 
     if (configChanged) {
       this.color = color;
+      this.secondaryColor = secondaryColor;
       this.cornerRadius = cornerRadius;
       this.falloffRadius = falloffRadius;
       this.intensity = intensity;
@@ -323,13 +361,14 @@ class _RenderChromaticEmitter extends RenderProxyBox {
 class const ChromaticBounce({
   required final Widget child,
   super.key,
-  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
-  final ChromaticBounceMode mode = .combined,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? mode,
+  final bool? enabled,
   final BorderRadiusGeometry borderRadius = ArcaRadii.lg,
   final EdgeInsetsGeometry? padding,
   final Color? baseColor,
   final Color? borderColor,
-  final double borderWidth = 1.0,
+  final double borderWidth = 0.0,
   final double? falloffRadius,
   final double? reflectivity,
   final double? rimIntensity,
@@ -387,7 +426,11 @@ class _ChromaticBounceState extends State<ChromaticBounce> {
   @override
   Widget build(BuildContext context) {
     final colors = ArcaTheme.of(context);
-    final effectiveMaterial = widget.material.copyWith(
+    final bounceTheme = ChromaticBounceTheme.maybeOf(context);
+    final effectiveEnabled = widget.enabled ?? bounceTheme?.enabled ?? true;
+    final resolvedMaterial = widget.material ?? bounceTheme?.material ?? ArcaSurfaceMaterial.chromeBar;
+    final effectiveMode = widget.mode ?? bounceTheme?.mode ?? .combined;
+    final effectiveMaterial = resolvedMaterial.copyWith(
       falloffRadius: widget.falloffRadius,
       reflectivity: widget.reflectivity,
       rimIntensity: widget.rimIntensity,
@@ -419,9 +462,9 @@ class _ChromaticBounceState extends State<ChromaticBounce> {
         child: _ChromaticBounceRenderWidget(
           outerRegistry: outerRegistry,
           localRegistry: _localRegistry,
-          program: _program,
+          program: effectiveEnabled ? _program : null,
           material: effectiveMaterial,
-          mode: widget.mode,
+          mode: effectiveMode,
           baseColor: effectiveBase,
           borderRadius: resolvedRadius,
           child: NotificationListener<ScrollNotification>(
@@ -491,6 +534,7 @@ class const _EmitterSample({
   required final double intensity,
   required final double mode,
   required final Color color,
+  required final Color secondaryColor,
   required final double boxDistance,
   required final double area,
 });
@@ -641,6 +685,7 @@ class _RenderChromaticBounce extends RenderProxyBox {
             intensity: emitter.intensity,
             mode: enclosesReceiver ? 1.0 : 0.0,
             color: emitter.color,
+            secondaryColor: emitter.secondaryColor,
             boxDistance: boxDistance,
             area: localRect.width * localRect.height,
           ),
@@ -704,6 +749,7 @@ class _RenderChromaticBounce extends RenderProxyBox {
       final rectBase = 12 + i * 4;
       final metaBase = 44 + i * 4;
       final colorBase = 76 + i * 4;
+      final colorEndBase = 108 + i * 4;
 
       shader
         ..setFloat(rectBase, emitter.rect.center.dx)
@@ -717,7 +763,11 @@ class _RenderChromaticBounce extends RenderProxyBox {
         ..setFloat(colorBase, emitter.color.r)
         ..setFloat(colorBase + 1, emitter.color.g)
         ..setFloat(colorBase + 2, emitter.color.b)
-        ..setFloat(colorBase + 3, emitter.color.a);
+        ..setFloat(colorBase + 3, emitter.color.a)
+        ..setFloat(colorEndBase, emitter.secondaryColor.r)
+        ..setFloat(colorEndBase + 1, emitter.secondaryColor.g)
+        ..setFloat(colorEndBase + 2, emitter.secondaryColor.b)
+        ..setFloat(colorEndBase + 3, emitter.secondaryColor.a);
     }
 
     context.canvas.save();

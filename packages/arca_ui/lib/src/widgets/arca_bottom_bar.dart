@@ -17,10 +17,11 @@ class const ArcaBottomBar({
     horizontal: ArcaSpacing.md,
     vertical: ArcaSpacing.sm,
   ),
-  final bool showTopDivider = true,
+  final bool showTopDivider = false,
   final bool inline = false,
   final Color? backgroundColor,
-  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -55,6 +56,7 @@ class const ArcaBottomBar({
 
     return ChromaticBounce(
       material: material,
+      mode: bounceMode,
       borderRadius: .zero,
       baseColor: effectiveBackground,
       borderWidth: 0.0,

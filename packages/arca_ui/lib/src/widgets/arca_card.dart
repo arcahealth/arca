@@ -14,8 +14,8 @@ class const ArcaCard({
   final Color? backgroundColor,
   final Color? borderColor,
   final BorderRadiusGeometry? borderRadius,
-  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
-  final ChromaticBounceMode bounceMode = .combined,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
   final VoidCallback? onTap,
   final String? semanticsLabel,
 }) extends StatefulWidget {
@@ -57,18 +57,24 @@ class _ArcaCardState extends State<ArcaCard> {
         : _isHovered
         ? 0.08
         : 0.0;
-    final activeMaterial = widget.material.copyWith(
-      reflectivity: (widget.material.reflectivity + reflectivityDelta).clamp(0.0, 1.0),
-      rimIntensity: (widget.material.rimIntensity + rimDelta).clamp(0.0, 1.0),
+    final baseMaterial =
+        widget.material ?? ChromaticBounceTheme.maybeOf(context)?.material ?? ArcaSurfaceMaterial.chromeBar;
+    final activeMaterial = baseMaterial.copyWith(
+      reflectivity: (baseMaterial.reflectivity + reflectivityDelta).clamp(0.0, 1.0),
+      rimIntensity: (baseMaterial.rimIntensity + rimDelta).clamp(0.0, 1.0),
     );
 
     final cardContent = ChromaticBounce(
       material: activeMaterial,
-      mode: widget.bounceMode,
+      mode: widget.bounceMode ?? ChromaticBounceTheme.maybeOf(context)?.mode ?? .combined,
       borderRadius: effectiveRadius,
       baseColor: effectiveBg,
       borderColor: effectiveBorder,
-      borderWidth: _isFocused ? 1.5 : 1.0,
+      borderWidth: _isFocused
+          ? 1.5
+          : widget.borderColor != null
+          ? 1.0
+          : 0.0,
       padding: widget.padding,
       child: widget.child,
     );

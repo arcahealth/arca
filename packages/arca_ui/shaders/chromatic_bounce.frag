@@ -19,8 +19,10 @@ uniform vec4 uEmitterRect[8];
 //   mode < 0.5  -> point / pill / child / sibling / behind-card lantern
 //   mode >= 0.5 -> enclosing surrounding container (outer container -> inner card rim)
 uniform vec4 uEmitterMeta[8];
-// uEmitterColor[i]: non-premultiplied sRGB RGBA
+// uEmitterColor[i]: non-premultiplied sRGB RGBA (start / primary color)
 uniform vec4 uEmitterColor[8];
+// uEmitterColorEnd[i]: optional gradient end sRGB RGBA (equals uEmitterColor[i] if solid)
+uniform vec4 uEmitterColorEnd[8];
 
 out vec4 fragColor;
 
@@ -70,19 +72,23 @@ void main() {
     vec4 rect = uEmitterRect[i];
     vec4 meta = uEmitterMeta[i];
     vec4 eSrgb = uEmitterColor[i];
+    vec4 eSrgbEnd = uEmitterColorEnd[i];
 
     vec2 eCenter = rect.xy;
     vec2 eHalf = max(rect.zw, vec2(0.5));
     float eCorner = clamp(meta.x, 0.0, min(eHalf.x, eHalf.y));
     float reach = meta.y > 0.0 ? meta.y : defaultReach;
-    float eIntensity = clamp(meta.z, 0.0, 2.0) * clamp(eSrgb.a, 0.0, 1.0);
+    float gradT = clamp(((pos.x / logicalSize.x) + (pos.y / logicalSize.y)) * 0.5, 0.0, 1.0);
+    vec3 mixedSrgb = mix(eSrgb.rgb, eSrgbEnd.rgb, gradT);
+    float mixedAlpha = mix(eSrgb.a, eSrgbEnd.a, gradT);
+    float eIntensity = clamp(meta.z, 0.0, 2.0) * clamp(mixedAlpha, 0.0, 1.0);
     float mode = meta.w;
 
     if (eIntensity <= 0.0001) {
       continue;
     }
 
-    vec3 eLinear = srgbToLinear(eSrgb.rgb);
+    vec3 eLinear = srgbToLinear(mixedSrgb);
     if (!isDarkBase) {
       // Near-black surfaces do not emit light onto a light surface.
       float maxChannel = max(eLinear.r, max(eLinear.g, eLinear.b));
@@ -105,12 +111,20 @@ void main() {
       w = radialWeight * edgeBoost;
     } else {
       // Enclosing surrounding container:
-      // Outer perimeter and corners catch subtle surrounding color, fading inward.
+      // Smooth separable edge union so corners round organically with zero 45-degree miter creases.
       float outerContain = smoothstep(reach, 0.0, d);
-      float inwardReach = clamp(max(uBevelWidth * 2.2, reach * 0.55), 8.0, min(halfSize.x, halfSize.y) * 0.78);
-      float tIn = clamp(1.0 - edgeDist / inwardReach, 0.0, 1.0);
-      float sIn = tIn * tIn * (3.0 - 2.0 * tIn);
-      float perimeterWeight = pow(sIn, 1.65) * (0.42 + 0.78 * rimScale);
+      float inwardReach = clamp(max(uBevelWidth * 2.2, reach * 0.55), 8.0, min(halfSize.x, halfSize.y) * 0.85);
+      float fL = clamp(1.0 - pos.x / inwardReach, 0.0, 1.0);
+      float fR = clamp(1.0 - (logicalSize.x - pos.x) / inwardReach, 0.0, 1.0);
+      float fT = clamp(1.0 - pos.y / inwardReach, 0.0, 1.0);
+      float fB = clamp(1.0 - (logicalSize.y - pos.y) / inwardReach, 0.0, 1.0);
+      fL = fL * fL * (3.0 - 2.0 * fL);
+      fR = fR * fR * (3.0 - 2.0 * fR);
+      fT = fT * fT * (3.0 - 2.0 * fT);
+      fB = fB * fB * (3.0 - 2.0 * fB);
+      float edgeUnion = 1.0 - (1.0 - fL) * (1.0 - fR) * (1.0 - fT) * (1.0 - fB);
+      float feather = pow(edgeUnion, 1.6);
+      float perimeterWeight = feather * (0.30 + 0.55 * rimScale);
       w = outerContain * perimeterWeight;
     }
 
@@ -160,6 +174,11 @@ void main() {
   }
 
   vec3 finalSrgb = clamp(linearToSrgb(compositedLinear), 0.0, 1.0);
+  if (accumWeight > 0.0001) {
+    // Triangular-like IGN dithering (+/- 0.5 LSB) eliminates 8-bit banding across wide gradients.
+    float ign = fract(52.9829189 * fract(dot(pos, vec2(0.06711056, 0.00583715))));
+    finalSrgb = clamp(finalSrgb + (ign - 0.5) / 255.0, 0.0, 1.0);
+  }
   float alpha = uBaseColor.a;
   fragColor = vec4(finalSrgb * alpha, alpha);
 }

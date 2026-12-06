@@ -611,9 +611,122 @@ void main() {
       expect(combinedRight.$3, greaterThan(combinedRight.$1 + 10));
       final combinedInner = await sampleAt(.combined, 32, 60);
       expect(combinedInner.$1, greaterThan(combinedInner.$3 + 8));
-      final converged = await sampleAt(.combined, 6, 60);
+      final converged = await sampleAt(.combined, 3, 60);
       expect(converged.$1, greaterThan(converged.$2 + 8));
       expect(converged.$3, greaterThan(converged.$2 + 8));
+    });
+
+    testWidgets('ChromaticBounceTheme propagates subtree defaults and supports per-widget overrides', (tester) async {
+      await tester.runAsync(() async {
+        await ui.FragmentProgram.fromAsset('shaders/chromatic_bounce.frag');
+      });
+
+      final disabledKey = GlobalKey();
+      final overriddenKey = GlobalKey();
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: .ltr,
+          child: ArcaTheme(
+            colors: ArcaColorScheme.light,
+            child: ChromaticLightScope(
+              child: ChromaticBounceTheme(
+                enabled: false,
+                mode: .fallthrough,
+                material: ArcaSurfaceMaterial.softDiffuser,
+                child: Column(
+                  mainAxisSize: .min,
+                  children: [
+                    RepaintBoundary(
+                      key: disabledKey,
+                      child: SizedBox(
+                        width: 100.0,
+                        height: 60.0,
+                        child: ChromaticBounce(
+                          borderRadius: .zero,
+                          child: Align(
+                            alignment: .center,
+                            child: ChromaticEmitter(
+                              color: const Color(0xFFFF2A2A),
+                              borderRadius: ArcaRadii.pill,
+                              child: const SizedBox(width: 20.0, height: 20.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    RepaintBoundary(
+                      key: overriddenKey,
+                      child: SizedBox(
+                        width: 100.0,
+                        height: 60.0,
+                        child: ChromaticBounce(
+                          enabled: true,
+                          mode: .contained,
+                          borderRadius: .zero,
+                          child: Align(
+                            alignment: .center,
+                            child: ChromaticEmitter(
+                              color: const Color(0xFFFF2A2A),
+                              borderRadius: ArcaRadii.pill,
+                              child: const SizedBox(width: 20.0, height: 20.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    ArcaHeader(
+                      title: 'Header',
+                      material: ArcaSurfaceMaterial.frostedCeramic,
+                      bounceMode: .fallthrough,
+                    ),
+                    ArcaStepper(
+                      value: 1,
+                      onChanged: (_) {},
+                      material: ArcaSurfaceMaterial.anodizedTint,
+                      bounceMode: .contained,
+                    ),
+                    ArcaSegmentedControl<String>(
+                      selectedValue: 'a',
+                      onChanged: (_) {},
+                      material: ArcaSurfaceMaterial.interactivePill,
+                      bounceMode: .combined,
+                      segments: const [
+                        ArcaSegment(value: 'a', label: 'A'),
+                        ArcaSegment(value: 'b', label: 'B'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+
+      Future<(int r, int g, int b)> sampleBoundary(GlobalKey key, int x, int y) async {
+        final bytes = await tester.runAsync(() async {
+          final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final img = await boundary.toImage(pixelRatio: 1.0);
+          final data = await img.toByteData(format: .rawRgba);
+          img.dispose();
+          return data;
+        });
+        final idx = (y * 100 + x) * 4;
+        return (bytes!.getUint8(idx), bytes.getUint8(idx + 1), bytes.getUint8(idx + 2));
+      }
+
+      // Theme has enabled: false -> surface remains flat white even next to emitter.
+      expect(await sampleBoundary(disabledKey, 30, 30), (255, 255, 255));
+
+      // Local override enabled: true, mode: .contained -> surface renders red bounce.
+      final overridden = await sampleBoundary(overriddenKey, 30, 30);
+      expect(overridden.$1, greaterThan(overridden.$3 + 10));
     });
   });
 }

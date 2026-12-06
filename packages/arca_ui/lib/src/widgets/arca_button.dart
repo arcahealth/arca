@@ -18,8 +18,8 @@ class const ArcaButton({
   required final VoidCallback? onPressed,
   super.key,
   final ArcaButtonVariant variant = .primary,
-  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
-  final ChromaticBounceMode bounceMode = .contained,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
   final ArcaButtonSize size = .regular,
   final Widget? leadingIcon,
   final Widget? trailingIcon,
@@ -97,7 +97,10 @@ class _ArcaButtonState extends State<ArcaButton> {
     }
     return switch (widget.variant) {
       .primary => _isPressed || _isHovered ? colors.primaryHover : colors.primary,
-      .secondary => (_isPressed || _isHovered) ? colors.surfaceSubtle : colors.surface,
+      .secondary =>
+        (_isPressed || _isHovered)
+            ? colors.surfaceSubtle
+            : (colors.brightness == .dark ? colors.surfaceElevated : colors.background),
       .tonal =>
         (_isPressed || _isHovered)
             ? colors.primary.withValues(
@@ -109,7 +112,7 @@ class _ArcaButtonState extends State<ArcaButton> {
       .bounce =>
         (_isPressed || _isHovered)
             ? colors.surfaceSubtle
-            : (colors.brightness == .dark ? colors.surfaceElevated : colors.surface),
+            : (colors.brightness == .dark ? colors.surfaceElevated : colors.background),
     };
   }
 
@@ -259,9 +262,11 @@ class _ArcaButtonState extends State<ArcaButton> {
         (widget.variant == .bounce || widget.variant == .secondary || widget.variant == .tonal) &&
         _isEnabled &&
         !widget.isSuccess;
-    final activeMaterial = widget.material.copyWith(
+    final baseMaterial =
+        widget.material ?? ChromaticBounceTheme.maybeOf(context)?.material ?? ArcaSurfaceMaterial.chromeBar;
+    final activeMaterial = baseMaterial.copyWith(
       reflectivity:
-          (widget.material.reflectivity +
+          (baseMaterial.reflectivity +
                   (_isPressed
                       ? 0.12
                       : _isHovered
@@ -269,7 +274,7 @@ class _ArcaButtonState extends State<ArcaButton> {
                       : 0.0))
               .clamp(0.0, 1.0),
       rimIntensity:
-          (widget.material.rimIntensity +
+          (baseMaterial.rimIntensity +
                   (_isPressed
                       ? 0.18
                       : _isHovered
@@ -290,15 +295,11 @@ class _ArcaButtonState extends State<ArcaButton> {
     final Widget pillBody = usesBounce
         ? ChromaticBounce(
             material: activeMaterial,
-            mode: widget.bounceMode,
+            mode: widget.bounceMode ?? ChromaticBounceTheme.maybeOf(context)?.mode ?? .contained,
             borderRadius: ArcaRadii.pill,
             baseColor: _backgroundColor(colors),
-            borderColor: _isFocused
-                ? colors.primary
-                : _isHovered
-                ? colors.border
-                : colors.borderSubtle,
-            borderWidth: _isFocused ? 2.0 : 1.0,
+            borderColor: _isFocused ? colors.primary : null,
+            borderWidth: _isFocused ? 2.0 : 0.0,
             child: Container(
               width: widget.isExpanded ? double.infinity : null,
               constraints: BoxConstraints(

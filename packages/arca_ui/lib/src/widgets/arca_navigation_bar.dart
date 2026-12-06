@@ -23,8 +23,9 @@ class const ArcaNavigationBar({
   required final ValueChanged<int> onSelected,
   super.key,
   final Color? backgroundColor,
-  final bool showTopDivider = true,
-  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final bool showTopDivider = false,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -35,6 +36,7 @@ class const ArcaNavigationBar({
 
     return ChromaticBounce(
       material: material,
+      mode: bounceMode,
       borderRadius: .zero,
       baseColor: effectiveBackground,
       borderWidth: 0.0,

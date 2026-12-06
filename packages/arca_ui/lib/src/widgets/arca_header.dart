@@ -10,8 +10,10 @@ class const ArcaHeader({
   final String? subtitle,
   final Widget? leading,
   final Widget? trailing,
-  final bool showBottomDivider = true,
+  final bool showBottomDivider = false,
   final Color? backgroundColor,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -19,7 +21,8 @@ class const ArcaHeader({
     final effectiveBackground = backgroundColor ?? colors.background;
 
     return ChromaticBounce(
-      material: ArcaSurfaceMaterial.chromeBar,
+      material: material,
+      mode: bounceMode,
       borderRadius: .zero,
       baseColor: effectiveBackground,
       borderWidth: 0.0,

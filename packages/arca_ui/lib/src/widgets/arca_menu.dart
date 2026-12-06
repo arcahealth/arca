@@ -24,6 +24,8 @@ class const ArcaMenu<T>({
   final T? selectedValue,
   final double minWidth = 200.0,
   final double maxWidth = 280.0,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,8 @@ class const ArcaMenu<T>({
     return ConstrainedBox(
       constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
       child: ChromaticBounce(
-        material: ArcaSurfaceMaterial.chromeBar,
+        material: material,
+        mode: bounceMode,
         borderRadius: ArcaRadii.md,
         baseColor: colors.surfaceElevated,
         borderColor: colors.border,
@@ -183,9 +186,13 @@ Future<T?> showArcaMenu<T>({
   double minWidth = 200.0,
   double maxWidth = 280.0,
   bool useRootNavigator = false,
+  ArcaSurfaceMaterial? material,
+  ChromaticBounceMode? bounceMode,
   String? semanticsLabel,
 }) {
   final colors = ArcaTheme.of(context);
+  final resolvedMaterial = material ?? ChromaticBounceTheme.maybeOf(context)?.material;
+  final resolvedBounceMode = bounceMode ?? ChromaticBounceTheme.maybeOf(context)?.mode;
   final resolvedAnchor =
       anchorRect ?? (position != null ? Rect.fromLTWH(position.dx, position.dy, 0.0, 0.0) : Rect.zero);
 
@@ -197,6 +204,8 @@ Future<T?> showArcaMenu<T>({
       selectedValue: selectedValue,
       minWidth: minWidth,
       maxWidth: maxWidth,
+      material: resolvedMaterial,
+      bounceMode: resolvedBounceMode,
       semanticsLabel: semanticsLabel,
     ),
   );
@@ -210,6 +219,8 @@ class _ArcaMenuRoute<T> extends PopupRoute<T> {
     required this.selectedValue,
     required this.minWidth,
     required this.maxWidth,
+    required this.material,
+    required this.bounceMode,
     required this.semanticsLabel,
   });
 
@@ -219,6 +230,8 @@ class _ArcaMenuRoute<T> extends PopupRoute<T> {
   final T? selectedValue;
   final double minWidth;
   final double maxWidth;
+  final ArcaSurfaceMaterial? material;
+  final ChromaticBounceMode? bounceMode;
   final String? semanticsLabel;
 
   @override
@@ -253,6 +266,8 @@ class _ArcaMenuRoute<T> extends PopupRoute<T> {
             selectedValue: selectedValue,
             minWidth: minWidth,
             maxWidth: maxWidth,
+            material: material,
+            bounceMode: bounceMode,
             onSelected: (value) => Navigator.of(context).pop(value),
           ),
         ),

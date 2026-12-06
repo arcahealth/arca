@@ -13,37 +13,31 @@ class const ArcaBadge({
   final bool showDot = true,
   final bool pulse = true,
   final Widget? leadingIcon,
-  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
-  final ChromaticBounceMode bounceMode = .contained,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
   final String? semanticsLabel,
 }) extends StatelessWidget {
-  (Color bg, Color fg, Color border) _resolveColors(ArcaColorScheme colors) {
-    final borderAlpha = colors.brightness == .dark ? 0.28 : 0.18;
+  (Color bg, Color fg) _resolveColors(ArcaColorScheme colors) {
     return switch (variant) {
       .normal => (
         colors.successSubtle,
         colors.success,
-        colors.success.withValues(alpha: borderAlpha),
       ),
       .warning => (
         colors.warningSubtle,
         colors.warning,
-        colors.warning.withValues(alpha: borderAlpha),
       ),
       .critical => (
         colors.dangerSubtle,
         colors.danger,
-        colors.danger.withValues(alpha: borderAlpha),
       ),
       .info => (
         colors.infoSubtle,
         colors.info,
-        colors.info.withValues(alpha: borderAlpha),
       ),
       .neutral => (
         colors.surfaceSubtle,
         colors.textSecondary,
-        colors.borderSubtle,
       ),
     };
   }
@@ -51,18 +45,17 @@ class const ArcaBadge({
   @override
   Widget build(BuildContext context) {
     final colors = ArcaTheme.of(context);
-    final (bg, fg, border) = _resolveColors(colors);
+    final (bg, fg) = _resolveColors(colors);
 
     return Semantics(
       label: semanticsLabel ?? label,
       excludeSemantics: true,
       child: ChromaticBounce(
         material: material,
-        mode: bounceMode,
+        mode: bounceMode ?? ChromaticBounceTheme.maybeOf(context)?.mode ?? .contained,
         borderRadius: ArcaRadii.pill,
         baseColor: bg,
-        borderColor: border,
-        borderWidth: 1.0,
+        borderWidth: 0.0,
         padding: const EdgeInsets.symmetric(
           horizontal: 10.0,
           vertical: ArcaSpacing.xxs,

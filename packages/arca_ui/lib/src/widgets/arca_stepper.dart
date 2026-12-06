@@ -16,6 +16,8 @@ class const ArcaStepper({
   final int step = 1,
   final String? unit,
   final String? semanticsLabel,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
 }) extends StatefulWidget {
   @override
   State<ArcaStepper> createState() => _ArcaStepperState();
@@ -42,11 +44,11 @@ class _ArcaStepperState extends State<ArcaStepper> {
       label: widget.semanticsLabel ?? 'Value',
       value: widget.unit != null ? '${widget.value} ${widget.unit}' : '${widget.value}',
       child: ChromaticBounce(
-        material: ArcaSurfaceMaterial.chromeBar,
+        material: widget.material,
+        mode: widget.bounceMode,
         borderRadius: ArcaRadii.md,
-        baseColor: colors.surface,
-        borderColor: colors.borderSubtle,
-        borderWidth: 1.0,
+        baseColor: colors.brightness == .dark ? colors.surfaceElevated : colors.background,
+        borderWidth: 0.0,
         child: Row(
           mainAxisSize: .min,
           children: [

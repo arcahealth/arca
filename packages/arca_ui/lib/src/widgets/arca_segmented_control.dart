@@ -17,6 +17,8 @@ class const ArcaSegmentedControl<T>({
   required final T selectedValue,
   required final ValueChanged<T> onChanged,
   super.key,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
 }) extends StatefulWidget {
   @override
   State<ArcaSegmentedControl<T>> createState() => _ArcaSegmentedControlState<T>();
@@ -115,13 +117,11 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
     final isDark = colors.brightness == .dark;
     final trackColor = isDark ? colors.surface : colors.surfaceSubtle;
     final thumbColor = isDark ? Color.lerp(colors.surfaceElevated, colors.textPrimary, 0.08)! : colors.surfaceElevated;
-    final thumbBorder = isDark ? colors.border : colors.borderSubtle;
 
     return DecoratedBox(
       decoration: BoxDecoration(
         color: trackColor,
         borderRadius: ArcaRadii.md,
-        border: Border.all(color: colors.borderSubtle, width: 1.0),
       ),
       child: Padding(
         padding: const EdgeInsets.all(3.0),
@@ -150,14 +150,18 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
                         curve: Curves.easeOutCubic,
                         scale: _isDragging ? ArcaUIControls.resolveScale(0.97) : 1.0,
                         child: ChromaticBounce(
-                          material: ArcaSurfaceMaterial.chromeBar.copyWith(
-                            reflectivity: _isDragging ? 0.30 : 0.22,
-                            rimIntensity: _isDragging ? 0.62 : 0.48,
-                          ),
+                          material:
+                              (widget.material ??
+                                      ChromaticBounceTheme.maybeOf(context)?.material ??
+                                      ArcaSurfaceMaterial.chromeBar)
+                                  .copyWith(
+                                    reflectivity: _isDragging ? 0.30 : 0.22,
+                                    rimIntensity: _isDragging ? 0.62 : 0.48,
+                                  ),
+                          mode: widget.bounceMode,
                           borderRadius: ArcaRadii.sm,
                           baseColor: thumbColor,
-                          borderColor: thumbBorder,
-                          borderWidth: 1.0,
+                          borderWidth: 0.0,
                           child: const SizedBox.expand(),
                         ),
                       ),

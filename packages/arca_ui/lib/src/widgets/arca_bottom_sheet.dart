@@ -14,7 +14,8 @@ class const ArcaBottomSheet({
   final String? subtitle,
   final Widget? trailing,
   final bool showDragHandle = true,
-  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
+  final ArcaSurfaceMaterial? material,
+  final ChromaticBounceMode? bounceMode,
   final EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(
     ArcaSpacing.lg,
     ArcaSpacing.sm,
@@ -33,12 +34,12 @@ class const ArcaBottomSheet({
       label: semanticsLabel ?? title,
       child: ChromaticBounce(
         material: material,
+        mode: bounceMode,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(ArcaRadii.rawLg),
         ),
         baseColor: colors.surface,
-        borderColor: colors.borderSubtle,
-        borderWidth: 1.0,
+        borderWidth: 0.0,
         child: SafeArea(
           top: false,
           child: Padding(
@@ -120,9 +121,13 @@ Future<T?> showArcaBottomSheet<T>({
   bool isDismissible = true,
   bool enableDrag = true,
   bool useRootNavigator = false,
+  ArcaSurfaceMaterial? material,
+  ChromaticBounceMode? bounceMode,
   String? semanticsLabel,
 }) {
   final colors = ArcaTheme.of(context);
+  final resolvedMaterial = material ?? ChromaticBounceTheme.maybeOf(context)?.material;
+  final resolvedBounceMode = bounceMode ?? ChromaticBounceTheme.maybeOf(context)?.mode;
   return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
     _ArcaBottomSheetRoute<T>(
       colors: colors,
@@ -133,6 +138,8 @@ Future<T?> showArcaBottomSheet<T>({
       showDragHandle: showDragHandle,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
+      material: resolvedMaterial,
+      bounceMode: resolvedBounceMode,
       semanticsLabel: semanticsLabel,
     ),
   );
@@ -148,6 +155,8 @@ class _ArcaBottomSheetRoute<T> extends PopupRoute<T> {
     required this.showDragHandle,
     required this.isDismissible,
     required this.enableDrag,
+    required this.material,
+    required this.bounceMode,
     required this.semanticsLabel,
   });
 
@@ -159,6 +168,8 @@ class _ArcaBottomSheetRoute<T> extends PopupRoute<T> {
   final bool showDragHandle;
   final bool isDismissible;
   final bool enableDrag;
+  final ArcaSurfaceMaterial? material;
+  final ChromaticBounceMode? bounceMode;
   final String? semanticsLabel;
 
   @override
@@ -195,6 +206,8 @@ class _ArcaBottomSheetRoute<T> extends PopupRoute<T> {
                 subtitle: subtitle,
                 trailing: trailing,
                 showDragHandle: showDragHandle,
+                material: material,
+                bounceMode: bounceMode,
                 semanticsLabel: semanticsLabel,
                 child: Builder(builder: builder),
               ),
