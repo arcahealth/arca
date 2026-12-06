@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Destination item descriptor for [ArcaNavigationBar].
 class const ArcaNavigationItem({
@@ -14,7 +15,8 @@ class const ArcaNavigationItem({
 /// Top-level bottom navigation bar for primary Arca destinations.
 ///
 /// Renders pill-highlighted destinations with minimum 48x48 dp touch targets,
-/// full accessibility semantics, and bottom safe-area inset handling.
+/// full accessibility semantics, [ChromaticBounce] ambient radiosity, and
+/// bottom safe-area inset handling.
 class const ArcaNavigationBar({
   required final List<ArcaNavigationItem> items,
   required final int selectedIndex,
@@ -22,6 +24,7 @@ class const ArcaNavigationBar({
   super.key,
   final Color? backgroundColor,
   final bool showTopDivider = true,
+  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -30,33 +33,38 @@ class const ArcaNavigationBar({
     final colors = ArcaTheme.of(context);
     final effectiveBackground = backgroundColor ?? colors.surface;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: effectiveBackground,
-        border: showTopDivider
-            ? Border(
-                top: BorderSide(color: colors.borderSubtle, width: 1.0),
-              )
-            : null,
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: ArcaSpacing.xs,
-            vertical: ArcaSpacing.xxs,
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _NavigationTab(
-                    item: items[i],
-                    isSelected: i == selectedIndex,
-                    onTap: () => onSelected(i),
+    return ChromaticBounce(
+      material: material,
+      borderRadius: .zero,
+      baseColor: effectiveBackground,
+      borderWidth: 0.0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: showTopDivider
+              ? Border(
+                  top: BorderSide(color: colors.borderSubtle, width: 1.0),
+                )
+              : null,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ArcaSpacing.xs,
+              vertical: ArcaSpacing.xxs,
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _NavigationTab(
+                      item: items[i],
+                      isSelected: i == selectedIndex,
+                      onTap: () => onSelected(i),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -105,38 +113,84 @@ class _NavigationTabState extends State<_NavigationTab> {
                 mainAxisSize: .min,
                 mainAxisAlignment: .center,
                 children: [
-                  AnimatedContainer(
-                    duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ArcaSpacing.md,
-                      vertical: ArcaSpacing.xxs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: pillColor,
+                  if (widget.isSelected || _isHovered)
+                    ChromaticBounce(
+                      material: ArcaSurfaceMaterial.chromeBar.copyWith(
+                        reflectivity: widget.isSelected ? 0.30 : 0.22,
+                        rimIntensity: widget.isSelected ? 0.60 : 0.45,
+                      ),
                       borderRadius: ArcaRadii.pill,
-                    ),
-                    child: Stack(
-                      clipBehavior: .none,
-                      children: [
-                        IconTheme.merge(
-                          data: IconThemeData(color: fgColor, size: 20.0),
-                          child: widget.isSelected ? (widget.item.activeIcon ?? widget.item.icon) : widget.item.icon,
-                        ),
-                        if (widget.item.showBadge)
-                          Positioned(
-                            top: -2.0,
-                            right: -4.0,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: colors.danger,
-                                borderRadius: ArcaRadii.pill,
-                              ),
-                              child: const SizedBox(width: 7.0, height: 7.0),
+                      baseColor: pillColor,
+                      borderWidth: 0.0,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ArcaSpacing.md,
+                        vertical: ArcaSpacing.xxs,
+                      ),
+                      child: Stack(
+                        clipBehavior: .none,
+                        children: [
+                          ChromaticEmitter(
+                            color: colors.primary,
+                            borderRadius: ArcaRadii.pill,
+                            falloffRadius: 36.0,
+                            intensity: 0.7,
+                            enabled: widget.isSelected,
+                            child: IconTheme.merge(
+                              data: IconThemeData(color: fgColor, size: 20.0),
+                              child: widget.isSelected
+                                  ? (widget.item.activeIcon ?? widget.item.icon)
+                                  : widget.item.icon,
                             ),
                           ),
-                      ],
+                          if (widget.item.showBadge)
+                            Positioned(
+                              top: -2.0,
+                              right: -4.0,
+                              child: ChromaticEmitter(
+                                color: colors.danger,
+                                borderRadius: ArcaRadii.pill,
+                                falloffRadius: 20.0,
+                                intensity: 0.85,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: colors.danger,
+                                    borderRadius: ArcaRadii.pill,
+                                  ),
+                                  child: const SizedBox(width: 7.0, height: 7.0),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ArcaSpacing.md,
+                        vertical: ArcaSpacing.xxs,
+                      ),
+                      child: Stack(
+                        clipBehavior: .none,
+                        children: [
+                          IconTheme.merge(
+                            data: IconThemeData(color: fgColor, size: 20.0),
+                            child: widget.item.icon,
+                          ),
+                          if (widget.item.showBadge)
+                            Positioned(
+                              top: -2.0,
+                              right: -4.0,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: colors.danger,
+                                  borderRadius: ArcaRadii.pill,
+                                ),
+                                child: const SizedBox(width: 7.0, height: 7.0),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 2.0),
                   Text(
                     widget.item.label,

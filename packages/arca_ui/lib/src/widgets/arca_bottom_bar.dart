@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Bottom or inline action bar for Arca screens.
 ///
@@ -19,6 +20,7 @@ class const ArcaBottomBar({
   final bool showTopDivider = true,
   final bool inline = false,
   final Color? backgroundColor,
+  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -51,20 +53,25 @@ class const ArcaBottomBar({
     final colors = ArcaTheme.of(context);
     final effectiveBackground = backgroundColor ?? colors.surface;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: effectiveBackground,
-        border: showTopDivider
-            ? Border(
-                top: BorderSide(color: colors.borderSubtle, width: 1.0),
-              )
-            : null,
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: padding,
-          child: content,
+    return ChromaticBounce(
+      material: material,
+      borderRadius: .zero,
+      baseColor: effectiveBackground,
+      borderWidth: 0.0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: showTopDivider
+              ? Border(
+                  top: BorderSide(color: colors.borderSubtle, width: 1.0),
+                )
+              : null,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: padding,
+            child: content,
+          ),
         ),
       ),
     );

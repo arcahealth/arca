@@ -386,42 +386,8 @@ class _ActionsTabState extends State<_ActionsTab> {
           ),
         ),
         _Section(
-          title: 'SURFACE & BUTTON CHARACTER (ZERO BLUR)',
-          child: Column(
-            crossAxisAlignment: .stretch,
-            mainAxisSize: .min,
-            children: [
-              const _FabricShowcaseRow(
-                title: 'Pointer-Reactive Light',
-                subtitle: 'Hover or press/drag to move the soft GPU spotlight and edge glow.',
-                style: .reactive,
-              ),
-              const SizedBox(height: ArcaSpacing.md),
-              const _FabricShowcaseRow(
-                title: 'Atmospheric Silk Wash',
-                subtitle: 'Multi-pole radial silk gradient with subtle luminous depth.',
-                style: .atmospheric,
-              ),
-              const SizedBox(height: ArcaSpacing.md),
-              const _FabricShowcaseRow(
-                title: 'Aurora Mesh',
-                subtitle: 'Curved 3-tone wellness wash blending warm peach and lavender.',
-                style: .aurora,
-              ),
-              const SizedBox(height: ArcaSpacing.md),
-              const _FabricShowcaseRow(
-                title: 'Satin Ceramic',
-                subtitle: 'Ultra-smooth studio-lit pillowed contour with zero grain.',
-                style: .ceramic,
-              ),
-              const SizedBox(height: ArcaSpacing.md),
-              const _FabricShowcaseRow(
-                title: 'Edge-Lit Halo',
-                subtitle: 'Calm matte center with a soft chromatic corner aura.',
-                style: .halo,
-              ),
-            ],
-          ),
+          title: 'AMBIENT RADIOSITY & CHROMATIC BOUNCE',
+          child: const _ChromaticBounceShowcase(),
         ),
         _Section(
           title: 'ICON BUTTONS',
@@ -846,70 +812,613 @@ class _LayoutTab extends StatelessWidget {
   }
 }
 
-class const _FabricShowcaseRow({
+class _ChromaticBounceShowcase extends StatefulWidget {
+  const _ChromaticBounceShowcase();
+
+  @override
+  State<_ChromaticBounceShowcase> createState() => _ChromaticBounceShowcaseState();
+}
+
+class _ChromaticBounceShowcaseState extends State<_ChromaticBounceShowcase> {
+  double _falloffRadius = 48.0;
+  double _reflectivity = 0.36;
+  double _rimIntensity = 0.62;
+  double _bevelWidth = 10.0;
+  Offset _lanternOffset = Offset.zero;
+  int _lanternSwatchIndex = 0;
+
+  static const _neighborSwatches = <(String label, Color color)>[
+    ('Amber Pulse', Color(0xFFFF7A3D)),
+    ('Cyan Bio', Color(0xFF00C2D1)),
+    ('Rose Lab', Color(0xFFE84A7F)),
+    ('Emerald Vital', Color(0xFF1BB874)),
+    ('Violet Scan', Color(0xFF7B61FF)),
+    ('Solar Gold', Color(0xFFF5B700)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ArcaTheme.of(context);
+    final liveMaterial = ArcaSurfaceMaterial.chromeBar.copyWith(
+      falloffRadius: _falloffRadius,
+      reflectivity: _reflectivity,
+      rimIntensity: _rimIntensity,
+      bevelWidth: _bevelWidth,
+    );
+    final lanternColor = _neighborSwatches[_lanternSwatchIndex].$2;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        // Live shader parameter sliders in a calm static container
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: ArcaRadii.md,
+            border: Border.all(color: colors.borderSubtle),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(ArcaSpacing.md),
+            child: Column(
+              crossAxisAlignment: .stretch,
+              mainAxisSize: .min,
+              children: [
+                Text(
+                  'Live Lantern Controls',
+                  style: ArcaTypography.title.copyWith(color: colors.textPrimary),
+                ),
+                const SizedBox(height: ArcaSpacing.xs),
+                _BounceSlider(
+                  label: 'Falloff Radius',
+                  valueLabel: '${_falloffRadius.round()} px',
+                  value: _falloffRadius,
+                  min: 14.0,
+                  max: 120.0,
+                  onChanged: (v) => setState(() => _falloffRadius = v),
+                ),
+                _BounceSlider(
+                  label: 'Reflectivity',
+                  valueLabel: _reflectivity.toStringAsFixed(2),
+                  value: _reflectivity,
+                  min: 0.0,
+                  max: 0.85,
+                  onChanged: (v) => setState(() => _reflectivity = v),
+                ),
+                _BounceSlider(
+                  label: 'Rim Intensity',
+                  valueLabel: _rimIntensity.toStringAsFixed(2),
+                  value: _rimIntensity,
+                  min: 0.0,
+                  max: 1.0,
+                  onChanged: (v) => setState(() => _rimIntensity = v),
+                ),
+                _BounceSlider(
+                  label: 'Bevel Width',
+                  valueLabel: '${_bevelWidth.round()} px',
+                  value: _bevelWidth,
+                  min: 2.0,
+                  max: 24.0,
+                  onChanged: (v) => setState(() => _bevelWidth = v),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: ArcaSpacing.md),
+
+        // 1. 250x250 Square + Draggable 5 px Center Lantern (Thought Experiment)
+        ChromaticLightScope(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceSubtle,
+              borderRadius: ArcaRadii.md,
+              border: Border.all(color: colors.borderSubtle),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(ArcaSpacing.md),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                mainAxisSize: .min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '250×250 Container + 5 px Lantern',
+                          style: ArcaTypography.title.copyWith(color: colors.textPrimary),
+                        ),
+                      ),
+                      ArcaButton(
+                        label: 'Center',
+                        variant: .secondary,
+                        size: .compact,
+                        onPressed: () => setState(() => _lanternOffset = Offset.zero),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ArcaSpacing.xxs),
+                  Text(
+                    'Drag the 5 px lantern inside the 250×250 surface. Only the region within falloffRadius illuminates; distant edges and corners remain unlit.',
+                    style: ArcaTypography.bodyMedium.copyWith(color: colors.textSecondary),
+                  ),
+                  const SizedBox(height: ArcaSpacing.sm),
+                  Wrap(
+                    spacing: ArcaSpacing.xs,
+                    runSpacing: ArcaSpacing.xs,
+                    children: [
+                      for (var i = 0; i < _neighborSwatches.length; i++)
+                        GestureDetector(
+                          onTap: () => setState(() => _lanternSwatchIndex = i),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: _neighborSwatches[i].$2,
+                              borderRadius: ArcaRadii.pill,
+                              border: Border.all(
+                                color: i == _lanternSwatchIndex ? colors.textPrimary : const Color(0x00000000),
+                                width: 2.0,
+                              ),
+                            ),
+                            child: const SizedBox(width: 24.0, height: 24.0),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: ArcaSpacing.md),
+                  Center(
+                    child: GestureDetector(
+                      behavior: .opaque,
+                      onPanDown: (d) => _updateLanternFromLocal(d.localPosition),
+                      onPanUpdate: (d) => _updateLanternFromLocal(d.localPosition),
+                      child: SizedBox(
+                        width: 250.0,
+                        height: 250.0,
+                        child: ChromaticBounce(
+                          material: liveMaterial,
+                          borderRadius: ArcaRadii.md,
+                          child: Stack(
+                            clipBehavior: .none,
+                            children: [
+                              Positioned(
+                                left: 125.0 + _lanternOffset.dx - 2.5,
+                                top: 125.0 + _lanternOffset.dy - 2.5,
+                                child: ChromaticEmitter(
+                                  color: lanternColor,
+                                  borderRadius: ArcaRadii.pill,
+                                  intensity: 1.0,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: lanternColor,
+                                      borderRadius: ArcaRadii.pill,
+                                    ),
+                                    child: const SizedBox(width: 5.0, height: 5.0),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: ArcaSpacing.md),
+
+        // 2. Button Example ("FooBar" + Colored Icon Container from IMG_1852)
+        ChromaticLightScope(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceSubtle,
+              borderRadius: ArcaRadii.md,
+              border: Border.all(color: colors.borderSubtle),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(ArcaSpacing.md),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                mainAxisSize: .min,
+                children: [
+                  Text(
+                    'Button Example (FooBar + Colored Icon Container)',
+                    style: ArcaTypography.title.copyWith(color: colors.textPrimary),
+                  ),
+                  const SizedBox(height: ArcaSpacing.xxs),
+                  Text(
+                    'Only the right end and perimeter nearest the colored icon container catch subtle bounced light; the left label stays calm.',
+                    style: ArcaTypography.bodyMedium.copyWith(color: colors.textSecondary),
+                  ),
+                  const SizedBox(height: ArcaSpacing.sm),
+                  ArcaButton(
+                    label: 'FooBar',
+                    variant: .bounce,
+                    size: .large,
+                    isExpanded: true,
+                    trailingBadge: true,
+                    trailingBadgeColor: const Color(0xFF7B61FF),
+                    trailingIcon: const Text('→'),
+                    material: liveMaterial,
+                    onPressed: () {},
+                  ),
+                  const SizedBox(height: ArcaSpacing.sm),
+                  ArcaButton(
+                    label: 'FooBar Coral',
+                    variant: .bounce,
+                    size: .large,
+                    isExpanded: true,
+                    trailingBadge: true,
+                    trailingBadgeColor: const Color(0xFFFF7A3D),
+                    trailingIcon: const Text('→'),
+                    material: liveMaterial,
+                    onPressed: () {},
+                  ),
+                  const SizedBox(height: ArcaSpacing.sm),
+                  ArcaButton(
+                    label: 'FooBar Emerald',
+                    variant: .bounce,
+                    size: .large,
+                    isExpanded: true,
+                    trailingBadge: true,
+                    trailingBadgeColor: const Color(0xFF1BB874),
+                    trailingIcon: const Text('→'),
+                    material: liveMaterial,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: ArcaSpacing.md),
+
+        // 3. Scrollable colorful items moving behind & past a floating ChromaticBounce container
+        ChromaticLightScope(
+          child: SizedBox(
+            height: 196.0,
+            child: Stack(
+              alignment: .center,
+              children: [
+                ListView.separated(
+                  scrollDirection: .horizontal,
+                  itemCount: _neighborSwatches.length * 2,
+                  separatorBuilder: (_, _) => const SizedBox(width: ArcaSpacing.sm),
+                  itemBuilder: (context, index) {
+                    final (label, swatch) = _neighborSwatches[index % _neighborSwatches.length];
+                    final nextSwatch = _neighborSwatches[(index + 1) % _neighborSwatches.length].$2;
+                    return ChromaticEmitter(
+                      color: swatch,
+                      borderRadius: ArcaRadii.md,
+                      falloffRadius: _falloffRadius,
+                      child: SizedBox(
+                        width: 128.0,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: .topLeft,
+                              end: .bottomRight,
+                              colors: [swatch, nextSwatch],
+                            ),
+                            borderRadius: ArcaRadii.md,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(ArcaSpacing.sm),
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              mainAxisAlignment: .spaceBetween,
+                              children: [
+                                Text(
+                                  '0${index + 1}',
+                                  style: ArcaTypography.caption.copyWith(
+                                    color: const Color(0xFFFFFFFF),
+                                    fontWeight: .w700,
+                                  ),
+                                ),
+                                Text(
+                                  label,
+                                  style: ArcaTypography.label.copyWith(
+                                    color: const Color(0xFFFFFFFF),
+                                    fontWeight: .w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: ArcaSpacing.lg),
+                  child: ChromaticBounce(
+                    material: liveMaterial.copyWith(
+                      reflectivity: (_reflectivity + 0.10).clamp(0.0, 0.90),
+                      rimIntensity: (_rimIntensity + 0.10).clamp(0.0, 1.0),
+                    ),
+                    padding: const EdgeInsets.all(ArcaSpacing.md),
+                    child: Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        Text(
+                          'Scroll Cards Behind',
+                          style: ArcaTypography.title.copyWith(
+                            color: colors.textPrimary,
+                            fontWeight: .w700,
+                          ),
+                        ),
+                        const SizedBox(height: ArcaSpacing.xxs),
+                        Text(
+                          'Drag the colorful thumbnails behind this surface to watch analytical linear-light bounce glide across it.',
+                          style: ArcaTypography.bodyMedium.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: ArcaSpacing.md),
+
+        // 4. Containerized Components (Outer Colored Container + Inner Card from IMG_1852)
+        _BounceMaterialCard(
+          title: 'Containerized Card (Amber / Cyan)',
+          subtitle: 'Outer enclosing container bounces soft chromatic reflection along the card perimeter while keeping center calm.',
+          material: liveMaterial,
+          leftSwatch: _neighborSwatches[0].$2,
+          rightSwatch: _neighborSwatches[1].$2,
+          neighborChips: _neighborSwatches.sublist(0, 3),
+        ),
+        const SizedBox(height: ArcaSpacing.md),
+        _BounceMaterialCard(
+          title: 'Containerized Card (Rose / Emerald)',
+          subtitle: 'Same chromeBar material catching contrasting rose & emerald perimeter bounce.',
+          material: liveMaterial,
+          leftSwatch: _neighborSwatches[2].$2,
+          rightSwatch: _neighborSwatches[3].$2,
+          neighborChips: _neighborSwatches.sublist(2, 5),
+        ),
+        const SizedBox(height: ArcaSpacing.md),
+        _BounceMaterialCard(
+          title: 'Containerized Card (Violet / Gold)',
+          subtitle: 'Same chromeBar material diffusing complementary violet & gold tones around its bevel.',
+          material: liveMaterial,
+          leftSwatch: _neighborSwatches[4].$2,
+          rightSwatch: _neighborSwatches[5].$2,
+          neighborChips: _neighborSwatches.sublist(3, 6),
+        ),
+      ],
+    );
+  }
+
+  void _updateLanternFromLocal(Offset localPosition) {
+    final clampedX = (localPosition.dx - 125.0).clamp(-120.0, 120.0);
+    final clampedY = (localPosition.dy - 125.0).clamp(-120.0, 120.0);
+    setState(() => _lanternOffset = Offset(clampedX, clampedY));
+  }
+}
+
+class const _BounceMaterialCard({
   required final String title,
   required final String subtitle,
-  required final ArcaFabricStyle style,
+  required final ArcaSurfaceMaterial material,
+  required final Color leftSwatch,
+  required final Color rightSwatch,
+  required final List<(String, Color)> neighborChips,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ArcaTheme.of(context);
 
-    return ArcaFabric(
-      style: style,
-      padding: const EdgeInsets.all(ArcaSpacing.md),
+    return ChromaticLightScope(
       child: Column(
         crossAxisAlignment: .stretch,
         mainAxisSize: .min,
         children: [
-          Text(
-            title,
-            style: ArcaTypography.title.copyWith(color: colors.textPrimary),
-          ),
-          const SizedBox(height: ArcaSpacing.xxs),
-          Text(
-            subtitle,
-            style: ArcaTypography.bodyMedium.copyWith(color: colors.textSecondary),
-          ),
-          const SizedBox(height: ArcaSpacing.md),
           Wrap(
-            spacing: ArcaSpacing.sm,
-            runSpacing: ArcaSpacing.sm,
-            crossAxisAlignment: .center,
+            spacing: ArcaSpacing.xs,
+            runSpacing: ArcaSpacing.xs,
             children: [
-              ArcaButton(
-                label: title,
-                variant: .fabric,
-                fabricStyle: style,
-                onPressed: () {},
-              ),
-              ArcaIconButton(
-                icon: const Text('←'),
-                variant: .fabric,
-                fabricStyle: style,
-                semanticsLabel: '$title back',
-                onPressed: () {},
-              ),
-              ArcaIconButton(
-                icon: const Text('+'),
-                variant: .fabric,
-                fabricStyle: style,
-                size: .large,
-                semanticsLabel: '$title add',
-                onPressed: () {},
-              ),
+              for (final (label, swatch) in neighborChips)
+                ChromaticEmitter(
+                  color: swatch,
+                  borderRadius: ArcaRadii.pill,
+                  falloffRadius: material.falloffRadius,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: swatch,
+                      borderRadius: ArcaRadii.pill,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ArcaSpacing.sm,
+                        vertical: ArcaSpacing.xxs,
+                      ),
+                      child: Text(
+                        label,
+                        style: ArcaTypography.labelSmall.copyWith(
+                          color: const Color(0xFFFFFFFF),
+                          fontWeight: .w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: ArcaSpacing.sm),
-          ArcaButton(
-            label: 'Continue with $title',
-            variant: .fabric,
-            fabricStyle: style,
-            size: .large,
-            isExpanded: true,
-            trailingBadge: true,
-            trailingIcon: const Text('→'),
-            onPressed: () {},
+          const SizedBox(height: ArcaSpacing.xs),
+          ChromaticEmitter(
+            color: Color.lerp(leftSwatch, rightSwatch, 0.5)!,
+            borderRadius: ArcaRadii.lg,
+            falloffRadius: material.falloffRadius,
+            isEnclosing: true,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: .topLeft,
+                  end: .bottomRight,
+                  colors: [leftSwatch, rightSwatch],
+                ),
+                borderRadius: ArcaRadii.lg,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: ArcaCard(
+                  material: material,
+                  borderColor: const Color(0x00000000),
+                  child: Column(
+                    crossAxisAlignment: .stretch,
+                    mainAxisSize: .min,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: ArcaTypography.title.copyWith(color: colors.textPrimary),
+                            ),
+                          ),
+                          const ArcaBadge(
+                            label: 'Active',
+                            variant: .info,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: ArcaSpacing.xxs),
+                      Text(
+                        subtitle,
+                        style: ArcaTypography.bodyMedium.copyWith(color: colors.textPrimary),
+                      ),
+                      const SizedBox(height: ArcaSpacing.md),
+                      Wrap(
+                        spacing: ArcaSpacing.sm,
+                        runSpacing: ArcaSpacing.sm,
+                        crossAxisAlignment: .center,
+                        children: [
+                          ArcaButton(
+                            label: 'Action',
+                            variant: .bounce,
+                            trailingBadge: true,
+                            trailingBadgeColor: leftSwatch,
+                            trailingIcon: const Text('→'),
+                            material: material,
+                            onPressed: () {},
+                          ),
+                          ArcaIconButton(
+                            icon: const Text('←'),
+                            variant: .bounce,
+                            material: material,
+                            semanticsLabel: '$title back',
+                            onPressed: () {},
+                          ),
+                          ArcaIconButton(
+                            icon: const Text('+'),
+                            variant: .bounce,
+                            size: .large,
+                            showBadge: true,
+                            material: material,
+                            semanticsLabel: '$title add',
+                            onPressed: () {},
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class const _BounceSlider({
+  required final String label,
+  required final String valueLabel,
+  required final double value,
+  required final double min,
+  required final double max,
+  required final ValueChanged<double> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = ArcaTheme.of(context);
+    final fraction = ((value - min) / (max - min)).clamp(0.0, 1.0);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ArcaSpacing.xxs),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              Text(label, style: ArcaTypography.label.copyWith(color: colors.textSecondary)),
+              Text(valueLabel, style: ArcaTypography.labelSmall.copyWith(color: colors.textPrimary)),
+            ],
+          ),
+          const SizedBox(height: 4.0),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              void updateFromDx(double dx) {
+                if (width <= 0.0) return;
+                final next = min + (dx / width).clamp(0.0, 1.0) * (max - min);
+                onChanged(next);
+              }
+
+              return GestureDetector(
+                behavior: .opaque,
+                onTapDown: (d) => updateFromDx(d.localPosition.dx),
+                onHorizontalDragUpdate: (d) => updateFromDx(d.localPosition.dx),
+                child: SizedBox(
+                  height: 32.0,
+                  child: Stack(
+                    alignment: .centerLeft,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surfaceSubtle,
+                          borderRadius: ArcaRadii.pill,
+                        ),
+                        child: const SizedBox(width: double.infinity, height: 6.0),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: fraction,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.info,
+                            borderRadius: ArcaRadii.pill,
+                          ),
+                          child: const SizedBox(height: 6.0),
+                        ),
+                      ),
+                      Positioned(
+                        left: (fraction * (width - 18.0)).clamp(0.0, (width - 18.0).clamp(0.0, double.infinity)),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: ArcaRadii.pill,
+                            border: Border.all(color: colors.info, width: 2.0),
+                          ),
+                          child: const SizedBox(width: 18.0, height: 18.0),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

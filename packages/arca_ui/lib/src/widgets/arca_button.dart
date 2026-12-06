@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
-import 'arca_fabric.dart';
+import 'chromatic_bounce.dart';
 
-enum ArcaButtonVariant { primary, secondary, tonal, ghost, destructive, fabric }
+enum ArcaButtonVariant { primary, secondary, tonal, ghost, destructive, bounce }
 
 enum ArcaButtonSize { compact, regular, large }
 
@@ -18,13 +18,14 @@ class const ArcaButton({
   required final VoidCallback? onPressed,
   super.key,
   final ArcaButtonVariant variant = .primary,
-  final ArcaFabricStyle fabricStyle = .atmospheric,
+  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
   final ArcaButtonSize size = .regular,
   final Widget? leadingIcon,
   final Widget? trailingIcon,
   final Widget? icon,
   final bool isExpanded = false,
   final bool trailingBadge = false,
+  final Color? trailingBadgeColor,
   final bool isLoading = false,
   final bool isSuccess = false,
   final String? semanticsLabel,
@@ -104,7 +105,7 @@ class _ArcaButtonState extends State<ArcaButton> {
             : colors.primarySubtle,
       .ghost => (_isPressed || _isHovered) ? colors.surfaceSubtle : const Color(0x00000000),
       .destructive => _isPressed || _isHovered ? Color.lerp(colors.danger, colors.textPrimary, 0.14)! : colors.danger,
-      .fabric =>
+      .bounce =>
         (_isPressed || _isHovered)
             ? colors.surfaceSubtle
             : (colors.brightness == .dark ? colors.surfaceElevated : colors.surface),
@@ -117,7 +118,7 @@ class _ArcaButtonState extends State<ArcaButton> {
     return switch (widget.variant) {
       .primary || .destructive => colors.onPrimary,
       .tonal => colors.primary,
-      .secondary || .ghost || .fabric => colors.textPrimary,
+      .secondary || .ghost || .bounce => colors.textPrimary,
     };
   }
 
@@ -140,46 +141,12 @@ class _ArcaButtonState extends State<ArcaButton> {
         color: _isEnabled && _isHovered ? colors.border : colors.borderSubtle,
         width: 1.0,
       ),
-      .fabric => Border.all(
+      .bounce => Border.all(
         color: _isEnabled && _isHovered ? colors.border : colors.borderSubtle,
         width: 1.0,
       ),
       .ghost => null,
     };
-  }
-
-  List<BoxShadow>? _shadows(ArcaColorScheme colors) {
-    if (!_isEnabled || _isPressed || widget.variant == .ghost) return null;
-    if (widget.variant == .primary && colors.brightness == .light) {
-      return [
-        BoxShadow(
-          color: const Color(0x14161312),
-          blurRadius: _isHovered ? 12.0 : 8.0,
-          offset: const Offset(0.0, 3.0),
-        ),
-      ];
-    }
-    if (widget.variant == .destructive) {
-      return [
-        BoxShadow(
-          color: colors.danger.withValues(
-            alpha: colors.brightness == .dark ? 0.28 : 0.20,
-          ),
-          blurRadius: _isHovered ? 14.0 : 8.0,
-          offset: const Offset(0.0, 3.0),
-        ),
-      ];
-    }
-    if (widget.variant == .secondary && colors.brightness == .light) {
-      return const [
-        BoxShadow(
-          color: Color(0x0A161312),
-          blurRadius: 6.0,
-          offset: Offset(0.0, 2.0),
-        ),
-      ];
-    }
-    return null;
   }
 
   void _handleTapDown(TapDownDetails _) {
@@ -207,9 +174,12 @@ class _ArcaButtonState extends State<ArcaButton> {
       if (!hasTrailingBadge) return slid;
 
       final isFilled = widget.variant == .primary || widget.variant == .destructive;
-      final badgeBg = isFilled ? colors.onPrimary.withValues(alpha: 0.18) : colors.primary;
-      final badgeFg = isFilled ? fgColor : colors.onPrimary;
-      return Container(
+      final badgeBg =
+          widget.trailingBadgeColor ?? (isFilled ? colors.onPrimary.withValues(alpha: 0.18) : colors.primary);
+      final badgeFg = widget.trailingBadgeColor != null
+          ? const Color(0xFFFFFFFF)
+          : (isFilled ? fgColor : colors.onPrimary);
+      final badgeContainer = Container(
         width: _badgeDiameter,
         height: _badgeDiameter,
         alignment: .center,
@@ -221,6 +191,14 @@ class _ArcaButtonState extends State<ArcaButton> {
           data: IconThemeData(color: badgeFg, size: 16.0),
           child: slid,
         ),
+      );
+      if (isFilled) return badgeContainer;
+      return ChromaticEmitter(
+        color: badgeBg,
+        borderRadius: ArcaRadii.pill,
+        falloffRadius: 34.0,
+        enabled: _isEnabled && !widget.isSuccess,
+        child: badgeContainer,
       );
     }
 
@@ -276,7 +254,28 @@ class _ArcaButtonState extends State<ArcaButton> {
       );
     }
 
-    final isFabric = widget.variant == .fabric && _isEnabled && !widget.isSuccess;
+    final usesBounce =
+        (widget.variant == .bounce || widget.variant == .secondary || widget.variant == .tonal) &&
+        _isEnabled &&
+        !widget.isSuccess;
+    final activeMaterial = widget.material.copyWith(
+      reflectivity:
+          (widget.material.reflectivity +
+                  (_isPressed
+                      ? 0.12
+                      : _isHovered
+                      ? 0.06
+                      : 0.0))
+              .clamp(0.0, 1.0),
+      rimIntensity:
+          (widget.material.rimIntensity +
+                  (_isPressed
+                      ? 0.18
+                      : _isHovered
+                      ? 0.10
+                      : 0.0))
+              .clamp(0.0, 1.0),
+    );
     final buttonChild = Center(
       widthFactor: widget.isExpanded ? null : 1.0,
       heightFactor: 1.0,
@@ -287,9 +286,9 @@ class _ArcaButtonState extends State<ArcaButton> {
       ),
     );
 
-    final Widget pillBody = isFabric
-        ? ArcaFabric(
-            style: widget.fabricStyle,
+    final Widget pillBody = usesBounce
+        ? ChromaticBounce(
+            material: activeMaterial,
             borderRadius: ArcaRadii.pill,
             baseColor: _backgroundColor(colors),
             borderColor: _isFocused
@@ -298,7 +297,6 @@ class _ArcaButtonState extends State<ArcaButton> {
                 ? colors.border
                 : colors.borderSubtle,
             borderWidth: _isFocused ? 2.0 : 1.0,
-            boxShadow: _shadows(colors),
             child: Container(
               width: widget.isExpanded ? double.infinity : null,
               constraints: BoxConstraints(
@@ -322,7 +320,6 @@ class _ArcaButtonState extends State<ArcaButton> {
               color: _backgroundColor(colors),
               borderRadius: ArcaRadii.pill,
               border: _border(colors),
-              boxShadow: _shadows(colors),
             ),
             child: buttonChild,
           );

@@ -18,7 +18,7 @@ dev_dependencies:
 
 flutter:
   shaders:
-    - shaders/arca_fabric.frag
+    - shaders/chromatic_bounce.frag
   fonts:
     - family: Figtree
       fonts:

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Precision clinical progress meter for Arca.
 ///
@@ -178,18 +179,18 @@ class const _AnimatedFillTrack({
                   top: 0.0,
                   bottom: 0.0,
                   width: fillWidth,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: ArcaRadii.pill,
-                      gradient: LinearGradient(
-                        colors: [fillColor, tipColor],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: fillColor.withValues(alpha: 0.35),
-                          blurRadius: 6.0,
+                  child: ChromaticEmitter(
+                    color: tipColor,
+                    borderRadius: ArcaRadii.pill,
+                    falloffRadius: 16.0,
+                    intensity: 0.75,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: ArcaRadii.pill,
+                        gradient: LinearGradient(
+                          colors: [fillColor, tipColor],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

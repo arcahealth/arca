@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Surface card for clinical records, vitals summaries, and settings groups.
 ///
 /// Uses [ArcaTheme.of(context)] for system-adaptive light/dark surfaces,
-/// [ArcaRadii.md] soft-modern corners, and clean 1px hairline borders.
+/// [ArcaRadii.md] soft-modern corners, and [ChromaticBounce] ambient radiosity.
 class const ArcaCard({
   required final Widget child,
   super.key,
@@ -13,6 +14,7 @@ class const ArcaCard({
   final Color? backgroundColor,
   final Color? borderColor,
   final BorderRadiusGeometry? borderRadius,
+  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
   final VoidCallback? onTap,
   final String? semanticsLabel,
 }) extends StatefulWidget {
@@ -39,18 +41,33 @@ class _ArcaCardState extends State<ArcaCard> {
             : colors.borderSubtle);
     final effectiveRadius = widget.borderRadius ?? ArcaRadii.md;
 
-    final cardContent = AnimatedContainer(
-      duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
-      curve: Curves.easeOut,
+    final isInteractive = widget.onTap != null;
+    final reflectivityDelta = !isInteractive
+        ? 0.0
+        : _isPressed
+        ? 0.10
+        : _isHovered
+        ? 0.05
+        : 0.0;
+    final rimDelta = !isInteractive
+        ? 0.0
+        : _isPressed
+        ? 0.16
+        : _isHovered
+        ? 0.08
+        : 0.0;
+    final activeMaterial = widget.material.copyWith(
+      reflectivity: (widget.material.reflectivity + reflectivityDelta).clamp(0.0, 1.0),
+      rimIntensity: (widget.material.rimIntensity + rimDelta).clamp(0.0, 1.0),
+    );
+
+    final cardContent = ChromaticBounce(
+      material: activeMaterial,
+      borderRadius: effectiveRadius,
+      baseColor: effectiveBg,
+      borderColor: effectiveBorder,
+      borderWidth: _isFocused ? 1.5 : 1.0,
       padding: widget.padding,
-      decoration: BoxDecoration(
-        color: effectiveBg,
-        borderRadius: effectiveRadius,
-        border: Border.all(
-          color: effectiveBorder,
-          width: _isFocused ? 1.5 : 1.0,
-        ),
-      ),
       child: widget.child,
     );
 

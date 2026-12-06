@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Descriptor for an action row inside an [ArcaMenu].
 class const ArcaMenuItem<T>({
@@ -30,44 +31,30 @@ class const ArcaMenu<T>({
 
     return ConstrainedBox(
       constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surfaceElevated,
-          borderRadius: ArcaRadii.md,
-          border: Border.all(color: colors.border),
-          boxShadow: [
-            BoxShadow(
-              color: colors.brightness == .dark ? const Color(0x66000000) : const Color(0x1F1C1917),
-              blurRadius: 16.0,
-              offset: const Offset(0.0, 6.0),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(1.0),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.all(
-              Radius.circular(ArcaRadii.rawMd - 1.0),
-            ),
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: .min,
-                crossAxisAlignment: .stretch,
-                children: [
-                  for (final item in items)
-                    _ArcaMenuRow<T>(
-                      item: item,
-                      selected: selectedValue != null && item.value == selectedValue,
-                      onTap: item.enabled && onSelected != null
-                          ? () {
-                              ArcaUIControls.selectionHaptic();
-                              onSelected!(item.value);
-                            }
-                          : null,
-                    ),
-                ],
-              ),
-            ),
+      child: ChromaticBounce(
+        material: ArcaSurfaceMaterial.chromeBar,
+        borderRadius: ArcaRadii.md,
+        baseColor: colors.surfaceElevated,
+        borderColor: colors.border,
+        borderWidth: 1.0,
+        padding: const EdgeInsets.all(1.0),
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              for (final item in items)
+                _ArcaMenuRow<T>(
+                  item: item,
+                  selected: selectedValue != null && item.value == selectedValue,
+                  onTap: item.enabled && onSelected != null
+                      ? () {
+                          ArcaUIControls.selectionHaptic();
+                          onSelected!(item.value);
+                        }
+                      : null,
+                ),
+            ],
           ),
         ),
       ),
@@ -255,17 +242,19 @@ class _ArcaMenuRoute<T> extends PopupRoute<T> {
     final padding = MediaQuery.paddingOf(context);
     return ArcaTheme(
       colors: colors,
-      child: CustomSingleChildLayout(
-        delegate: _ArcaMenuLayoutDelegate(
-          anchorRect: anchorRect,
-          padding: padding,
-        ),
-        child: ArcaMenu<T>(
-          items: items,
-          selectedValue: selectedValue,
-          minWidth: minWidth,
-          maxWidth: maxWidth,
-          onSelected: (value) => Navigator.of(context).pop(value),
+      child: ChromaticLightScope(
+        child: CustomSingleChildLayout(
+          delegate: _ArcaMenuLayoutDelegate(
+            anchorRect: anchorRect,
+            padding: padding,
+          ),
+          child: ArcaMenu<T>(
+            items: items,
+            selectedValue: selectedValue,
+            minWidth: minWidth,
+            maxWidth: maxWidth,
+            onSelected: (value) => Navigator.of(context).pop(value),
+          ),
         ),
       ),
     );

@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
 import 'arca_button.dart';
-import 'arca_fabric.dart';
+import 'chromatic_bounce.dart';
 
 /// Tactile, system-adaptive icon-only action button for Arca.
 ///
@@ -14,7 +14,7 @@ class const ArcaIconButton({
   required final VoidCallback? onPressed,
   super.key,
   final ArcaButtonVariant variant = .secondary,
-  final ArcaFabricStyle fabricStyle = .atmospheric,
+  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
   final ArcaButtonSize size = .regular,
   final bool showBadge = false,
 }) extends StatefulWidget {
@@ -62,7 +62,7 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
             : colors.primarySubtle,
       .ghost => (_isPressed || _isHovered) ? colors.surfaceSubtle : const Color(0x00000000),
       .destructive => _isPressed || _isHovered ? Color.lerp(colors.danger, colors.textPrimary, 0.14)! : colors.danger,
-      .fabric =>
+      .bounce =>
         (_isPressed || _isHovered)
             ? colors.surfaceSubtle
             : (colors.brightness == .dark ? colors.surfaceElevated : colors.surface),
@@ -74,7 +74,7 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
     return switch (widget.variant) {
       .primary || .destructive => colors.onPrimary,
       .tonal => colors.primary,
-      .secondary || .ghost || .fabric => colors.textPrimary,
+      .secondary || .ghost || .bounce => colors.textPrimary,
     };
   }
 
@@ -93,7 +93,7 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
         ),
         width: 1.0,
       ),
-      .fabric => Border.all(
+      .bounce => Border.all(
         color: _isEnabled && _isHovered ? colors.border : colors.borderSubtle,
         width: 1.0,
       ),
@@ -106,7 +106,26 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
     final colors = ArcaTheme.of(context);
     final fgColor = _foregroundColor(colors);
 
-    final isFabric = widget.variant == .fabric && _isEnabled;
+    final usesBounce =
+        (widget.variant == .bounce || widget.variant == .secondary || widget.variant == .tonal) && _isEnabled;
+    final activeMaterial = widget.material.copyWith(
+      reflectivity:
+          (widget.material.reflectivity +
+                  (_isPressed
+                      ? 0.12
+                      : _isHovered
+                      ? 0.06
+                      : 0.0))
+              .clamp(0.0, 1.0),
+      rimIntensity:
+          (widget.material.rimIntensity +
+                  (_isPressed
+                      ? 0.18
+                      : _isHovered
+                      ? 0.10
+                      : 0.0))
+              .clamp(0.0, 1.0),
+    );
     final iconStack = Stack(
       alignment: .center,
       fit: .expand,
@@ -129,21 +148,27 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
           Positioned(
             top: _badgeInset,
             right: _badgeInset,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.danger,
-                borderRadius: ArcaRadii.pill,
-                border: Border.all(color: colors.surface, width: 1.5),
+            child: ChromaticEmitter(
+              color: colors.danger,
+              borderRadius: ArcaRadii.pill,
+              falloffRadius: 22.0,
+              intensity: 0.9,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.danger,
+                  borderRadius: ArcaRadii.pill,
+                  border: Border.all(color: colors.surface, width: 1.5),
+                ),
+                child: const SizedBox(width: 8.0, height: 8.0),
               ),
-              child: const SizedBox(width: 8.0, height: 8.0),
             ),
           ),
       ],
     );
 
-    final Widget visualCircle = isFabric
-        ? ArcaFabric(
-            style: widget.fabricStyle,
+    final Widget visualCircle = usesBounce
+        ? ChromaticBounce(
+            material: activeMaterial,
             borderRadius: ArcaRadii.pill,
             baseColor: _backgroundColor(colors),
             borderColor: _isFocused
@@ -168,15 +193,6 @@ class _ArcaIconButtonState extends State<ArcaIconButton> {
               color: _backgroundColor(colors),
               borderRadius: ArcaRadii.pill,
               border: _border(colors),
-              boxShadow: _isEnabled && !_isPressed && widget.variant == .secondary && colors.brightness == .light
-                  ? const [
-                      BoxShadow(
-                        color: Color(0x0A161312),
-                        blurRadius: 6.0,
-                        offset: Offset(0.0, 2.0),
-                      ),
-                    ]
-                  : null,
             ),
             child: iconStack,
           );

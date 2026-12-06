@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Tactile numeric stepper for clinical quantities, dosages, and counts.
 ///
@@ -40,12 +41,12 @@ class _ArcaStepperState extends State<ArcaStepper> {
     return Semantics(
       label: widget.semanticsLabel ?? 'Value',
       value: widget.unit != null ? '${widget.value} ${widget.unit}' : '${widget.value}',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: ArcaRadii.md,
-          border: Border.all(color: colors.borderSubtle, width: 1.0),
-        ),
+      child: ChromaticBounce(
+        material: ArcaSurfaceMaterial.chromeBar,
+        borderRadius: ArcaRadii.md,
+        baseColor: colors.surface,
+        borderColor: colors.borderSubtle,
+        borderWidth: 1.0,
         child: Row(
           mainAxisSize: .min,
           children: [

@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Soft-modern bottom sheet surface for clinical details, selectors, and confirmations.
 ///
-/// Adapts to [ArcaTheme.of(context)] and wraps its content in a bottom-only [SafeArea].
+/// Adapts to [ArcaTheme.of(context)], applies [ChromaticBounce] ambient
+/// radiosity, and wraps its content in a bottom-only [SafeArea].
 class const ArcaBottomSheet({
   required final Widget child,
   super.key,
@@ -12,6 +14,7 @@ class const ArcaBottomSheet({
   final String? subtitle,
   final Widget? trailing,
   final bool showDragHandle = true,
+  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
   final EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(
     ArcaSpacing.lg,
     ArcaSpacing.sm,
@@ -28,18 +31,14 @@ class const ArcaBottomSheet({
     return Semantics(
       container: true,
       label: semanticsLabel ?? title,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(ArcaRadii.rawLg),
-          ),
-          border: Border(
-            top: BorderSide(color: colors.borderSubtle),
-            left: BorderSide(color: colors.borderSubtle),
-            right: BorderSide(color: colors.borderSubtle),
-          ),
+      child: ChromaticBounce(
+        material: material,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(ArcaRadii.rawLg),
         ),
+        baseColor: colors.surface,
+        borderColor: colors.borderSubtle,
+        borderWidth: 1.0,
         child: SafeArea(
           top: false,
           child: Padding(
@@ -183,20 +182,22 @@ class _ArcaBottomSheetRoute<T> extends PopupRoute<T> {
     final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
     return ArcaTheme(
       colors: colors,
-      child: Align(
-        alignment: .bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: _SheetDragDismissWrapper(
-            enabled: enableDrag && isDismissible,
-            onDismiss: () => Navigator.of(context).maybePop(),
-            child: ArcaBottomSheet(
-              title: title,
-              subtitle: subtitle,
-              trailing: trailing,
-              showDragHandle: showDragHandle,
-              semanticsLabel: semanticsLabel,
-              child: Builder(builder: builder),
+      child: ChromaticLightScope(
+        child: Align(
+          alignment: .bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: _SheetDragDismissWrapper(
+              enabled: enableDrag && isDismissible,
+              onDismiss: () => Navigator.of(context).maybePop(),
+              child: ArcaBottomSheet(
+                title: title,
+                subtitle: subtitle,
+                trailing: trailing,
+                showDragHandle: showDragHandle,
+                semanticsLabel: semanticsLabel,
+                child: Builder(builder: builder),
+              ),
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Option descriptor for [ArcaSegmentedControl].
 class const ArcaSegment<T>({
@@ -148,24 +149,16 @@ class _ArcaSegmentedControlState<T> extends State<ArcaSegmentedControl<T>> with 
                         duration: ArcaUIControls.resolveDuration(const Duration(milliseconds: 120)),
                         curve: Curves.easeOutCubic,
                         scale: _isDragging ? ArcaUIControls.resolveScale(0.97) : 1.0,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: thumbColor,
-                            borderRadius: ArcaRadii.sm,
-                            border: Border.all(
-                              color: thumbBorder,
-                              width: 1.0,
-                            ),
-                            boxShadow: !isDark
-                                ? const [
-                                    BoxShadow(
-                                      color: Color(0x141C1917),
-                                      blurRadius: 5.0,
-                                      offset: Offset(0.0, 1.5),
-                                    ),
-                                  ]
-                                : null,
+                        child: ChromaticBounce(
+                          material: ArcaSurfaceMaterial.chromeBar.copyWith(
+                            reflectivity: _isDragging ? 0.30 : 0.22,
+                            rimIntensity: _isDragging ? 0.62 : 0.48,
                           ),
+                          borderRadius: ArcaRadii.sm,
+                          baseColor: thumbColor,
+                          borderColor: thumbBorder,
+                          borderWidth: 1.0,
+                          child: const SizedBox.expand(),
                         ),
                       ),
                     ),

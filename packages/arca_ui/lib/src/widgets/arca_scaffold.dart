@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../tokens/tokens.dart';
+import 'chromatic_bounce.dart';
 
 /// Top-level layout container for Arca screens.
 ///
@@ -49,24 +50,26 @@ class const ArcaScaffold({
 
     return ColoredBox(
       color: effectiveBackground,
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Expanded(
-            child: SafeArea(
-              bottom: !hasBottomChrome,
-              child: Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  ?header,
-                  Expanded(child: mainContent),
-                ],
+      child: ChromaticLightScope(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Expanded(
+              child: SafeArea(
+                bottom: !hasBottomChrome,
+                child: Column(
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    ?header,
+                    Expanded(child: mainContent),
+                  ],
+                ),
               ),
             ),
-          ),
-          ?bottomBar,
-          ?navigationBar,
-        ],
+            ?bottomBar,
+            ?navigationBar,
+          ],
+        ),
       ),
     );
   }

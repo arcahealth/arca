@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:arca_ui/src/tokens/tokens.dart';
+import 'package:arca_ui/src/widgets/chromatic_bounce.dart';
 
 enum ArcaBadgeVariant { normal, warning, critical, info, neutral }
 
@@ -12,6 +13,7 @@ class const ArcaBadge({
   final bool showDot = true,
   final bool pulse = true,
   final Widget? leadingIcon,
+  final ArcaSurfaceMaterial material = ArcaSurfaceMaterial.chromeBar,
   final String? semanticsLabel,
 }) extends StatelessWidget {
   (Color bg, Color fg, Color border) _resolveColors(ArcaColorScheme colors) {
@@ -53,40 +55,45 @@ class const ArcaBadge({
     return Semantics(
       label: semanticsLabel ?? label,
       excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: ArcaRadii.pill,
-          border: Border.all(color: border, width: 1.0),
+      child: ChromaticBounce(
+        material: material,
+        borderRadius: ArcaRadii.pill,
+        baseColor: bg,
+        borderColor: border,
+        borderWidth: 1.0,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10.0,
+          vertical: ArcaSpacing.xxs,
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 10.0,
-            vertical: ArcaSpacing.xxs,
-          ),
-          child: IconTheme.merge(
-            data: IconThemeData(color: fg, size: 13.0),
-            child: Row(
-              mainAxisSize: .min,
-              children: [
-                if (leadingIcon != null) ...[
-                  leadingIcon!,
-                  const SizedBox(width: 5.0),
-                ] else if (showDot) ...[
-                  _StatusDot(color: fg, pulse: pulse),
-                  const SizedBox(width: 6.0),
-                ],
-                Text(
-                  label,
-                  style: ArcaTypography.labelSmall.copyWith(
-                    color: fg,
-                    fontWeight: .w600,
-                  ),
-                  maxLines: 1,
-                  overflow: .ellipsis,
+        child: IconTheme.merge(
+          data: IconThemeData(color: fg, size: 13.0),
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              if (leadingIcon != null) ...[
+                leadingIcon!,
+                const SizedBox(width: 5.0),
+              ] else if (showDot) ...[
+                ChromaticEmitter(
+                  color: fg,
+                  borderRadius: ArcaRadii.pill,
+                  falloffRadius: 20.0,
+                  intensity: 0.9,
+                  enabled: variant != .neutral,
+                  child: _StatusDot(color: fg, pulse: pulse),
                 ),
+                const SizedBox(width: 6.0),
               ],
-            ),
+              Text(
+                label,
+                style: ArcaTypography.labelSmall.copyWith(
+                  color: fg,
+                  fontWeight: .w600,
+                ),
+                maxLines: 1,
+                overflow: .ellipsis,
+              ),
+            ],
           ),
         ),
       ),
