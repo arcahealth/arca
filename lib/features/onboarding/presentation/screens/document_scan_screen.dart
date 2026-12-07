@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import 'package:arca_ui/arca_ui.dart';
 import 'package:arca/core/document_intelligence/document_intelligence.dart';
 import 'package:arca/core/widgets/widgets.dart';
 import 'package:arca/features/onboarding/presentation/bloc/onboarding_extraction_bloc.dart';

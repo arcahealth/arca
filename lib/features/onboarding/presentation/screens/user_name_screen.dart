@@ -2,7 +2,6 @@ import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import 'package:arca_ui/arca_ui.dart';
 import 'package:arca/core/widgets/widgets.dart';
 
 /// Screen for collecting user name in the manual onboarding flow.

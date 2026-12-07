@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:arca/app/router/router.dart';
-import 'package:arca_ui/arca_ui.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';

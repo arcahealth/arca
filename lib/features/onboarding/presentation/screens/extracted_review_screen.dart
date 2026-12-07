@@ -2,7 +2,6 @@ import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import 'package:arca_ui/arca_ui.dart';
 
 /// Overview screen presenting the profile and health records with edit functionality.
 ///

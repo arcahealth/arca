@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
 
 import 'package:arca/app/router/router.dart';
-import 'package:arca_ui/arca_ui.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 
 /// Composition root for Arca.
