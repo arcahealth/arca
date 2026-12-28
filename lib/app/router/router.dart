@@ -30,21 +30,14 @@ abstract final class ArcaRouter {
 
   /// Creates the flat Kaisel router configuration for `welcome`, `home`, and `settings`.
   static KaiselRouterConfig<ArcaRoute> create({required ArcaRoute initialRoute}) {
-    Future<void> completeOnboarding(BuildContext context, KeyValueStore store) async {
-      await store.set(AppStorageKeys.initialOnboardingCompleted, true);
-      if (context.mounted) {
-        context.router<ArcaRoute>().set([const .home()]);
-      }
-    }
-
     return KaiselRouterConfig<ArcaRoute>(
       initial: initialRoute,
       builder: (context, route) {
         final kvStore = CircuitProvider.of(context).get<KeyValueStore>();
         return switch (route) {
           _WelcomeRoute() => WelcomeScreen(
-            onStart: () => completeOnboarding(context, kvStore),
-            onSkip: () => completeOnboarding(context, kvStore),
+            onStart: () => _completeOnboarding(context, kvStore),
+            onSkip: () => _completeOnboarding(context, kvStore),
           ),
           _HomeRoute() => SafeArea(
             child: Column(
@@ -82,5 +75,12 @@ abstract final class ArcaRouter {
         };
       },
     );
+  }
+
+  static Future<void> _completeOnboarding(BuildContext context, KeyValueStore store) async {
+    await store.set(AppStorageKeys.initialOnboardingCompleted, true);
+    if (context.mounted) {
+      context.router<ArcaRoute>().set([const .home()]);
+    }
   }
 }
