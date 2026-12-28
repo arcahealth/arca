@@ -11,14 +11,13 @@ lib/
 ├── main.dart                      # Clean application entry point running const ArcaApp()
 ├── app/                           # Composition root & route orchestrator
 │   ├── app.dart                   # ArcaApp (CircuitProvider + WidgetsApp.router)
-│   └── router/                    # Route orchestration
-│       ├── router.dart            # ArcaRouter, ArcaRouteGuards, AppStackCodec & ArcaRouter.wire
-│       └── onboarding_routes.dart # OnboardingRoute, OnboardingModule & OnboardingModuleCodec
+│   └── router/                    # Flat route orchestrator
+│       └── router.dart            # ArcaRoute (welcome, home, settings) & ArcaRouter
 ├── core/                          # Shared domain entities, repository contracts & infrastructure
 │   ├── database/                  # On-device SQLite infrastructure (DatabaseService, DatabaseManager, migrations)
 │   └── storage/                   # KeyValueStore abstraction & SharedPrefsStore
 └── features/                      # Isolated, self-contained feature modules
-    ├── onboarding/                # Onboarding flow (Welcome, UserName, ExtractedReview)
+    ├── onboarding/                # Baremetal welcome screen
     └── settings/                  # Settings v1 (measurement units, on-device privacy status, onboarding reset)
 packages/
 ├── ui/                            # Bare standalone UI package (unwired placeholder)
@@ -99,12 +98,12 @@ Core (Design System)               │                  Core (Database)
 
 ## Navigation: Dart 3 Sealed-Class Routing with Kaisel
 
-Instead of string/URL-based routing or code-generation, Arca uses `kaisel`:
-- **Routes as Values**: Routes are immutable sealed classes extending `KaiselRoute`:
-  - `ArcaRoute` (`OnboardingMount`, `DashboardMount`, `SettingsMount`): Top-level mount points for onboarding, dashboard, and settings.
-  - `OnboardingRoute` (`OnboardingWelcome`): First-launch greeting & privacy value pillars (`WelcomeScreen`).
-- **Exhaustive Pattern Matching**: The screen builder in `lib/app/router/router.dart` and `lib/app/router/onboarding_routes.dart` uses Dart 3 `switch` expressions over sealed route hierarchies, guaranteeing at compile-time that every route is handled.
-- **Deep Linking**: `AppStackCodec` implements `KaiselStackCodec<ArcaRoute>`, decoding incoming deep links (`/onboarding`) into `[OnboardingMount()]`. `OnboardingModuleCodec` decodes nested paths to preserve natural back navigation.
+Arca uses a single flat `kaisel` router with three routes in `lib/app/router/router.dart`:
+- `ArcaRoute.welcome()`: First-launch greeting (`WelcomeScreen`).
+- `ArcaRoute.home()`: Primary home placeholder screen.
+- `ArcaRoute.settings()`: Settings screen (`SettingsScreen`).
+
+`ArcaRouter.create` switches exhaustively over the sealed `ArcaRoute` hierarchy, and `ArcaRouter.resolveInitialRouteFrom(store)` chooses `welcome` or `home` on startup from `AppStorageKeys.initialOnboardingCompleted`.
 
 ---
 

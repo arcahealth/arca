@@ -13,7 +13,7 @@
 - Implement manual onboarding flow (`WelcomeScreen` -> `UserNameScreen` -> `ExtractedReviewScreen`).
 
 ## Active
-- Build out standalone `packages/ui` design system and simplify routing if desired.
+- Build out standalone `packages/ui` design system.
 - Revisit experimental `apple_vision_*`, `mlkit_*`, and `native_pdf_renderer` packages in `packages/` once core vault flows exist.
 
 ## Next
