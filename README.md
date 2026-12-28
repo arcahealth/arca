@@ -8,12 +8,13 @@ Arca is an offline-first, privacy-focused health tracking companion and longitud
 
 ## Current Capabilities
 
-- **First-Launch Onboarding**: Baremetal welcome, manual entry, and review flow (`WelcomeScreen`, `UserNameScreen`, `ExtractedReviewScreen`).
+- **First-Launch Welcome**: Baremetal welcome screen (`WelcomeScreen`) leading directly to `home`.
+- **Flat Three-Route Navigation**: Single `kaisel` router with `welcome`, `home`, and `settings`.
 - **Settings**: Baremetal measurement units, privacy status, app version, and debug onboarding reset backed by `KeyValueStore`.
 - **On-Device SQLite Storage**: Local encrypted SQLite database backed by `sqlite_async` with background isolate query execution and schema migrations (`ArcaDatabaseMigrations`).
 - **Onboarding Persistence**: Key-value persistence for onboarding status backed by `SharedPreferencesAsync`.
 - **DAG Dependency Injection**: Zero-codegen graph-based dependency injection engine bridged to Flutter via `CircuitProvider` (`circuitry_flutter`).
-- **Type-Safe Sealed Navigation**: Stack-as-state routing powered by `kaisel` with exhaustive Dart 3 pattern matching and URL stack codecs.
+- **Type-Safe Sealed Navigation**: Flat three-route stack (`welcome`, `home`, `settings`) powered by `kaisel` with exhaustive Dart 3 pattern matching.
 
 Planned capabilities (background biometrics sync, multi-member family archive) are tracked in [`docs/plan.md`](docs/plan.md).
 
@@ -44,12 +45,12 @@ arca/
 │   ├── main.dart                  # Clean application entry point running const ArcaApp()
 │   ├── app/                       # Composition root, dependency container, and router setup
 │   │   ├── app.dart               # ArcaApp: CircuitProvider + WidgetsApp.router
-│   │   └── router/                # ArcaRouter, sealed ArcaRoute/OnboardingRoute, stack codecs & ArcaRouter.wire
-│   ├── core/                      # Shared database and domain infrastructure
-│   │   ├── database/              # DatabaseConfig, DatabaseService, DatabaseManager, migrations, SQLite connection pool
-│   │   └── onboarding/            # OnboardingRepository, onboardingRepoWire (SharedPrefsOnboardingRepository)
+│   │   └── router/                # Flat ArcaRouter with ArcaRoute (welcome, home, settings)
+│   ├── core/                      # Shared database and storage infrastructure
+│   │   ├── database/              # DatabaseService, DatabaseManager, migrations
+│   │   └── storage/               # KeyValueStore, SharedPrefsStore
 │   └── features/                  # Self-contained feature modules
-│       ├── onboarding/            # Baremetal welcome & manual onboarding flow
+│       ├── onboarding/            # Baremetal welcome screen
 │       └── settings/              # Baremetal settings & measurement units
 ├── packages/
 │   ├── ui/                        # Bare standalone UI package

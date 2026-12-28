@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 final class _FakeKeyValueStore implements KeyValueStore {
   final Map<StorageKey<Object>, Object> _store = {};
-  final StreamController<StorageChange> _changes = StreamController<StorageChange>.broadcast();
+  final StreamController<StorageChange> _changes = .broadcast();
 
   _FakeKeyValueStore({bool onboarded = false}) {
     if (onboarded) {
@@ -52,25 +52,21 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ArcaRouter startup resolution', () {
-    test('resolveInitialRouteFrom returns OnboardingMount when onboarding is incomplete', () async {
+    test('resolveInitialRouteFrom returns welcome when onboarding is incomplete', () async {
       final store = _FakeKeyValueStore(onboarded: false);
-      final route = await ArcaRouter.resolveInitialRouteFrom(store);
-
-      expect(route, equals(const OnboardingMount()));
+      addTearDown(store.close);
+      expect(await ArcaRouter.resolveInitialRouteFrom(store), equals(const ArcaRoute.welcome()));
     });
 
-    test('resolveInitialRouteFrom returns DashboardMount when onboarding is complete', () async {
+    test('resolveInitialRouteFrom returns home when onboarding is complete', () async {
       final store = _FakeKeyValueStore(onboarded: true);
-      final route = await ArcaRouter.resolveInitialRouteFrom(store);
-
-      expect(route, equals(const DashboardMount()));
+      addTearDown(store.close);
+      expect(await ArcaRouter.resolveInitialRouteFrom(store), equals(const ArcaRoute.home()));
     });
 
     test('ArcaRouter.create uses provided initialRoute', () {
-      final config = ArcaRouter.create(initialRoute: const DashboardMount());
-
-      expect(config, isNotNull);
-      expect(config.router.stack, equals(const [DashboardMount()]));
+      final config = ArcaRouter.create(initialRoute: const .home());
+      expect(config.router.stack, equals(const [ArcaRoute.home()]));
     });
   });
 }

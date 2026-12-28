@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:arca/app/router/router.dart';
+import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class _FakeKeyValueStore implements KeyValueStore {
-  final StreamController<StorageChange> _changes = StreamController<StorageChange>.broadcast();
+  final Map<StorageKey<Object>, Object> data = {};
+  final StreamController<StorageChange> _changes = .broadcast();
+
+  bool get completed => (data[AppStorageKeys.initialOnboardingCompleted] as bool?) ?? false;
 
   @override
   Stream<StorageChange> get changes => _changes.stream;
@@ -16,16 +20,26 @@ final class _FakeKeyValueStore implements KeyValueStore {
   Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes.where((e) => e.key == key).map((e) => e.value as T?);
 
   @override
-  Future<T?> get<T extends Object>(StorageKey<T> key) async => null;
+  Future<T?> get<T extends Object>(StorageKey<T> key) async => data[key] as T?;
 
   @override
-  Future<void> set<T extends Object>(StorageKey<T> key, T value) async {}
+  Future<void> set<T extends Object>(StorageKey<T> key, T value) async {
+    data[key] = value;
+    _changes.add((key: key, value: value));
+  }
 
   @override
-  Future<void> remove(StorageKey<Object> key) async {}
+  Future<void> remove(StorageKey<Object> key) async {
+    data.remove(key);
+    _changes.add((key: key, value: null));
+  }
 
   @override
-  Future<void> clear(Iterable<StorageKey<Object>> keys) async {}
+  Future<void> clear(Iterable<StorageKey<Object>> keys) async {
+    for (final key in keys) {
+      data.remove(key);
+    }
+  }
 
   @override
   Future<void> close() => _changes.close();
@@ -34,70 +48,68 @@ final class _FakeKeyValueStore implements KeyValueStore {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    'ArcaRouter.create mounts OnboardingModule without rebuild loop and navigates',
-    (tester) async {
-      final store = _FakeKeyValueStore();
-      addTearDown(store.close);
-      final routerConfig = ArcaRouter.create(initialRoute: const OnboardingMount());
+  testWidgets('navigates welcome -> home -> settings -> reset -> welcome', (tester) async {
+    final store = _FakeKeyValueStore();
+    addTearDown(store.close);
+    final routerConfig = ArcaRouter.create(initialRoute: const .welcome());
 
-      await tester.pumpWidget(
-        CircuitProvider(
-          wires: [Wire<KeyValueStore>(() => store)],
-          builder: (context, state) => switch (state) {
-            CircuitReady() => WidgetsApp.router(
-              color: const Color(0xFF000000),
-              routerConfig: routerConfig,
-            ),
-            _ => const SizedBox.shrink(),
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      CircuitProvider(
+        wires: [Wire<KeyValueStore>(() => store)],
+        builder: (context, state) => switch (state) {
+          CircuitReady() => WidgetsApp.router(
+            color: const Color(0xFF000000),
+            routerConfig: routerConfig,
+          ),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text('ARCA'), findsOneWidget);
-      expect(find.text('Your medical records.\nEncrypted on your device.'), findsOneWidget);
+    expect(find.text('ARCA'), findsOneWidget);
 
-      await tester.tap(find.text('Get Started'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Personal Identity'), findsOneWidget);
-    },
-  );
+    expect(store.completed, isTrue);
+    expect(find.text('Home'), findsOneWidget);
 
-  testWidgets(
-    'ArcaRouter navigates from DashboardMount to SettingsMount and resets back to OnboardingMount',
-    (tester) async {
-      final store = _FakeKeyValueStore();
-      addTearDown(store.close);
-      final routerConfig = ArcaRouter.create(initialRoute: const DashboardMount());
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        CircuitProvider(
-          wires: [Wire<KeyValueStore>(() => store)],
-          builder: (context, state) => switch (state) {
-            CircuitReady() => WidgetsApp.router(
-              color: const Color(0xFF000000),
-              routerConfig: routerConfig,
-            ),
-            _ => const SizedBox.shrink(),
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
+    expect(find.text('MEASUREMENT UNITS'), findsOneWidget);
 
-      expect(find.text('Dashboard'), findsOneWidget);
+    await tester.tap(find.text('Reset Onboarding'));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
+    expect(store.completed, isFalse);
+    expect(find.text('ARCA'), findsOneWidget);
+  });
 
-      expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('MEASUREMENT UNITS'), findsOneWidget);
+  testWidgets('welcome skip persists onboarding and opens home', (tester) async {
+    final store = _FakeKeyValueStore();
+    addTearDown(store.close);
+    final routerConfig = ArcaRouter.create(initialRoute: const .welcome());
 
-      await tester.tap(find.text('Reset Onboarding'));
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      CircuitProvider(
+        wires: [Wire<KeyValueStore>(() => store)],
+        builder: (context, state) => switch (state) {
+          CircuitReady() => WidgetsApp.router(
+            color: const Color(0xFF000000),
+            routerConfig: routerConfig,
+          ),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text('ARCA'), findsOneWidget);
-    },
-  );
+    await tester.tap(find.text('Skip Setup'));
+    await tester.pumpAndSettle();
+
+    expect(store.completed, isTrue);
+    expect(find.text('Home'), findsOneWidget);
+  });
 }
