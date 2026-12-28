@@ -51,8 +51,7 @@ void main() {
     VoidCallback? onResetSuccess,
   }) {
     return WidgetsApp(
-      color: ArcaColors.primary,
-      textStyle: ArcaTypography.bodyMedium,
+      color: const Color(0xFF000000),
       pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => PageRouteBuilder<T>(
         settings: settings,
         pageBuilder: (context, _, _) => builder(context),

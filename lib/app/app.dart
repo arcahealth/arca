@@ -1,21 +1,19 @@
-import 'package:flutter/widgets.dart';
-import 'package:kaisel/kaisel.dart';
-
 import 'package:arca/app/router/router.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
+import 'package:flutter/widgets.dart';
+import 'package:kaisel/kaisel.dart';
 
 /// Composition root for Arca.
 ///
 /// Injects core dependencies at the application edge via [CircuitProvider].
 final class const ArcaApp({
-  super.key,
   required final KaiselRouterConfig<ArcaRoute> routerConfig,
   required final List<CircuitWire> wires,
+  super.key,
 }) extends StatelessWidget {
   static Widget _fallbackApp(Widget home) => WidgetsApp(
-    color: ArcaColors.primary,
-    textStyle: ArcaTypography.bodyMedium,
-    pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => PageRouteBuilder(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => PageRouteBuilder<T>(
       settings: settings,
       pageBuilder: (context, _, _) => builder(context),
     ),
@@ -28,20 +26,17 @@ final class const ArcaApp({
       wires: wires,
       builder: (context, state) => switch (state) {
         CircuitBuilding() => _fallbackApp(
-          const ArcaScaffold(
-            body: Center(child: Text("Arca", style: ArcaTypography.display)),
-          ),
+          const Center(child: Text('Arca')),
         ),
         CircuitReady() => WidgetsApp.router(
-          color: ArcaColors.primary,
-          textStyle: ArcaTypography.bodyMedium,
+          color: const Color(0xFF000000),
           routerConfig: routerConfig,
           title: 'Arca',
         ),
         CircuitFailure(:final error) => _fallbackApp(
-          ArcaScaffold(
+          Center(
             key: ValueKey(error),
-            body: const Center(child: Text("Failed to build vault")),
+            child: const Text('Failed to build vault'),
           ),
         ),
       },

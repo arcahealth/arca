@@ -4,7 +4,6 @@ import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:flutter/widgets.dart';
 import 'package:kaisel/kaisel.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 /// Sealed application route hierarchy for Arca.
 sealed class const ArcaRoute() extends KaiselRoute {
@@ -41,20 +40,32 @@ abstract final class ArcaRouter {
       initial: initialRoute,
       builder: (context, route) => switch (route) {
         OnboardingMount() => const KaiselModuleMount(module: onboardingModule),
-        DashboardMount() => ArcaScaffold(
-          header: ArcaHeader(
-            title: 'Arca',
-            subtitle: 'Health Vault',
-            trailing: ArcaButton(
-              label: 'Settings',
-              leadingIcon: const PhosphorIcon(PhosphorIconsBold.gear, size: 18),
-              variant: .secondary,
-              semanticsLabel: 'Open settings',
-              onPressed: () => context.router<ArcaRoute>().push(const .settings()),
-            ),
-          ),
-          body: const Center(
-            child: Text('Dashboard'),
+        DashboardMount() => SafeArea(
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  const Text('Arca'),
+                  Semantics(
+                    button: true,
+                    label: 'Open settings',
+                    excludeSemantics: true,
+                    onTap: () => context.router<ArcaRoute>().push(const .settings()),
+                    child: GestureDetector(
+                      onTap: () => context.router<ArcaRoute>().push(const .settings()),
+                      behavior: .opaque,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                        child: const Center(child: Text('Settings')),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Expanded(child: Center(child: Text('Dashboard'))),
+            ],
           ),
         ),
         SettingsMount() => const KaiselModuleMount(module: settingsModule),

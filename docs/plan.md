@@ -13,7 +13,8 @@
 - Implement manual onboarding flow (`WelcomeScreen` -> `UserNameScreen` -> `ExtractedReviewScreen`).
 
 ## Active
-- Integrate `apple_vision_*` (iOS) and `mlkit_*` (Android) packages from `packages/` for on-device onboarding document OCR and profile extraction (`WelcomeScreen` -> `DocumentScanScreen` -> `ExtractedReviewScreen`).
+- Build out standalone `packages/ui` design system and simplify routing if desired.
+- Revisit experimental `apple_vision_*`, `mlkit_*`, and `native_pdf_renderer` packages in `packages/` once core vault flows exist.
 
 ## Next
 

@@ -8,8 +8,8 @@ Arca is an offline-first, privacy-focused health tracking companion and longitud
 
 ## Current Capabilities
 
-- **First-Launch Onboarding**: Welcome flow introducing Arca's core privacy guarantees and clinical vault principles (`WelcomeScreen`).
-- **Decoupled Foundation Design System**: Bespoke design system built strictly atop `package:flutter/widgets.dart` with custom tokens (colors, typography, spacing, radii) and accessible primitive widgets (`ArcaScaffold`, `ArcaHeader`, `ArcaButton`, `ArcaCard`, `ArcaBadge`, `ArcaTextField`, `ArcaProgressBar`).
+- **First-Launch Onboarding**: Baremetal welcome, manual entry, and review flow (`WelcomeScreen`, `UserNameScreen`, `ExtractedReviewScreen`).
+- **Settings**: Baremetal measurement units, privacy status, app version, and debug onboarding reset backed by `KeyValueStore`.
 - **On-Device SQLite Storage**: Local encrypted SQLite database backed by `sqlite_async` with background isolate query execution and schema migrations (`ArcaDatabaseMigrations`).
 - **Onboarding Persistence**: Key-value persistence for onboarding status backed by `SharedPreferencesAsync`.
 - **DAG Dependency Injection**: Zero-codegen graph-based dependency injection engine bridged to Flutter via `CircuitProvider` (`circuitry_flutter`).
@@ -49,9 +49,11 @@ arca/
 │   │   ├── database/              # DatabaseConfig, DatabaseService, DatabaseManager, migrations, SQLite connection pool
 │   │   └── onboarding/            # OnboardingRepository, onboardingRepoWire (SharedPrefsOnboardingRepository)
 │   └── features/                  # Self-contained feature modules
-│       └── onboarding/            # First-launch welcome & manual onboarding flow (Welcome, UserName, ExtractedReview)
+│       ├── onboarding/            # Baremetal welcome & manual onboarding flow
+│       └── settings/              # Baremetal settings & measurement units
 ├── packages/
-│   └── arca_ui/                   # Isolated design system package (tokens, widgets, widget previews)
+│   ├── ui/                        # Bare standalone UI package
+│   └── ...                        # Detached experimental OCR/PDF packages
 └── test/                          # Unit, SQLite, router, widget, and accessibility tests
 ```
 

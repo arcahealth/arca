@@ -1,14 +1,7 @@
 import 'package:arca/core/database/migrations.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
-/// Configuration for on-device SQLite database storage location and options.
-final class const DatabaseConfig({
-  /// Absolute filesystem path to the SQLite vault file.
-  required final String path,
-});
-
-/// Abstract service interface for managing on-device SQLite database connection pools
-/// and lifecycle.
+/// Abstract service interface for managing the on-device SQLite connection pool.
 abstract interface class DatabaseService {
   /// Active SQLite database connection pool.
   SqliteDatabase get db;
@@ -17,21 +10,18 @@ abstract interface class DatabaseService {
   Future<void> close();
 }
 
-/// Creates a ready-to-use [DatabaseService] wrapping an already opened and migrated connection pool.
 /// Manages lifecycle, connection pool, and migrations for the on-device SQLite vault.
 final class const DatabaseManager(this.db) implements DatabaseService {
   @override
   final SqliteDatabase db;
 
-  /// Asynchronous factory: opens the SQLite connection pool at [config.path],
-  /// runs pending schema migrations, and returns an initialized [DatabaseManager].
-  static Future<DatabaseManager> open(DatabaseConfig config) async {
-    final database = SqliteDatabase(path: config.path);
+  /// Opens the SQLite connection pool at [path], runs pending migrations, and returns the manager.
+  static Future<DatabaseManager> open(String path) async {
+    final database = SqliteDatabase(path: path);
     await ArcaDatabaseMigrations.migrate(database);
     return DatabaseManager(database);
   }
 
-  /// Closes database connections safely.
   @override
   Future<void> close() => db.close();
 }

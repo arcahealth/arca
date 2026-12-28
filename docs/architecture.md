@@ -15,14 +15,14 @@ lib/
 │       ├── router.dart            # ArcaRouter, ArcaRouteGuards, AppStackCodec & ArcaRouter.wire
 │       └── onboarding_routes.dart # OnboardingRoute, OnboardingModule & OnboardingModuleCodec
 ├── core/                          # Shared domain entities, repository contracts & infrastructure
-│   ├── database/                  # On-device SQLite infrastructure (DatabaseConfig, DatabaseService, DatabaseManager, migrations)
-│   ├── document_intelligence/     # On-device OCR & clinical extraction (DocumentIntelligenceService, Apple Vision & ML Kit adapters)
-│   └── onboarding/                # OnboardingRepository, onboardingRepoWire (onboarding.dart barrel)
+│   ├── database/                  # On-device SQLite infrastructure (DatabaseService, DatabaseManager, migrations)
+│   └── storage/                   # KeyValueStore abstraction & SharedPrefsStore
 └── features/                      # Isolated, self-contained feature modules
-    ├── onboarding/                # Onboarding flow (Welcome, DocumentScan, UserName, ExtractedReview)
+    ├── onboarding/                # Onboarding flow (Welcome, UserName, ExtractedReview)
     └── settings/                  # Settings v1 (measurement units, on-device privacy status, onboarding reset)
 packages/
-└── arca_ui/                       # Design system package (tokens, foundation UI widgets, @Preview gallery)
+├── ui/                            # Bare standalone UI package (unwired placeholder)
+└── ...                            # Experimental OCR/PDF plugins kept on disk (detached from app)
 ```
 
 ---
@@ -122,9 +122,6 @@ Instead of string/URL-based routing or code-generation, Arca uses `kaisel`:
 | `path_manager` | Locates local app support directory for the encrypted SQLite database file. |
 | `path` | Cross-platform file path manipulation. |
 | `shared_preferences` | Lightweight key-value persistence for onboarding completion and active vault selection. |
-| `apple_vision_text_recognition`, `apple_vision_nltagger`, `apple_vision_nsdatadetector` | On-device iOS OCR, named-entity tagging, and date detection via Apple Vision/Foundation Pigeon interop. |
-| `mlkit_text_recognition`, `mlkit_entity_extraction` | On-device Android OCR and entity extraction via Google ML Kit Pigeon interop. |
-| `image_picker`, `file_picker` | Native OS camera, photo library, and PDF document pickers wired behind `DocumentPickerService`. |
 | `flutter_lints` | Standard Dart/Flutter static analysis rule set. |
 | `bloc_test` | Streamlined unit testing for BLoC state transitions. |
 | `shared_preferences_platform_interface` | Platform interface for mocking asynchronous key-value persistence in test harnesses. |

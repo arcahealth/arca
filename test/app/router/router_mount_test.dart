@@ -38,31 +38,25 @@ void main() {
     'ArcaRouter.create mounts OnboardingModule without rebuild loop and navigates',
     (tester) async {
       final store = _FakeKeyValueStore();
-      final routerConfig = ArcaRouter.create(
-        initialRoute: const OnboardingMount(),
-      );
+      addTearDown(store.close);
+      final routerConfig = ArcaRouter.create(initialRoute: const OnboardingMount());
 
       await tester.pumpWidget(
         CircuitProvider(
           wires: [Wire<KeyValueStore>(() => store)],
           builder: (context, state) => switch (state) {
             CircuitReady() => WidgetsApp.router(
-              color: ArcaColors.primary,
+              color: const Color(0xFF000000),
               routerConfig: routerConfig,
             ),
             _ => const SizedBox.shrink(),
           },
         ),
       );
-
-      // Must settle cleanly without microtask infinite loop
       await tester.pumpAndSettle();
 
       expect(find.text('ARCA'), findsOneWidget);
-      expect(
-        find.text('Your medical records.\nEncrypted on your device.'),
-        findsOneWidget,
-      );
+      expect(find.text('Your medical records.\nEncrypted on your device.'), findsOneWidget);
 
       await tester.tap(find.text('Get Started'));
       await tester.pumpAndSettle();
@@ -76,16 +70,14 @@ void main() {
     (tester) async {
       final store = _FakeKeyValueStore();
       addTearDown(store.close);
-      final routerConfig = ArcaRouter.create(
-        initialRoute: const DashboardMount(),
-      );
+      final routerConfig = ArcaRouter.create(initialRoute: const DashboardMount());
 
       await tester.pumpWidget(
         CircuitProvider(
           wires: [Wire<KeyValueStore>(() => store)],
           builder: (context, state) => switch (state) {
             CircuitReady() => WidgetsApp.router(
-              color: ArcaColors.primary,
+              color: const Color(0xFF000000),
               routerConfig: routerConfig,
             ),
             _ => const SizedBox.shrink(),
@@ -102,7 +94,6 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('MEASUREMENT UNITS'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Reset Onboarding'), 100);
       await tester.tap(find.text('Reset Onboarding'));
       await tester.pumpAndSettle();
 
