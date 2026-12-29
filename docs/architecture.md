@@ -15,7 +15,7 @@ lib/
 │       └── router.dart            # ArcaRoute (welcome, home, settings) & ArcaRouter
 ├── core/                          # Shared domain entities, repository contracts & infrastructure
 │   ├── database/                  # On-device SQLite infrastructure (DatabaseService, DatabaseManager, migrations)
-│   └── storage/                   # KeyValueStore abstraction & SharedPrefsStore
+│   └── storage/                   # KeyValueStorage, KeyValueStorageEntry, SharedPreferencesStorage, InMemoryKeyValueStorage
 └── features/                      # Isolated, self-contained feature modules
     ├── onboarding/                # Baremetal welcome screen
     └── settings/                  # Settings v1 (measurement units, on-device privacy status, onboarding reset)
@@ -103,7 +103,7 @@ Arca uses a single flat `kaisel` router with three routes in `lib/app/router/rou
 - `ArcaRoute.home()`: Primary home placeholder screen.
 - `ArcaRoute.settings()`: Settings screen (`SettingsScreen`).
 
-`ArcaRouter.create` switches exhaustively over the sealed `ArcaRoute` hierarchy, and `ArcaRouter.resolveInitialRouteFrom(store)` chooses `welcome` or `home` on startup from `AppStorageKeys.initialOnboardingCompleted`.
+`ArcaRouter.create` switches exhaustively over the sealed `ArcaRoute` hierarchy, and `ArcaRouter.resolveInitialRouteFrom(store)` chooses `welcome` or `home` on startup from `store.boolEntry(AppStorageKeys.initialOnboardingCompleted).read()`.
 
 ---
 

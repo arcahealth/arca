@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Baremetal settings screen wired to [SettingsCubit].
 final class const SettingsScreen({
-  required final KeyValueStore store,
+  required final KeyValueStorage store,
   super.key,
   final VoidCallback? onBack,
   final VoidCallback? onResetSuccess,

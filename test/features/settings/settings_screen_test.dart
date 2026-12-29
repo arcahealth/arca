@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/data/settings_storage_keys.dart';
@@ -7,46 +5,9 @@ import 'package:arca/features/settings/settings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-final class _FakeKeyValueStore implements KeyValueStore {
-  final Map<StorageKey<Object>, Object> data = {};
-  final StreamController<StorageChange> _changes = .broadcast();
-
-  @override
-  Stream<StorageChange> get changes => _changes.stream;
-
-  @override
-  Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes.where((e) => e.key == key).map((e) => e.value as T?);
-
-  @override
-  Future<T?> get<T extends Object>(StorageKey<T> key) async => data[key] as T?;
-
-  @override
-  Future<void> set<T extends Object>(StorageKey<T> key, T value) async {
-    data[key] = value;
-    _changes.add((key: key, value: value));
-  }
-
-  @override
-  Future<void> remove(StorageKey<Object> key) async {
-    data.remove(key);
-    _changes.add((key: key, value: null));
-  }
-
-  @override
-  Future<void> clear(Iterable<StorageKey<Object>> keys) async {
-    for (final key in keys) {
-      data.remove(key);
-      _changes.add((key: key, value: null));
-    }
-  }
-
-  @override
-  Future<void> close() => _changes.close();
-}
-
 void main() {
   Widget buildTestApp({
-    required _FakeKeyValueStore store,
+    required KeyValueStorage store,
     VoidCallback? onBack,
     VoidCallback? onResetSuccess,
   }) {
@@ -66,9 +27,9 @@ void main() {
 
   group('SettingsScreen', () {
     testWidgets('renders measurement units, 100% On-Device privacy status, and app version from store', (tester) async {
-      final store = _FakeKeyValueStore();
-      store.data[SettingsStorageKey.appVersion.storageKey] = '0.2.0+5';
-      addTearDown(store.close);
+      final store = InMemoryKeyValueStorage();
+      await store.stringEntry(SettingsStorageKey.appVersion.key).write('0.2.0+5');
+      addTearDown(store.dispose);
 
       await tester.pumpWidget(buildTestApp(store: store));
       await tester.pumpAndSettle();
@@ -91,9 +52,9 @@ void main() {
       expect(find.text('Reset Onboarding'), findsOneWidget);
     });
 
-    testWidgets('selecting measurement units persists preferences in KeyValueStore', (tester) async {
-      final store = _FakeKeyValueStore();
-      addTearDown(store.close);
+    testWidgets('selecting measurement units persists preferences in KeyValueStorage', (tester) async {
+      final store = InMemoryKeyValueStorage();
+      addTearDown(store.dispose);
 
       await tester.pumpWidget(buildTestApp(store: store));
       await tester.pumpAndSettle();
@@ -105,15 +66,15 @@ void main() {
       await tester.tap(find.text('mmol/L'));
       await tester.pumpAndSettle();
 
-      expect(store.data[SettingsStorageKey.weightUnit.storageKey], WeightUnit.lb.name);
-      expect(store.data[SettingsStorageKey.temperatureUnit.storageKey], TemperatureUnit.fahrenheit.name);
-      expect(store.data[SettingsStorageKey.glucoseUnit.storageKey], GlucoseUnit.mmolL.name);
+      expect(await store.stringEntry(SettingsStorageKey.weightUnit.key).read(), WeightUnit.lb.name);
+      expect(await store.stringEntry(SettingsStorageKey.temperatureUnit.key).read(), TemperatureUnit.fahrenheit.name);
+      expect(await store.stringEntry(SettingsStorageKey.glucoseUnit.key).read(), GlucoseUnit.mmolL.name);
     });
 
     testWidgets('Reset Onboarding clears onboarding flag and fires onResetSuccess', (tester) async {
-      final store = _FakeKeyValueStore();
-      store.data[AppStorageKeys.initialOnboardingCompleted] = true;
-      addTearDown(store.close);
+      final store = InMemoryKeyValueStorage();
+      await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).write(true);
+      addTearDown(store.dispose);
 
       var resetSucceeded = false;
       await tester.pumpWidget(
@@ -131,13 +92,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(store.data.containsKey(AppStorageKeys.initialOnboardingCompleted), isFalse);
+      expect(await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).read(), isNull);
       expect(resetSucceeded, isTrue);
     });
 
     testWidgets('Back button fires onBack callback', (tester) async {
-      final store = _FakeKeyValueStore();
-      addTearDown(store.close);
+      final store = InMemoryKeyValueStorage();
+      addTearDown(store.dispose);
 
       var backPressed = false;
       await tester.pumpWidget(
@@ -155,8 +116,8 @@ void main() {
     });
 
     testWidgets('enforces minimum 48x48 dp touch targets and semantic labels', (tester) async {
-      final store = _FakeKeyValueStore();
-      addTearDown(store.close);
+      final store = InMemoryKeyValueStorage();
+      addTearDown(store.dispose);
 
       await tester.pumpWidget(buildTestApp(store: store, onBack: () {}));
       await tester.pumpAndSettle();

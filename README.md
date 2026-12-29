@@ -10,7 +10,7 @@ Arca is an offline-first, privacy-focused health tracking companion and longitud
 
 - **First-Launch Welcome**: Baremetal welcome screen (`WelcomeScreen`) leading directly to `home`.
 - **Flat Three-Route Navigation**: Single `kaisel` router with `welcome`, `home`, and `settings`.
-- **Settings**: Baremetal measurement units, privacy status, app version, and debug onboarding reset backed by `KeyValueStore`.
+- **Settings**: Baremetal measurement units, privacy status, app version, and debug onboarding reset backed by `KeyValueStorage`.
 - **On-Device SQLite Storage**: Local encrypted SQLite database backed by `sqlite_async` with background isolate query execution and schema migrations (`ArcaDatabaseMigrations`).
 - **Onboarding Persistence**: Key-value persistence for onboarding status backed by `SharedPreferencesAsync`.
 - **DAG Dependency Injection**: Zero-codegen graph-based dependency injection engine bridged to Flutter via `CircuitProvider` (`circuitry_flutter`).
@@ -48,7 +48,7 @@ arca/
 │   │   └── router/                # Flat ArcaRouter with ArcaRoute (welcome, home, settings)
 │   ├── core/                      # Shared database and storage infrastructure
 │   │   ├── database/              # DatabaseService, DatabaseManager, migrations
-│   │   └── storage/               # KeyValueStore, SharedPrefsStore
+│   │   └── storage/               # KeyValueStorage, SharedPreferencesStorage, InMemoryKeyValueStorage
 │   └── features/                  # Self-contained feature modules
 │       ├── onboarding/            # Baremetal welcome screen
 │       └── settings/              # Baremetal settings & measurement units

@@ -1,8 +1,5 @@
-import 'package:arca/core/storage/storage.dart';
-
 /// Application-wide storage keys shared across root navigation and startup.
 abstract final class AppStorageKeys {
-  static const initialOnboardingCompleted = StorageKey<bool>(
-    'arca_initial_onboarding_completed',
-  );
+  /// Key tracking whether initial onboarding has been completed.
+  static const initialOnboardingCompleted = 'arca_initial_onboarding_completed';
 }

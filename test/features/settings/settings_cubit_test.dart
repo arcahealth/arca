@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:arca/app/storage/app_storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/data/settings_storage_keys.dart';
@@ -7,61 +5,78 @@ import 'package:arca/features/settings/settings.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-final class _FakeKeyValueStore implements KeyValueStore {
-  final Map<StorageKey<Object>, Object> data = {};
-  final StreamController<StorageChange> _changes = .broadcast();
-  Object? getError;
-  Object? setError;
-  Object? removeError;
+final class _ThrowingKeyValueStorage(
+  final KeyValueStorage _delegate, {
+  required final Object readError,
+}) implements KeyValueStorage {
+  KeyValueStorageEntry<T> _wrap<T extends Object>(KeyValueStorageEntry<T> inner) => _ThrowingEntry(
+    inner,
+    readError: readError,
+  );
 
   @override
-  Stream<StorageChange> get changes => _changes.stream;
+  KeyValueStorageEntry<bool> boolEntry(String key) => _wrap(_delegate.boolEntry(key));
 
   @override
-  Stream<T?> watch<T extends Object>(StorageKey<T> key) => changes.where((e) => e.key == key).map((e) => e.value as T?);
+  KeyValueStorageEntry<int> intEntry(String key) => _wrap(_delegate.intEntry(key));
 
   @override
-  Future<T?> get<T extends Object>(StorageKey<T> key) async {
-    if (getError != null) throw getError!;
-    return data[key] as T?;
-  }
+  KeyValueStorageEntry<double> doubleEntry(String key) => _wrap(_delegate.doubleEntry(key));
 
   @override
-  Future<void> set<T extends Object>(StorageKey<T> key, T value) async {
-    if (setError != null) throw setError!;
-    data[key] = value;
-    _changes.add((key: key, value: value));
-  }
+  KeyValueStorageEntry<String> stringEntry(String key) => _wrap(_delegate.stringEntry(key));
 
   @override
-  Future<void> remove(StorageKey<Object> key) async {
-    if (removeError != null) throw removeError!;
-    data.remove(key);
-    _changes.add((key: key, value: null));
-  }
+  KeyValueStorageEntry<List<String>> stringListEntry(String key) => _wrap(_delegate.stringListEntry(key));
 
   @override
-  Future<void> clear(Iterable<StorageKey<Object>> keys) async {
-    for (final key in keys) {
-      data.remove(key);
-      _changes.add((key: key, value: null));
-    }
-  }
+  KeyValueStorageEntry<T> entry<T extends Object>(
+    String key, {
+    required String Function(T) encode,
+    required T Function(String) decode,
+  }) => _wrap(_delegate.entry(key, encode: encode, decode: decode));
 
   @override
-  Future<void> close() => _changes.close();
+  KeyValueStorageEntry<T> listEntry<T extends Object>(
+    String key, {
+    required List<String> Function(T) encode,
+    required T Function(List<String>) decode,
+  }) => _wrap(_delegate.listEntry(key, encode: encode, decode: decode));
+
+  @override
+  Future<void> dispose() => _delegate.dispose();
+}
+
+final class _ThrowingEntry<T extends Object>(
+  final KeyValueStorageEntry<T> _inner, {
+  required final Object readError,
+}) implements KeyValueStorageEntry<T> {
+  @override
+  String get key => _inner.key;
+
+  @override
+  Future<T?> read() async => throw readError;
+
+  @override
+  Future<void> write(T value) => _inner.write(value);
+
+  @override
+  Future<void> remove() => _inner.remove();
+
+  @override
+  Stream<T?> watch() => _inner.watch();
 }
 
 void main() {
   group('SettingsCubit', () {
-    late _FakeKeyValueStore store;
+    late InMemoryKeyValueStorage store;
 
     setUp(() {
-      store = _FakeKeyValueStore();
+      store = InMemoryKeyValueStorage();
     });
 
     tearDown(() async {
-      await store.close();
+      await store.dispose();
     });
 
     blocTest<SettingsCubit, SettingsState>(
@@ -78,15 +93,15 @@ void main() {
     );
 
     blocTest<SettingsCubit, SettingsState>(
-      'load restores persisted units and appVersion from KeyValueStore',
-      build: () {
-        store.data[SettingsStorageKey.weightUnit.storageKey] = WeightUnit.lb.name;
-        store.data[SettingsStorageKey.temperatureUnit.storageKey] = TemperatureUnit.fahrenheit.name;
-        store.data[SettingsStorageKey.glucoseUnit.storageKey] = GlucoseUnit.mmolL.name;
-        store.data[SettingsStorageKey.appVersion.storageKey] = '1.2.3+4';
-        return SettingsCubit(store);
+      'load restores persisted units and appVersion from KeyValueStorage',
+      build: () => SettingsCubit(store),
+      act: (cubit) async {
+        await store.stringEntry(SettingsStorageKey.weightUnit.key).write(WeightUnit.lb.name);
+        await store.stringEntry(SettingsStorageKey.temperatureUnit.key).write(TemperatureUnit.fahrenheit.name);
+        await store.stringEntry(SettingsStorageKey.glucoseUnit.key).write(GlucoseUnit.mmolL.name);
+        await store.stringEntry(SettingsStorageKey.appVersion.key).write('1.2.3+4');
+        await cubit.load();
       },
-      act: (cubit) => cubit.load(),
       expect: () => [
         const SettingsLoading(),
         const SettingsLoaded(
@@ -129,20 +144,18 @@ void main() {
           appVersion: '0.1.0+1',
         ),
       ],
-      verify: (_) {
-        expect(store.data[SettingsStorageKey.weightUnit.storageKey], WeightUnit.lb.name);
-        expect(store.data[SettingsStorageKey.temperatureUnit.storageKey], TemperatureUnit.fahrenheit.name);
-        expect(store.data[SettingsStorageKey.glucoseUnit.storageKey], GlucoseUnit.mmolL.name);
+      verify: (_) async {
+        expect(await store.stringEntry(SettingsStorageKey.weightUnit.key).read(), WeightUnit.lb.name);
+        expect(await store.stringEntry(SettingsStorageKey.temperatureUnit.key).read(), TemperatureUnit.fahrenheit.name);
+        expect(await store.stringEntry(SettingsStorageKey.glucoseUnit.key).read(), GlucoseUnit.mmolL.name);
       },
     );
 
     blocTest<SettingsCubit, SettingsState>(
       'resetOnboarding removes onboarding key and emits SettingsResetSuccess',
-      build: () {
-        store.data[AppStorageKeys.initialOnboardingCompleted] = true;
-        return SettingsCubit(store);
-      },
+      build: () => SettingsCubit(store),
       act: (cubit) async {
+        await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).write(true);
         await cubit.load();
         await cubit.resetOnboarding();
       },
@@ -156,17 +169,19 @@ void main() {
         ),
         const SettingsResetSuccess(MeasurementUnits(), appVersion: '0.1.0+1'),
       ],
-      verify: (_) {
-        expect(store.data.containsKey(AppStorageKeys.initialOnboardingCompleted), isFalse);
+      verify: (_) async {
+        expect(await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).read(), isNull);
       },
     );
 
     blocTest<SettingsCubit, SettingsState>(
       'load emits SettingsFailure when store throws',
-      build: () {
-        store.getError = StateError('Storage unavailable');
-        return SettingsCubit(store);
-      },
+      build: () => SettingsCubit(
+        _ThrowingKeyValueStorage(
+          store,
+          readError: StateError('Storage unavailable'),
+        ),
+      ),
       act: (cubit) => cubit.load(),
       expect: () => [
         const SettingsLoading(),

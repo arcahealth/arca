@@ -20,8 +20,8 @@ final class const _SettingsRoute() extends ArcaRoute;
 /// Configures the root application router and startup route resolution.
 abstract final class ArcaRouter {
   /// Resolves the initial route from persisted onboarding state.
-  static Future<ArcaRoute> resolveInitialRouteFrom(KeyValueStore store) async {
-    final hasOnboarded = await store.get(AppStorageKeys.initialOnboardingCompleted);
+  static Future<ArcaRoute> resolveInitialRouteFrom(KeyValueStorage store) async {
+    final hasOnboarded = await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).read();
     return switch (hasOnboarded) {
       true => const .home(),
       _ => const .welcome(),
@@ -33,7 +33,7 @@ abstract final class ArcaRouter {
     return KaiselRouterConfig<ArcaRoute>(
       initial: initialRoute,
       builder: (context, route) {
-        final kvStore = CircuitProvider.of(context).get<KeyValueStore>();
+        final kvStore = CircuitProvider.of(context).get<KeyValueStorage>();
         return switch (route) {
           _WelcomeRoute() => WelcomeScreen(
             onStart: () => _completeOnboarding(context, kvStore),
@@ -77,8 +77,8 @@ abstract final class ArcaRouter {
     );
   }
 
-  static Future<void> _completeOnboarding(BuildContext context, KeyValueStore store) async {
-    await store.set(AppStorageKeys.initialOnboardingCompleted, true);
+  static Future<void> _completeOnboarding(BuildContext context, KeyValueStorage store) async {
+    await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).write(true);
     if (context.mounted) {
       context.router<ArcaRoute>().set([const .home()]);
     }

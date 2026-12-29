@@ -13,7 +13,7 @@ Future<void> main() async {
     CircuitRegistry.instance.registerVmServiceExtensions();
   }
 
-  final kvStore = SharedPrefsStore();
+  final kvStore = SharedPreferencesStorage();
   final initialRoute = await ArcaRouter.resolveInitialRouteFrom(kvStore);
 
   runApp(

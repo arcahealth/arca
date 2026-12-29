@@ -4,11 +4,11 @@ import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_manager/path_manager.dart';
 
-List<CircuitWire> createAppCircuitWires(KeyValueStore store) => .unmodifiableOf([
+List<CircuitWire> createAppCircuitWires(KeyValueStorage store) => .unmodifiableOf([
   dbWire,
   Wire(
     () => store,
-    onDispose: (store) => store.close(),
+    onDispose: (store) => store.dispose(),
   ),
 ]);
 

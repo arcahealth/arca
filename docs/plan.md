@@ -4,7 +4,7 @@
 - Rebuild `packages/arca_ui` Step 4 (System Overlays: `ArcaBottomSheet`, `showArcaBottomSheet`, `ArcaMenu`, `ArcaMenuItem`, and `showArcaMenu` using pure `widgets.dart`).
 - Rebuild `packages/arca_ui` Step 3 (Core Components: `ArcaTheme`-adaptive `ArcaCard`, `ArcaDivider`, `ArcaTextField` with helper/error states, and `ArcaSwitch` toggle).
 - Rebuild `packages/arca_ui` Step 2 (Layout & Chrome: scrollable `ArcaScaffold` with sliver support, compact `ArcaHeader`, collapsing `ArcaSliverHeader`, `ArcaNavigationBar`, inline/bottom `ArcaBottomBar`, and `ArcaTypography.labelSmall`).
-- Implement Settings v1 (`lib/features/settings/`): persisted measurement units (`kg`/`lb`, `°C`/`°F`, `mg/dL`/`mmol/L`) via `KeyValueStore`, `"100% On-Device"` privacy status and app version, and "Reset Onboarding" action wired via `SettingsMount` in `ArcaRouter`.
+- Implement Settings v1 (`lib/features/settings/`): persisted measurement units (`kg`/`lb`, `°C`/`°F`, `mg/dL`/`mmol/L`) via `KeyValueStorage`, `"100% On-Device"` privacy status and app version, and "Reset Onboarding" action wired via `SettingsMount` in `ArcaRouter`.
 - Migrate Arca to external `circuitry_flutter` package and decommission `lib/core/di/`.
 - Implement `CircuitProvider` and `CircuitState` Flutter bridge for Wire & Circuit DI.
 - Combine `DatabaseConfig.wire` and `DatabaseManager.open` static async factory.

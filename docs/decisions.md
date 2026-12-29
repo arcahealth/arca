@@ -98,3 +98,9 @@ Superseded by 2026-11-15: Flutter Bridge (CircuitProvider and CircuitState) for 
 - **Choice:** Replace the pitch-black `0px` boxy Swiss/Neo-brutalist system and rigid 3-part Header/Content/Footer chrome with a system-adaptive (light & dark) soft-modern clinical design system: humanist sans (`Plus Jakarta Sans` + tabular numerals), tonal slate/paper surfaces, `8–12 px` cards/inputs/actions with pill badges, and scrollable content with compact collapsing headers and inline actions.
 - **Reason:** Reduces vertical chrome overhead so content has room to breathe, avoids boxy composition, and balances modern appeal with high-legibility, low-step UX for all ages.
 - **Alternative rejected:** Keeping pure-black `0px`-radius Neo-brutalist surfaces and fixed Header/Body/Footer scaffolds.
+
+## 2026-12-29: Entry-Handle `KeyValueStorage` with Lazy Per-Key Broadcast Channels
+- **Status:** agreed
+- **Choice:** Replace `StorageKey<T>` + `KeyValueStore` / `SharedPrefsStore` with `KeyValueStorage` returning typed `KeyValueStorageEntry<T>` handles (`read`/`watch`/`write`/`remove`), lazy instance-scoped per-key `StreamController<T?>.broadcast()` channels, codec-backed `entry<T>`/`listEntry<T>` that emit `T` directly, `KeyValueStorageEntryTransformer.convert<T>` for caller-side projections, and `InMemoryKeyValueStorage` for tests/ephemeral caches.
+- **Reason:** Eliminates runtime type dispatch and redundant per-listener decoding on codec entries, avoids allocating controllers for read/write-only keys, prevents cross-instance/test leakage by keeping channels instance-scoped, and keeps `SharedPreferencesStorage` isolated from domain/UI tests.
+- **Alternative rejected:** Single static channel map (leaks state between instances and tests), per-type channel fields for every custom type, and eager controller allocation on entry construction.

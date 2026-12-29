@@ -58,21 +58,21 @@ extension _EnumByNameOrX<T extends Enum> on Iterable<T> {
   T byNameOr(String? raw, T fallback) => firstWhereOrNull((value) => value.name == raw) ?? fallback;
 }
 
-/// Manages Settings v1 preferences and debug onboarding reset via [KeyValueStore].
+/// Manages Settings v1 preferences and debug onboarding reset via [KeyValueStorage].
 final class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._store) : super(const SettingsLoading());
 
-  final KeyValueStore _store;
+  final KeyValueStorage _store;
 
-  /// Loads persisted measurement units and app version from [KeyValueStore].
+  /// Loads persisted measurement units and app version from [KeyValueStorage].
   Future<void> load() async {
     emit(const SettingsLoading());
     try {
       final results = await Future.wait([
-        _store.get(SettingsStorageKey.weightUnit.storageKey),
-        _store.get(SettingsStorageKey.temperatureUnit.storageKey),
-        _store.get(SettingsStorageKey.glucoseUnit.storageKey),
-        _store.get(SettingsStorageKey.appVersion.storageKey),
+        _store.stringEntry(SettingsStorageKey.weightUnit.key).read(),
+        _store.stringEntry(SettingsStorageKey.temperatureUnit.key).read(),
+        _store.stringEntry(SettingsStorageKey.glucoseUnit.key).read(),
+        _store.stringEntry(SettingsStorageKey.appVersion.key).read(),
       ]);
 
       final units = MeasurementUnits(
@@ -108,7 +108,7 @@ final class SettingsCubit extends Cubit<SettingsState> {
     apply: (units) => units.copyWith(glucose: unit),
   );
 
-  /// Clears onboarding completion from [KeyValueStore] in debug mode and emits [SettingsResetSuccess].
+  /// Clears onboarding completion from [KeyValueStorage] in debug mode and emits [SettingsResetSuccess].
   Future<void> resetOnboarding() async {
     if (!kDebugMode) return;
     final currentUnits = _currentUnits;
@@ -121,7 +121,7 @@ final class SettingsCubit extends Cubit<SettingsState> {
       ),
     );
     try {
-      await _store.remove(AppStorageKeys.initialOnboardingCompleted);
+      await _store.boolEntry(AppStorageKeys.initialOnboardingCompleted).remove();
       emit(SettingsResetSuccess(currentUnits, appVersion: currentVersion));
     } on Object catch (error) {
       emit(
@@ -157,7 +157,7 @@ final class SettingsCubit extends Cubit<SettingsState> {
     final nextUnits = apply(previousUnits);
     emit(SettingsLoaded(units: nextUnits, appVersion: currentVersion));
     try {
-      await _store.set(key.storageKey, rawValue);
+      await _store.stringEntry(key.key).write(rawValue);
     } on Object catch (error) {
       emit(
         SettingsLoaded(
