@@ -1,13 +1,12 @@
-import 'package:arca/app/router/router.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
-import 'package:kaisel/kaisel.dart';
+import 'package:go_router/go_router.dart';
 
 /// Composition root for Arca.
 ///
 /// Injects core dependencies at the application edge via [CircuitProvider].
 final class const ArcaApp({
-  required final KaiselRouterConfig<ArcaRoute> routerConfig,
+  required final GoRouter routerConfig,
   required final List<CircuitWire> wires,
   super.key,
 }) extends StatelessWidget {

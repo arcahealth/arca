@@ -4,84 +4,86 @@ import 'package:arca/features/onboarding/presentation/screens/welcome_screen.dar
 import 'package:arca/features/settings/settings.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
-import 'package:kaisel/kaisel.dart';
+import 'package:go_router/go_router.dart';
 
-/// Flat sealed route hierarchy for Arca.
-sealed class const ArcaRoute() extends KaiselRoute {
-  const factory welcome() = _WelcomeRoute;
-  const factory home() = _HomeRoute;
-  const factory settings() = _SettingsRoute;
+/// Flat typed routes for Arca.
+enum ArcaRoute(final String path) {
+  welcome('/welcome'),
+  home('/'),
+  settings('/settings'),
 }
 
-final class const _WelcomeRoute() extends ArcaRoute;
-final class const _HomeRoute() extends ArcaRoute;
-final class const _SettingsRoute() extends ArcaRoute;
+/// Resolves the initial route from persisted onboarding state.
+Future<ArcaRoute> resolveInitialRouteFrom(KeyValueStorage store) async {
+  final hasOnboarded = await store.boolEntry(StorageKeys.app.onboardingCompleted).read();
+  return switch (hasOnboarded) {
+    true => .home,
+    _ => .welcome,
+  };
+}
 
-/// Configures the root application router and startup route resolution.
-abstract final class ArcaRouter {
-  /// Resolves the initial route from persisted onboarding state.
-  static Future<ArcaRoute> resolveInitialRouteFrom(KeyValueStorage store) async {
-    final hasOnboarded = await store.boolEntry(StorageKeys.app.onboardingCompleted).read();
-    return switch (hasOnboarded) {
-      true => const .home(),
-      _ => const .welcome(),
-    };
-  }
-
-  /// Creates the flat Kaisel router configuration for `welcome`, `home`, and `settings`.
-  static KaiselRouterConfig<ArcaRoute> create({required ArcaRoute initialRoute}) {
-    return KaiselRouterConfig<ArcaRoute>(
-      initial: initialRoute,
-      builder: (context, route) {
+/// Creates the flat [GoRouter] configuration for `welcome`, `home`, and `settings`.
+GoRouter createRouter({required ArcaRoute initialRoute}) => GoRouter(
+  initialLocation: initialRoute.path,
+  routes: [
+    GoRoute(
+      path: ArcaRoute.welcome.path,
+      builder: (context, _) {
         final kvStore = CircuitProvider.of(context).get<KeyValueStorage>();
-
-        return switch (route) {
-          _WelcomeRoute() => WelcomeScreen(
-            onStart: () => _completeOnboarding(context, kvStore),
-            onSkip: () => _completeOnboarding(context, kvStore),
-          ),
-          _HomeRoute() => SafeArea(
-            child: Column(
-              crossAxisAlignment: .stretch,
+        return WelcomeScreen(
+          onStart: () => _completeOnboarding(context, kvStore),
+          onSkip: () => _completeOnboarding(context, kvStore),
+        );
+      },
+    ),
+    GoRoute(
+      path: ArcaRoute.home.path,
+      builder: (context, _) => SafeArea(
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            Row(
+              mainAxisAlignment: .spaceBetween,
               children: [
-                Row(
-                  mainAxisAlignment: .spaceBetween,
-                  children: [
-                    const Text('Arca'),
-                    Semantics(
-                      button: true,
-                      label: 'Open settings',
-                      excludeSemantics: true,
-                      onTap: () => context.router<ArcaRoute>().push(const .settings()),
-                      child: GestureDetector(
-                        onTap: () => context.router<ArcaRoute>().push(const .settings()),
-                        behavior: .opaque,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                          child: const Center(child: Text('Settings')),
-                        ),
-                      ),
+                const Text('Arca'),
+                Semantics(
+                  button: true,
+                  label: 'Open settings',
+                  excludeSemantics: true,
+                  onTap: () => context.push(ArcaRoute.settings.path),
+                  child: GestureDetector(
+                    onTap: () => context.push(ArcaRoute.settings.path),
+                    behavior: .opaque,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                      child: const Center(child: Text('Settings')),
                     ),
-                  ],
+                  ),
                 ),
-                const Expanded(child: Center(child: Text('Home'))),
               ],
             ),
-          ),
-          _SettingsRoute() => SettingsScreen(
-            store: kvStore,
-            onBack: () => context.router<ArcaRoute>().pop(),
-            onResetSuccess: () => context.router<ArcaRoute>().set([const .welcome()]),
-          ),
-        };
+            const Expanded(child: Center(child: Text('Home'))),
+          ],
+        ),
+      ),
+    ),
+    GoRoute(
+      path: ArcaRoute.settings.path,
+      builder: (context, _) {
+        final kvStore = CircuitProvider.of(context).get<KeyValueStorage>();
+        return SettingsScreen(
+          store: kvStore,
+          onBack: () => context.pop(),
+          onResetSuccess: () => context.go(ArcaRoute.welcome.path),
+        );
       },
-    );
-  }
+    ),
+  ],
+);
 
-  static Future<void> _completeOnboarding(BuildContext context, KeyValueStorage store) async {
-    await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
-    if (context.mounted) {
-      context.router<ArcaRoute>().set([const .home()]);
-    }
+Future<void> _completeOnboarding(BuildContext context, KeyValueStorage store) async {
+  await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
+  if (context.mounted) {
+    context.go(ArcaRoute.home.path);
   }
 }

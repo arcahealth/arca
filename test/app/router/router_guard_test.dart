@@ -6,23 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('ArcaRouter startup resolution', () {
+  group('Router startup resolution', () {
     test('resolveInitialRouteFrom returns welcome when onboarding is incomplete', () async {
       final store = InMemoryKeyValueStorage();
       addTearDown(store.dispose);
-      expect(await ArcaRouter.resolveInitialRouteFrom(store), equals(const ArcaRoute.welcome()));
+      expect(await resolveInitialRouteFrom(store), equals(ArcaRoute.welcome));
     });
 
     test('resolveInitialRouteFrom returns home when onboarding is complete', () async {
       final store = InMemoryKeyValueStorage();
       await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
       addTearDown(store.dispose);
-      expect(await ArcaRouter.resolveInitialRouteFrom(store), equals(const ArcaRoute.home()));
+      expect(await resolveInitialRouteFrom(store), equals(ArcaRoute.home));
     });
 
-    test('ArcaRouter.create uses provided initialRoute', () {
-      final config = ArcaRouter.create(initialRoute: const .home());
-      expect(config.router.stack, equals(const [ArcaRoute.home()]));
+    test('createRouter uses provided initialRoute', () {
+      final config = createRouter(initialRoute: .home);
+      expect(config.routeInformationProvider.value.uri.path, equals(ArcaRoute.home.path));
     });
   });
 }

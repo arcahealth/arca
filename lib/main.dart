@@ -17,10 +17,10 @@ Future<void> main() async {
   final supportDir = await PathManager.getApplicationSupportDirectory();
   final kvStore = await HiveStorage.openBox("ddecebdea58b5f264d27f1f7909bab74", path: supportDir.path);
 
-  final initialRoute = await ArcaRouter.resolveInitialRouteFrom(kvStore);
+  final initialRoute = await resolveInitialRouteFrom(kvStore);
   runApp(
     ArcaApp(
-      routerConfig: ArcaRouter.create(initialRoute: initialRoute),
+      routerConfig: createRouter(initialRoute: initialRoute),
       wires: createRootCircuitWires(supportDir.path, kvStore),
     ),
   );

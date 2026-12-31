@@ -12,7 +12,7 @@ void main() {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
     final onboarded = store.boolEntry(StorageKeys.app.onboardingCompleted);
-    final routerConfig = ArcaRouter.create(initialRoute: const .welcome());
+    final routerConfig = createRouter(initialRoute: .welcome);
 
     await tester.pumpWidget(
       CircuitProvider(
@@ -52,7 +52,7 @@ void main() {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
     final onboarded = store.boolEntry(StorageKeys.app.onboardingCompleted);
-    final routerConfig = ArcaRouter.create(initialRoute: const .welcome());
+    final routerConfig = createRouter(initialRoute: .welcome);
 
     await tester.pumpWidget(
       CircuitProvider(

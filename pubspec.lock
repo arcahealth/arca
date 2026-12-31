@@ -325,6 +325,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  go_router:
+    dependency: "direct main"
+    description:
+      name: go_router
+      sha256: e6a22be350fee0b36b17cbb9f786fec804d314b9187149353877a575ef25ef2c
+      url: "https://pub.dev"
+    source: hosted
+    version: "18.2.1"
   hive_ce:
     dependency: "direct main"
     description:
@@ -429,22 +437,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.0"
-  kaisel:
-    dependency: "direct main"
-    description:
-      name: kaisel
-      sha256: d1d9079f0247c7c610951dddf3cb21aada9da1b5cfbc3f004b528144e17a3da5
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.3.1"
-  kaisel_core:
-    dependency: transitive
-    description:
-      name: kaisel_core
-      sha256: "4aafb7d8fce4bff49e1ebc2d16375a6874c4840963e0785492f88adc46381289"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.3.1"
   leak_tracker:
     dependency: transitive
     description:

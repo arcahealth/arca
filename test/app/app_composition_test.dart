@@ -1,18 +1,21 @@
 import 'package:arca/app/app.dart';
-import 'package:arca/app/router/router.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kaisel/kaisel.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   group('ArcaApp Composition Root Integration', () {
     testWidgets(
       'ArcaApp displays splash text on initial frame and transitions to router',
       (tester) async {
-        final testRouter = KaiselRouterConfig<ArcaRoute>(
-          initial: const .welcome(),
-          builder: (context, route) => const Text('Router Active'),
+        final testRouter = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Text('Router Active'),
+            ),
+          ],
         );
 
         await tester.pumpWidget(
@@ -34,9 +37,13 @@ void main() {
         final failingWire = AsyncWire<String>(
           () async => throw StateError('disk corruption'),
         );
-        final testRouter = KaiselRouterConfig<ArcaRoute>(
-          initial: const .welcome(),
-          builder: (context, route) => const Text('Router Active'),
+        final testRouter = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Text('Router Active'),
+            ),
+          ],
         );
 
         await tester.pumpWidget(
