@@ -4,9 +4,6 @@ import 'dart:math';
 
 import 'package:arca/core/storage/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
-
-import '../../test_utils/shared_preferences.dart';
 
 void _defineStressTests({
   required String name,
@@ -173,21 +170,6 @@ void _defineStressTests({
 }
 
 void main() {
-  group('SharedPreferencesStorage stress', () {
-    setUp(() {
-      SharedPreferencesAsyncPlatform.instance = MockSharedPreferencesAsync();
-    });
-
-    tearDown(() {
-      SharedPreferencesAsyncPlatform.instance = null;
-    });
-
-    _defineStressTests(
-      name: 'SharedPreferencesStorage',
-      createStore: SharedPreferencesStorage.new,
-    );
-  });
-
   group('InMemoryKeyValueStorage stress', () {
     _defineStressTests(
       name: 'InMemoryKeyValueStorage',

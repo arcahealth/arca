@@ -3,10 +3,6 @@ import 'dart:convert';
 
 import 'package:arca/core/storage/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
-
-import '../../test_utils/shared_preferences.dart';
 
 enum _TestUnit { kg, lb }
 
@@ -472,101 +468,6 @@ void _defineContractTests({
 }
 
 void main() {
-  group('SharedPreferencesStorage', () {
-    late MockSharedPreferencesAsync mockPlatform;
-
-    setUp(() {
-      mockPlatform = MockSharedPreferencesAsync();
-      SharedPreferencesAsyncPlatform.instance = mockPlatform;
-    });
-
-    tearDown(() {
-      SharedPreferencesAsyncPlatform.instance = null;
-    });
-
-    _defineContractTests(
-      name: 'SharedPreferencesStorage',
-      createStore: SharedPreferencesStorage.new,
-    );
-
-    test('invokes expected SharedPreferencesAsync platform methods', () async {
-      final store = SharedPreferencesStorage();
-      addTearDown(store.dispose);
-
-      final boolEntry = store.boolEntry('b');
-      final intEntry = store.intEntry('i');
-      final doubleEntry = store.doubleEntry('d');
-      final stringEntry = store.stringEntry('s');
-      final listEntry = store.stringListEntry('l');
-
-      await boolEntry.read();
-      await boolEntry.write(true);
-      await intEntry.write(7);
-      await doubleEntry.write(2.5);
-      await stringEntry.write('ok');
-      await listEntry.write(['x']);
-      await boolEntry.remove();
-
-      expect(
-        mockPlatform.log,
-        orderedEquals(<Matcher>[
-          isMethodCall('getBool', arguments: ['b']),
-          isMethodCall('setBool', arguments: ['b', true]),
-          isMethodCall('setInt', arguments: ['i', 7]),
-          isMethodCall('setDouble', arguments: ['d', 2.5]),
-          isMethodCall('setString', arguments: ['s', 'ok']),
-          isMethodCall(
-            'setStringList',
-            arguments: [
-              'l',
-              ['x'],
-            ],
-          ),
-          isMethodCall('clear', arguments: ['b']),
-        ]),
-      );
-    });
-
-    test('persists across instances backed by SharedPreferencesAsync', () async {
-      final first = SharedPreferencesStorage();
-      final second = SharedPreferencesStorage(client: SharedPreferencesAsync());
-      addTearDown(first.dispose);
-      addTearDown(second.dispose);
-
-      await first.stringEntry('persisted').write('value');
-      expect(await second.stringEntry('persisted').read(), 'value');
-    });
-
-    test('isolates stream channels and dispose across distinct instances', () async {
-      final a = SharedPreferencesStorage();
-      final b = SharedPreferencesStorage();
-      addTearDown(b.dispose);
-
-      final eventsA = <String?>[];
-      final eventsB = <String?>[];
-      final doneA = Completer<void>();
-      var doneB = false;
-
-      final subA = a.stringEntry('k').watch().listen(eventsA.add, onDone: doneA.complete);
-      final subB = b.stringEntry('k').watch().listen(eventsB.add, onDone: () => doneB = true);
-      addTearDown(subA.cancel);
-      addTearDown(subB.cancel);
-
-      await a.stringEntry('k').write('from_a');
-      await pumpEventQueue();
-      expect(eventsA, equals(<String?>['from_a']));
-      expect(eventsB, isEmpty);
-
-      await a.dispose();
-      await doneA.future;
-      expect(doneB, isFalse);
-
-      await b.stringEntry('k').write('from_b');
-      await pumpEventQueue();
-      expect(eventsB, equals(<String?>['from_b']));
-    });
-  });
-
   group('InMemoryKeyValueStorage', () {
     _defineContractTests(
       name: 'InMemoryKeyValueStorage',
