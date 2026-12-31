@@ -1,5 +1,5 @@
 import 'package:arca/app/router/router.dart';
-import 'package:arca/app/storage/app_storage_keys.dart';
+import 'package:arca/app/storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
@@ -11,7 +11,7 @@ void main() {
   testWidgets('navigates welcome -> home -> settings -> reset -> welcome', (tester) async {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
-    final onboarded = store.boolEntry(AppStorageKeys.initialOnboardingCompleted);
+    final onboarded = store.boolEntry(StorageKeys.app.onboardingCompleted);
     final routerConfig = ArcaRouter.create(initialRoute: const .welcome());
 
     await tester.pumpWidget(
@@ -51,7 +51,7 @@ void main() {
   testWidgets('welcome skip persists onboarding and opens home', (tester) async {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
-    final onboarded = store.boolEntry(AppStorageKeys.initialOnboardingCompleted);
+    final onboarded = store.boolEntry(StorageKeys.app.onboardingCompleted);
     final routerConfig = ArcaRouter.create(initialRoute: const .welcome());
 
     await tester.pumpWidget(

@@ -1,5 +1,5 @@
 import 'package:arca/app/router/router.dart';
-import 'package:arca/app/storage/app_storage_keys.dart';
+import 'package:arca/app/storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +15,7 @@ void main() {
 
     test('resolveInitialRouteFrom returns home when onboarding is complete', () async {
       final store = InMemoryKeyValueStorage();
-      await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).write(true);
+      await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
       addTearDown(store.dispose);
       expect(await ArcaRouter.resolveInitialRouteFrom(store), equals(const ArcaRoute.home()));
     });

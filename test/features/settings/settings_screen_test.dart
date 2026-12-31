@@ -1,4 +1,4 @@
-import 'package:arca/app/storage/app_storage_keys.dart';
+import 'package:arca/app/storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/data/settings_storage_keys.dart';
 import 'package:arca/features/settings/settings.dart';
@@ -73,7 +73,7 @@ void main() {
 
     testWidgets('Reset Onboarding clears onboarding flag and fires onResetSuccess', (tester) async {
       final store = InMemoryKeyValueStorage();
-      await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).write(true);
+      await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
       addTearDown(store.dispose);
 
       var resetSucceeded = false;
@@ -92,7 +92,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).read(), isNull);
+      expect(await store.boolEntry(StorageKeys.app.onboardingCompleted).read(), isNull);
       expect(resetSucceeded, isTrue);
     });
 

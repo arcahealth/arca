@@ -1,4 +1,4 @@
-import 'package:arca/app/storage/app_storage_keys.dart';
+import 'package:arca/app/storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/data/settings_storage_keys.dart';
 import 'package:arca/features/settings/settings.dart';
@@ -155,7 +155,7 @@ void main() {
       'resetOnboarding removes onboarding key and emits SettingsResetSuccess',
       build: () => SettingsCubit(store),
       act: (cubit) async {
-        await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).write(true);
+        await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
         await cubit.load();
         await cubit.resetOnboarding();
       },
@@ -170,7 +170,7 @@ void main() {
         const SettingsResetSuccess(MeasurementUnits(), appVersion: '0.1.0+1'),
       ],
       verify: (_) async {
-        expect(await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).read(), isNull);
+        expect(await store.boolEntry(StorageKeys.app.onboardingCompleted).read(), isNull);
       },
     );
 

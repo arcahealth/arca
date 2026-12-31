@@ -1,4 +1,4 @@
-import 'package:arca/app/storage/app_storage_keys.dart';
+import 'package:arca/app/storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:arca/features/settings/settings.dart';
@@ -21,7 +21,7 @@ final class const _SettingsRoute() extends ArcaRoute;
 abstract final class ArcaRouter {
   /// Resolves the initial route from persisted onboarding state.
   static Future<ArcaRoute> resolveInitialRouteFrom(KeyValueStorage store) async {
-    final hasOnboarded = await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).read();
+    final hasOnboarded = await store.boolEntry(StorageKeys.app.onboardingCompleted).read();
     return switch (hasOnboarded) {
       true => const .home(),
       _ => const .welcome(),
@@ -34,6 +34,7 @@ abstract final class ArcaRouter {
       initial: initialRoute,
       builder: (context, route) {
         final kvStore = CircuitProvider.of(context).get<KeyValueStorage>();
+
         return switch (route) {
           _WelcomeRoute() => WelcomeScreen(
             onStart: () => _completeOnboarding(context, kvStore),
@@ -78,7 +79,7 @@ abstract final class ArcaRouter {
   }
 
   static Future<void> _completeOnboarding(BuildContext context, KeyValueStorage store) async {
-    await store.boolEntry(AppStorageKeys.initialOnboardingCompleted).write(true);
+    await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
     if (context.mounted) {
       context.router<ArcaRoute>().set([const .home()]);
     }

@@ -1,5 +1,5 @@
 import 'package:analyzer_kit_annotation/analyzer_kit_annotation.dart';
-import 'package:arca/app/storage/app_storage_keys.dart';
+import 'package:arca/app/storage_keys.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/settings/data/settings_storage_keys.dart';
 import 'package:arca/features/settings/models/measurement_units.dart';
@@ -121,7 +121,7 @@ final class SettingsCubit extends Cubit<SettingsState> {
       ),
     );
     try {
-      await _store.boolEntry(AppStorageKeys.initialOnboardingCompleted).remove();
+      await _store.boolEntry(StorageKeys.app.onboardingCompleted).remove();
       emit(SettingsResetSuccess(currentUnits, appVersion: currentVersion));
     } on Object catch (error) {
       emit(
