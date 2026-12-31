@@ -5,6 +5,7 @@ import 'package:arca/core/storage/storage.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:path_manager/path_manager.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,13 +14,14 @@ Future<void> main() async {
     CircuitRegistry.instance.registerVmServiceExtensions();
   }
 
-  final kvStore = SharedPreferencesStorage();
-  final initialRoute = await ArcaRouter.resolveInitialRouteFrom(kvStore);
+  final supportDir = await PathManager.getApplicationSupportDirectory();
+  final kvStore = await HiveStorage.openBox("ddecebdea58b5f264d27f1f7909bab74", path: supportDir.path);
 
+  final initialRoute = await ArcaRouter.resolveInitialRouteFrom(kvStore);
   runApp(
     ArcaApp(
       routerConfig: ArcaRouter.create(initialRoute: initialRoute),
-      wires: createAppCircuitWires(kvStore),
+      wires: createRootCircuitWires(supportDir.path, kvStore),
     ),
   );
 }
