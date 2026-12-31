@@ -752,4 +752,115 @@ void main() {
       expect(a, isNot(equals(differentTarget)));
     });
   });
+
+  group('ScopedKeyValueStorage.scoped', () {
+    late InMemoryKeyValueStorage root;
+
+    setUp(() {
+      root = InMemoryKeyValueStorage();
+    });
+
+    tearDown(() async {
+      await root.dispose();
+    });
+
+    test('prefixes keys with default dot separator across all entry factories', () async {
+      final settings = root.scoped('app.settings');
+
+      final boolE = settings.boolEntry('haptics');
+      final intE = settings.intEntry('retries');
+      final doubleE = settings.doubleEntry('scale');
+      final stringE = settings.stringEntry('theme');
+      final listE = settings.stringListEntry('tags');
+      final codecE = settings.entry<int>('count', encode: (v) => '$v', decode: int.parse);
+      final codecListE = settings.listEntry<int>('nums', encode: (v) => ['$v'], decode: (r) => int.parse(r.single));
+
+      expect(boolE.key, 'app.settings.haptics');
+      expect(intE.key, 'app.settings.retries');
+      expect(doubleE.key, 'app.settings.scale');
+      expect(stringE.key, 'app.settings.theme');
+      expect(listE.key, 'app.settings.tags');
+      expect(codecE.key, 'app.settings.count');
+      expect(codecListE.key, 'app.settings.nums');
+
+      await boolE.write(true);
+      await intE.write(3);
+      await doubleE.write(1.5);
+      await stringE.write('dark');
+      await listE.write(['a', 'b']);
+      await codecE.write(9);
+      await codecListE.write(4);
+
+      expect(await root.boolEntry('app.settings.haptics').read(), isTrue);
+      expect(await root.intEntry('app.settings.retries').read(), 3);
+      expect(await root.doubleEntry('app.settings.scale').read(), 1.5);
+      expect(await root.stringEntry('app.settings.theme').read(), 'dark');
+      expect(await root.stringListEntry('app.settings.tags').read(), equals(['a', 'b']));
+      expect(await root.stringEntry('app.settings.count').read(), '9');
+      expect(await root.stringListEntry('app.settings.nums').read(), equals(['4']));
+    });
+
+    test('supports custom separators and nested scopes with mixed separators', () async {
+      final custom = root.scoped('arca', separator: '_').scoped('settings', separator: '_');
+      expect(custom.stringEntry('unit').key, 'arca_settings_unit');
+
+      final mixed = root.scoped('app', separator: ':').scoped('theme');
+      final bg = mixed.stringEntry('colors.background');
+      expect(bg.key, 'app:theme.colors.background');
+
+      await bg.write('#FFFFFF');
+      expect(await root.stringEntry('app:theme.colors.background').read(), '#FFFFFF');
+    });
+
+    test('omits separator when prefix or key is empty', () {
+      expect(root.scoped('').stringEntry('plain').key, 'plain');
+      expect(root.scoped('app').stringEntry('').key, 'app');
+      expect(root.scoped('').stringEntry('').key, '');
+    });
+
+    test('shares values, watchers, and equality with equivalent root entries', () async {
+      final scopedEntry = root.scoped('app.settings').boolEntry('haptics');
+      final rootEntry = root.boolEntry('app.settings.haptics');
+
+      expect(scopedEntry, equals(rootEntry));
+      expect(scopedEntry.hashCode, rootEntry.hashCode);
+
+      final events = <bool?>[];
+      final sub = scopedEntry.watch().listen(events.add);
+      addTearDown(sub.cancel);
+
+      await rootEntry.write(true);
+      await rootEntry.remove();
+      await pumpEventQueue();
+
+      expect(events, equals(<bool?>[true, null]));
+    });
+
+    test('dispose on scoped view is a no-op while root dispose closes scoped streams', () async {
+      final scopeA = root.scoped('a');
+      final scopeB = root.scoped('b');
+
+      final eventsA = <String?>[];
+      var doneA = false;
+      final subA = scopeA.stringEntry('k').watch().listen(eventsA.add, onDone: () => doneA = true);
+      addTearDown(subA.cancel);
+
+      final eventsB = <String?>[];
+      final subB = scopeB.stringEntry('k').watch().listen(eventsB.add);
+      addTearDown(subB.cancel);
+
+      await scopeA.dispose();
+      await scopeA.stringEntry('k').write('still_live');
+      await scopeB.stringEntry('k').write('sibling_live');
+      await pumpEventQueue();
+
+      expect(doneA, isFalse);
+      expect(eventsA, equals(<String?>['still_live']));
+      expect(eventsB, equals(<String?>['sibling_live']));
+
+      await root.dispose();
+      await pumpEventQueue();
+      expect(doneA, isTrue);
+    });
+  });
 }

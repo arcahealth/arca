@@ -6,13 +6,18 @@
 /// [KeyValueStorageEntry] to plug in another persistence library (for example,
 /// secure storage, MMKV, or a local database) without changing callers.
 ///
+/// Use [ScopedKeyValueStorage.scoped] to group related keys under a shared
+/// prefix (default separator `.`), and [KeyValueStorageEntryTransformer.transform]
+/// to adapt an existing entry handle to another type.
+///
 /// ```dart
 /// final storage = InMemoryKeyValueStorage();
-/// final onboarded = storage.boolEntry('onboarded');
+/// final settings = storage.scoped('app.settings');
+/// final haptics = settings.boolEntry('haptics.enabled');
 ///
-/// final current = await onboarded.read();
-/// final sub = onboarded.watch().listen((next) => print('$current -> $next'));
-/// await onboarded.write(true);
+/// final current = await haptics.read();
+/// final sub = haptics.watch().listen((next) => print('$current -> $next'));
+/// await haptics.write(true);
 ///
 /// await sub.cancel();
 /// await storage.dispose();
@@ -21,7 +26,6 @@ library;
 
 import 'dart:async' show StreamController;
 
-import 'package:analyzer_kit_annotation/analyzer_kit_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart' show SharedPreferencesAsync;
 
 /// Handle to a single typed value inside a [KeyValueStorage].
@@ -74,8 +78,7 @@ abstract interface class KeyValueStorage {
   /// Runs [encode] during [KeyValueStorageEntry.write] and [decode] during
   /// [KeyValueStorageEntry.read]. Watchers receive the typed [T] value from
   /// the write call directly, skipping [decode] on every subscriber. Call
-  /// [KeyValueStorageEntryTransformer.transform] on [stringEntry] and other
-  /// native primitives when raw and decoded handles must share updates on the same key.
+  /// [KeyValueStorageEntryTransformer.transform] on [stringListEntry] when raw and decoded handles must share updates on the same key.
   KeyValueStorageEntry<T> entry<T extends Object>(
     String key, {
     required String Function(T) encode,
@@ -87,8 +90,7 @@ abstract interface class KeyValueStorage {
   /// Runs [encode] during [KeyValueStorageEntry.write] and [decode] during
   /// [KeyValueStorageEntry.read]. Watchers receive the typed [T] value from
   /// the write call directly, skipping [decode] on every subscriber. Call
-  /// [KeyValueStorageEntryTransformer.transform] on [stringEntry] and other
-  /// native primitives when raw and decoded handles must share updates on the same key.
+  /// [KeyValueStorageEntryTransformer.transform] on [stringListEntry] when raw and decoded handles must share updates on the same key.
   KeyValueStorageEntry<T> listEntry<T extends Object>(
     String key, {
     required List<String> Function(T) encode,
@@ -102,11 +104,10 @@ abstract interface class KeyValueStorage {
   Future<void> dispose();
 }
 
-@overrideEquality
 final class _TransformedKeyValueStorageEntry<R extends Object, T extends Object>(
   final KeyValueStorageEntry<R> _inner, {
-  @ignore required final R Function(T) _encode,
-  @ignore required final T Function(R) _decode,
+  required final R Function(T) _encode,
+  required final T Function(R) _decode,
 }) implements KeyValueStorageEntry<T> {
   @override
   String get key => _inner.key;
@@ -136,24 +137,6 @@ final class _TransformedKeyValueStorageEntry<R extends Object, T extends Object>
     if (identical(this, other)) return true;
     return other is _TransformedKeyValueStorageEntry<R, T> && other._inner == _inner;
   }
-}
-
-/// Adapts an existing [KeyValueStorageEntry] to another type.
-extension KeyValueStorageEntryTransformer<R extends Object> on KeyValueStorageEntry<R> {
-  /// Projects values of type [R] to [T] using [encode] and [decode].
-  ///
-  /// Raw and projected handles share key notifications. Every subscriber runs
-  /// [decode] on each non-`null` event emitted by [KeyValueStorageEntry.watch].
-  /// Equality and [Object.hashCode] follow the wrapped entry and type pair
-  /// (`R`, `T`).
-  KeyValueStorageEntry<T> transform<T extends Object>({
-    required R Function(T) encode,
-    required T Function(R) decode,
-  }) => _TransformedKeyValueStorageEntry<R, T>(
-    this,
-    encode: encode,
-    decode: decode,
-  );
 }
 
 // -----------------------------------------------------------------------------
@@ -194,14 +177,60 @@ final class _Listeners {
   }
 }
 
-@overrideEquality
+final class _ScopedKeyValueStorage(
+  final KeyValueStorage _inner, {
+  required final String _prefix,
+  required final String _separator,
+}) implements KeyValueStorage {
+  String _resolve(String key) {
+    if (_prefix.isEmpty) return key;
+    if (key.isEmpty) return _prefix;
+
+    return "$_prefix$_separator$key";
+  }
+
+  @override
+  KeyValueStorageEntry<bool> boolEntry(String key) => _inner.boolEntry(_resolve(key));
+
+  @override
+  KeyValueStorageEntry<double> doubleEntry(String key) => _inner.doubleEntry(_resolve(key));
+
+  @override
+  KeyValueStorageEntry<T> entry<T extends Object>(
+    String key, {
+    required String Function(T) encode,
+    required T Function(String) decode,
+  }) => _inner.entry(_resolve(key), encode: encode, decode: decode);
+
+  @override
+  KeyValueStorageEntry<int> intEntry(String key) => _inner.intEntry(_resolve(key));
+
+  @override
+  KeyValueStorageEntry<T> listEntry<T extends Object>(
+    String key, {
+    required List<String> Function(T) encode,
+    required T Function(List<String>) decode,
+  }) => _inner.listEntry(_resolve(key), encode: encode, decode: decode);
+
+  @override
+  KeyValueStorageEntry<String> stringEntry(String key) => _inner.stringEntry(_resolve(key));
+
+  @override
+  KeyValueStorageEntry<List<String>> stringListEntry(String key) => _inner.stringListEntry(_resolve(key));
+
+  @override
+  Future<void> dispose() async {
+    return;
+  }
+}
+
 final class _SharedPreferencesStorageEntry<T extends Object>(
   @override final String key, {
-  @ignore required final Future<T?> Function(String) _get,
-  @ignore required final Future<void> Function(String, T) _set,
-  @ignore required final Future<void> Function(String) _del,
-  @ignore required final void Function(String, T?) _emit,
-  @ignore required final Stream<T?> Function(String) _sub,
+  required final Future<T?> Function(String) _get,
+  required final Future<void> Function(String, T) _set,
+  required final Future<void> Function(String) _del,
+  required final void Function(String, T?) _emit,
+  required final Stream<T?> Function(String) _sub,
 }) implements KeyValueStorageEntry<T> {
   @override
   Future<T?> read() => _get(key);
@@ -335,14 +364,13 @@ final class SharedPreferencesStorage({SharedPreferencesAsync? client}) implement
   Future<void> dispose() => _listeners.dispose();
 }
 
-@overrideEquality
 final class _InMemoryStorageEntry<T extends Object>(
   @override final String key, {
-  @ignore required final Future<T?> Function(String) _get,
-  @ignore required final void Function(String, T) _set,
-  @ignore required final void Function(String) _del,
-  @ignore required final void Function(String, T?) _emit,
-  @ignore required final Stream<T?> Function(String) _sub,
+  required final Future<T?> Function(String) _get,
+  required final void Function(String, T) _set,
+  required final void Function(String) _del,
+  required final void Function(String, T?) _emit,
+  required final Stream<T?> Function(String) _sub,
 }) implements KeyValueStorageEntry<T> {
   @override
   Future<T?> read() => _get(key);
@@ -499,4 +527,35 @@ final class InMemoryKeyValueStorage() implements KeyValueStorage {
 
   @override
   Future<void> dispose() => _listeners.dispose();
+}
+
+/// Adapts an existing [KeyValueStorageEntry] to another type.
+extension KeyValueStorageEntryTransformer<R extends Object> on KeyValueStorageEntry<R> {
+  /// Projects values of type [R] to [T] using [encode] and [decode].
+  ///
+  /// Raw and projected handles share key notifications. Every subscriber runs
+  /// [decode] on each non-`null` event emitted by [KeyValueStorageEntry.watch].
+  /// Equality and [Object.hashCode] follow the wrapped entry and type pair
+  /// (`R`, `T`).
+  KeyValueStorageEntry<T> transform<T extends Object>({
+    required R Function(T) encode,
+    required T Function(R) decode,
+  }) => _TransformedKeyValueStorageEntry<R, T>(
+    this,
+    encode: encode,
+    decode: decode,
+  );
+}
+
+/// Adds key-prefix scoping to any [KeyValueStorage].
+extension ScopedKeyValueStorage on KeyValueStorage {
+  /// Returns a view that prepends [prefix] and [separator] to every entry key.
+  ///
+  /// When [prefix] or a requested key is empty, [separator] is omitted so no
+  /// dangling separator is added. Scoped views delegate to this instance, so
+  /// equivalent root and scoped handles share values, watchers, and equality.
+  /// Calling [KeyValueStorage.dispose] on the returned view does nothing; the
+  /// root storage owns stream lifecycle.
+  KeyValueStorage scoped(String prefix, {String separator = "."}) =>
+      _ScopedKeyValueStorage(this, prefix: prefix, separator: separator);
 }
