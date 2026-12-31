@@ -10,19 +10,21 @@ void main() {
     test('resolveInitialRouteFrom returns welcome when onboarding is incomplete', () async {
       final store = InMemoryKeyValueStorage();
       addTearDown(store.dispose);
-      expect(await resolveInitialRouteFrom(store), equals(ArcaRoute.welcome));
+      final entry = store.scoped('app').boolEntry(StorageKeys.app.onboardingCompleted.key);
+      expect(await resolveInitialRouteFrom(entry), equals(AppRoute.welcome));
     });
 
     test('resolveInitialRouteFrom returns home when onboarding is complete', () async {
       final store = InMemoryKeyValueStorage();
-      await store.boolEntry(StorageKeys.app.onboardingCompleted).write(true);
       addTearDown(store.dispose);
-      expect(await resolveInitialRouteFrom(store), equals(ArcaRoute.home));
+      final entry = store.scoped('app').boolEntry(StorageKeys.app.onboardingCompleted.key);
+      await entry.write(true);
+      expect(await resolveInitialRouteFrom(entry), equals(AppRoute.home));
     });
 
     test('createRouter uses provided initialRoute', () {
       final config = createRouter(initialRoute: .home);
-      expect(config.routeInformationProvider.value.uri.path, equals(ArcaRoute.home.path));
+      expect(config.routeInformationProvider.value.uri.path, equals(AppRoute.home.path));
     });
   });
 }

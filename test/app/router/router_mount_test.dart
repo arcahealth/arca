@@ -8,10 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('navigates welcome -> home -> settings -> reset -> welcome', (tester) async {
+  testWidgets('navigates welcome -> home -> settings -> back -> home', (tester) async {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
-    final onboarded = store.boolEntry(StorageKeys.app.onboardingCompleted);
+    final onboarded = store.scoped('app').boolEntry(StorageKeys.app.onboardingCompleted.key);
     final routerConfig = createRouter(initialRoute: .welcome);
 
     await tester.pumpWidget(
@@ -39,19 +39,18 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
-    expect(find.text('MEASUREMENT UNITS'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
 
-    await tester.tap(find.text('Reset Onboarding'));
+    await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
 
-    expect(await onboarded.read(), isNull);
-    expect(find.text('ARCA'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('welcome skip persists onboarding and opens home', (tester) async {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
-    final onboarded = store.boolEntry(StorageKeys.app.onboardingCompleted);
+    final onboarded = store.scoped('app').boolEntry(StorageKeys.app.onboardingCompleted.key);
     final routerConfig = createRouter(initialRoute: .welcome);
 
     await tester.pumpWidget(
