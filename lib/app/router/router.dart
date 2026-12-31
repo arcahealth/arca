@@ -1,4 +1,4 @@
-import 'package:arca/app/storage_keys.dart';
+import 'package:arca/app/app_storage.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:arca/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:arca/features/settings/settings.dart';
@@ -29,13 +29,14 @@ GoRouter createRouter({required AppRoute initialRoute}) => GoRouter(
     GoRoute(
       path: AppRoute.welcome.path,
       builder: (context, _) {
-        final kvStore = CircuitProvider.of(context).get<KeyValueStorage>();
+        final appStorage = CircuitProvider.of(context).get<AppStorage>();
+        final onboardingCompleted = appStorage.onboardingCompleted;
 
-        final onboardingCompletedEntry = kvStore.scoped("app").boolEntry(StorageKeys.app.onboardingCompleted.key);
+        final router = GoRouter.of(context);
 
         return WelcomeScreen(
-          onStart: () => _completeOnboarding(context, onboardingCompletedEntry),
-          onSkip: () => _completeOnboarding(context, onboardingCompletedEntry),
+          onStart: () => _completeOnboarding(router, onboardingCompleted),
+          onSkip: () => _completeOnboarding(router, onboardingCompleted),
         );
       },
     ),
@@ -79,9 +80,7 @@ GoRouter createRouter({required AppRoute initialRoute}) => GoRouter(
   ],
 );
 
-Future<void> _completeOnboarding(BuildContext context, KeyValueStorageEntry<bool> onboardingCompleted) async {
+Future<void> _completeOnboarding(GoRouter router, KeyValueStorageEntry<bool> onboardingCompleted) async {
   await onboardingCompleted.write(true);
-  if (context.mounted) {
-    context.go(AppRoute.home.path);
-  }
+  router.go(AppRoute.home.path);
 }

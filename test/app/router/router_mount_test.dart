@@ -1,5 +1,5 @@
 import 'package:arca/app/router/router.dart';
-import 'package:arca/app/storage_keys.dart';
+import 'package:arca/app/app_storage.dart';
 import 'package:arca/core/storage/storage.dart';
 import 'package:circuitry_flutter/circuitry_flutter.dart';
 import 'package:flutter/widgets.dart';
@@ -11,12 +11,13 @@ void main() {
   testWidgets('navigates welcome -> home -> settings -> back -> home', (tester) async {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
-    final onboarded = store.scoped('app').boolEntry(StorageKeys.app.onboardingCompleted.key);
+    final appStorage = AppStorage(store);
+    final onboarded = appStorage.onboardingCompleted;
     final routerConfig = createRouter(initialRoute: .welcome);
 
     await tester.pumpWidget(
       CircuitProvider(
-        wires: [Wire<KeyValueStorage>(() => store)],
+        wires: [Wire<AppStorage>(() => appStorage)],
         builder: (context, state) => switch (state) {
           CircuitReady() => WidgetsApp.router(
             color: const Color(0xFF000000),
@@ -50,12 +51,13 @@ void main() {
   testWidgets('welcome skip persists onboarding and opens home', (tester) async {
     final store = InMemoryKeyValueStorage();
     addTearDown(store.dispose);
-    final onboarded = store.scoped('app').boolEntry(StorageKeys.app.onboardingCompleted.key);
+    final appStorage = AppStorage(store);
+    final onboarded = appStorage.onboardingCompleted;
     final routerConfig = createRouter(initialRoute: .welcome);
 
     await tester.pumpWidget(
       CircuitProvider(
-        wires: [Wire<KeyValueStorage>(() => store)],
+        wires: [Wire<AppStorage>(() => appStorage)],
         builder: (context, state) => switch (state) {
           CircuitReady() => WidgetsApp.router(
             color: const Color(0xFF000000),
